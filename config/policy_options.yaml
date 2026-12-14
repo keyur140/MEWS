@@ -1,0 +1,40 @@
+# Evidence map used by the recommendations report. Each rising driver in an origin country
+# is linked to policy options. Evidence strength: strong | moderate | limited | to_review.
+# AUTHOR JUDGEMENT: review every row and the references before publishing a report.
+# The report always shows options for governments; it never makes decisions about people.
+
+drivers:
+  conflict:
+    label: "Armed conflict and violence"
+    options:
+      - {option: "Expand refugee resettlement places and humanitarian visas", evidence: to_review, refs: []}
+      - {option: "Fund protection and aid in neighbouring host countries", evidence: to_review, refs: []}
+      - {option: "Faster, fair asylum decisions with clear outcomes", evidence: to_review, refs: []}
+  economy:
+    label: "Weak economy, low income growth, unemployment"
+    options:
+      - {option: "Legal work and seasonal labour pathways matched to labour shortages", evidence: moderate,
+         refs: ["Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"]}
+      - {option: "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)", evidence: moderate,
+         refs: ["Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"]}
+  inflation:
+    label: "High inflation, cost of living"
+    options:
+      - {option: "Targeted cash and food support through UN and NGO partners", evidence: to_review, refs: []}
+      - {option: "Remittance cost reduction (cheaper money transfers)", evidence: to_review, refs: []}
+  food:
+    label: "Food price shocks"
+    options:
+      - {option: "Food security and climate-resilience aid", evidence: to_review, refs: []}
+  governance:
+    label: "Political instability and weak rule of law"
+    options:
+      - {option: "Study and family-reunion visas as safe alternatives", evidence: to_review, refs: []}
+      - {option: "Support for civil society and rule-of-law programmes", evidence: limited, refs: []}
+  sea_conditions:
+    label: "Calm-weather windows on sea routes"
+    options:
+      - {option: "Pre-position search and rescue capacity in forecast calm windows", evidence: moderate,
+         refs: ["Deiana, Maheshri & Mastrobuoni (2024), Migrants at sea: unintended consequences of search and rescue operations, AEJ: Economic Policy 16(2):335-65"]}
+      - {option: "Restrict supply of unseaworthy boats and engines, and expand legal alternatives", evidence: moderate,
+         refs: ["Deiana, Maheshri & Mastrobuoni (2024), AEJ: Economic Policy 16(2):335-65"]}

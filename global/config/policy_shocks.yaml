@@ -1,0 +1,30 @@
+# MEWS global extension: policy and event shocks. SPDX-License-Identifier: AGPL-3.0-only
+# KP26 Research Lab. Author: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043X).
+#
+# Each shock: start month (YYYY-MM, the first full month it applied), optional end month, the routes it
+# acts on, and its expected effect: close (fewer crossings on that route), open (more), push (more
+# people leaving an origin). The spillover features use "close" shocks on a neighbour route as a
+# signal that people may switch routes.
+#
+# checked: false means the date was entered by the author's assistant from general knowledge and MUST be
+# checked against the cited official source before this file is used in any preregistered analysis
+# (tools/check_shocks.py lists them). A shock may be added only with a source.
+
+shocks:
+  - {id: HU_FENCE_2015,      start: "2015-09", routes: [WESTERN_BALKANS], effect: close, what: "Hungary closes its border with Serbia (fence and new border law)", source: "Hungarian government / Frontex RA2016", checked: false}
+  - {id: WB_CLOSURE_2016,    start: "2016-03", routes: [WESTERN_BALKANS], effect: close, what: "Western Balkans route closed to onward travel", source: "Frontex Risk Analysis 2017", checked: false}
+  - {id: EU_TURKEY_2016,     start: "2016-03", routes: [EASTERN_MED], effect: close, what: "EU-Turkey Statement applies from 20 March 2016", source: "European Council press release 18 March 2016", checked: false}
+  - {id: NIGER_LAW_2016,     start: "2016-08", routes: [SAHEL_AGADEZ], effect: close, what: "Niger enforces law 2015-36 against migrant smuggling around Agadez", source: "IOM DTM Niger reports", checked: false}
+  - {id: IT_LY_MOU_2017,     start: "2017-02", routes: [CENTRAL_MED], effect: close, what: "Italy-Libya Memorandum of Understanding (2 February 2017)", source: "Italian government", checked: false}
+  - {id: US_MPP_2019,        start: "2019-01", end: "2021-01", routes: [US_SOUTHWEST], effect: close, what: "US Migrant Protection Protocols", source: "US DHS", checked: false}
+  - {id: COVID_2020,         start: "2020-03", end: "2020-06", routes: [ALL], effect: close, what: "COVID-19 border closures and travel restrictions", source: "national announcements; Frontex, CBP series", checked: false}
+  - {id: US_TITLE42_2020,    start: "2020-03", end: "2023-05", routes: [US_SOUTHWEST], effect: close, what: "US Title 42 expulsions (20 March 2020 to 11 May 2023)", source: "US CDC order; CBP", checked: false}
+  - {id: AFG_KABUL_2021,     start: "2021-08", routes: [AFGHANISTAN_IRAN_PAKISTAN, EASTERN_MED], effect: push, what: "Taliban take Kabul (15 August 2021)", source: "UNHCR Afghanistan situation", checked: false}
+  - {id: BY_PL_2021,         start: "2021-08", end: "2022-01", routes: [EASTERN_LAND_BORDER], effect: open, what: "Belarus-EU border crisis", source: "Frontex; Polish Border Guard", checked: false}
+  - {id: SDN_WAR_2023,       start: "2023-04", routes: [CENTRAL_MED, SAHEL_AGADEZ], effect: push, what: "War in Sudan begins (15 April 2023)", source: "UNHCR Sudan situation", checked: false}
+  - {id: EU_TUN_2023,        start: "2023-07", routes: [CENTRAL_MED], effect: close, what: "EU-Tunisia Memorandum of Understanding (16 July 2023)", source: "European Commission", checked: false}
+  - {id: PAK_IFRP_2023,      start: "2023-11", routes: [AFGHANISTAN_IRAN_PAKISTAN], effect: push, what: "Pakistan's Illegal Foreigners Repatriation Plan deadline (1 November 2023)", source: "UNHCR/IOM border monitoring", checked: false}
+  - {id: US_PROCLAMATION_2024, start: "2024-06", routes: [US_SOUTHWEST], effect: close, what: "US presidential proclamation restricting asylum at the southern border (June 2024)", source: "US DHS", checked: false}
+  - {id: US_2025,            start: "2025-01", routes: [US_SOUTHWEST, MEXICO_SOUTHERN, DARIEN_GAP], effect: close, what: "US border measures from 20 January 2025 (CBP One appointments ended)", source: "US DHS / CBP", checked: false}
+  - {id: AUS_OSB_2013,       start: "2013-09", routes: [OCEANIA_AUSTRALIA], effect: close, what: "Operation Sovereign Borders begins (boat turnbacks)", source: "Australian Department of Home Affairs", checked: false}
+  - {id: UK_IMA_2023,        start: "2023-07", routes: [UK_CHANNEL], effect: close, what: "UK Illegal Migration Act receives Royal Assent (20 July 2023)", source: "legislation.gov.uk", checked: false}

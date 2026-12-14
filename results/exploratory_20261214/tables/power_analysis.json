@@ -1,0 +1,54 @@
+{
+  "H1_UK_CHANNEL": {
+    "n": 0,
+    "mde": NaN,
+    "mde_share_of_benchmark_wis": NaN
+  },
+  "H1_CENTRAL_MED": {
+    "n": 60,
+    "rho": 0.6103794041417742,
+    "sd": 4071.363247469988,
+    "mde_abs": 3664.2269227229895,
+    "mde_share_of_benchmark_wis": 0.5942117561461975
+  },
+  "H1_EASTERN_MED": {
+    "n": 60,
+    "rho": 0.8733159918191072,
+    "sd": 30830.466429979246,
+    "mde_abs": 33913.51307297717,
+    "mde_share_of_benchmark_wis": 1.238856202835786
+  },
+  "H1_WESTERN_MED": {
+    "n": 60,
+    "rho": 0.27792091270207686,
+    "sd": 436.42201089219566,
+    "mde_abs": 261.85320653531744,
+    "mde_share_of_benchmark_wis": 0.5827444930671751
+  },
+  "H1_WESTERN_BALKANS": {
+    "n": 60,
+    "rho": 0.892849843836799,
+    "sd": 39452.39952389521,
+    "mde_abs": 43397.639476284734,
+    "mde_share_of_benchmark_wis": 1.760018900314667
+  },
+  "H1_US_SOUTHWEST": {
+    "n": 60,
+    "rho": 0.766787584248312,
+    "sd": 5595.962779169058,
+    "mde_abs": 5595.962779169058,
+    "mde_share_of_benchmark_wis": 0.780238303337126
+  },
+  "H5_QWEN": {
+    "n": 18,
+    "mde": NaN,
+    "unit": "NDCG@25 points",
+    "note": "exploratory months only; the confirmatory run asks the AI every month, so it has more decision months and more power"
+  },
+  "H5_LLAMA": {
+    "n": 18,
+    "mde": NaN,
+    "unit": "NDCG@25 points",
+    "note": "exploratory months only; the confirmatory run asks the AI every month, so it has more decision months and more power"
+  }
+}

@@ -1,0 +1,119 @@
+# MEWS: monthly live routine (docs/LIVE_PROTOCOL.md). Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X.
+#
+# Every month on the 10th (and again on the 20th as a retry) this:
+#   1. checks every earlier seal and that the live stage may run at all: the study is registered on OSF, the
+#      registered test has been run, and the code is the registered code. Until then it stops here and does nothing,
+#      so no forecast for the locked years can be made by accident;
+#   2. downloads a fresh data snapshot;
+#   3. seals this month's forecasts (live/issues/YYYY-MM/); a sealed month is never made again;
+#   4. checks every sealed forecast that is old enough (2 full months, the vintage rule);
+#   5. rebuilds the public track-record page and commits the small public record.
+# The local AI step is not used in the live routine (it only re-orders the early-warning list and needs models that
+# do not fit a free runner); live issues keep step B's order and say so.
+name: live-monthly
+
+on:
+  schedule:
+    - cron: "0 6 10 * *"
+    - cron: "0 6 20 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check only: install, tests, fingerprint, seals, readiness. No download, no issue, no commit."
+        type: boolean
+        default: true
+
+concurrency:
+  group: live-monthly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "2"
+  PYTHONUNBUFFERED: "1"
+  PYTHONHASHSEED: "0"
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install (pinned versions)
+        run: |
+          pip install -r requirements.txt
+          pip install -e . pytest
+      - name: Tests, code fingerprint, earlier seals
+        run: |
+          python -m pytest -q tests
+          python -m mews hash-code
+          python tools/live_issue.py verify
+      - name: May the live stage run?
+        id: ready
+        run: |
+          if python tools/live_issue.py ready; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Plan
+        id: plan
+        run: |
+          MONTH=$(date -u +%Y-%m)
+          echo "month=$MONTH" >> "$GITHUB_OUTPUT"
+          if [ -d "live/issues/$MONTH" ]; then echo "sealed=true" >> "$GITHUB_OUTPUT"; else echo "sealed=false" >> "$GITHUB_OUTPUT"; fi
+          echo "issue month $MONTH; ready=${{ steps.ready.outputs.ok }}; dry_run=${{ inputs.dry_run }}"
+      - name: Download a fresh data snapshot
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        run: python -m mews fetch
+      - name: Seal this month's forecasts
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true && steps.plan.outputs.sealed == 'false'
+        run: python tools/live_issue.py issue --month "${{ steps.plan.outputs.month }}" --no-llm
+      - name: Check forecasts that are old enough (vintage rule)
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        run: |
+          SNAP=$(ls -d data/processed/*/ | sort | tail -1)
+          python tools/live_issue.py score --targets "${SNAP}targets.csv" --fetched "$(date -u +%Y-%m-%d)"
+      - name: Rebuild the track-record page
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        run: |
+          RUN=$(ls -d runs/*_live_* | sort | tail -1)
+          if [ -n "$RUN" ]; then python tools/build_site.py --out site "$RUN"; fi
+      - name: Commit the public record
+        id: commit
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live site
+          if git diff --cached --quiet; then echo "published=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "live: issue ${{ steps.plan.outputs.month }} sealed, scores and page updated"
+          git push
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  pages:
+    needs: live
+    if: needs.live.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

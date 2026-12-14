@@ -1,0 +1,12 @@
+{
+  "QWEN": {
+    "model": "qwen2.5:7b",
+    "available": false,
+    "reason": "no Ollama server at http://localhost:11434 (ConnectionError)"
+  },
+  "LLAMA": {
+    "model": "llama3.1:8b",
+    "available": false,
+    "reason": "no Ollama server at http://localhost:11434 (ConnectionError)"
+  }
+}

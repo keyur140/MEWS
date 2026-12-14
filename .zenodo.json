@@ -1,0 +1,18 @@
+{
+  "title": "MEWS: an open, preregistered Migration Early-Warning and Scenario System for irregular migration and migrant deaths",
+  "upload_type": "software",
+  "description": "An open, fully computational, preregistered system that forecasts irregular border crossings and migrant deaths together, 1 to 24 months ahead, on six routes (UK Channel, Central, Eastern and Western Mediterranean, Western Balkans, US southwest border) from free public data, fingerprints every file with SHA-256, seals each monthly forecast before outcomes exist and checks it in public. Aggregate monthly totals only; nothing about individuals. Licence: code AGPL-3.0-only, or a commercial licence from KP26 Research Lab (see COMMERCIAL.md); versions 0.2.2 and earlier remain MIT. Documents and data outputs: CC BY 4.0. A KP26 Research Lab project. KP26 Research Lab is the author's personal research name (independent; not a registered company). Conducted independently; not an official Brunel University London project. Use of AI assistance: an AI assistant (Claude, by Anthropic) helped write and test the code and draft documents under the author's direction; the research ideas, design and every key decision are the author's, who takes full responsibility for the work.",
+  "creators": [
+    {
+      "name": "PATEL, KEYUR SHAILESHKUMAR",
+      "orcid": "0009-0008-5261-043X",
+      "affiliation": "KP26 Research Lab (independent); MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK"
+    }
+  ],
+  "license": "AGPL-3.0-only",
+  "keywords": ["early warning", "migration", "humanitarian", "forecasting", "preregistration", "open science", "reproducibility"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/keyur140/MEWS", "relation": "isSupplementTo", "scheme": "url"}
+  ],
+  "access_right": "open"
+}

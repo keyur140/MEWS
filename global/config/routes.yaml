@@ -1,0 +1,199 @@
+# MEWS global extension: route register. Author: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043X),
+# KP26 Research Lab. Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# NOT part of the preregistered 6-route study (config/config.yaml). This folder sits outside the code
+# fingerprint, so the preregistered study is unchanged.
+#
+# area: an approximate study area as a closed polygon of [lon, lat] points (WGS84). It is used only to
+#   assign area-level data (weather, fires, conflict events, deaths) to a route. It is not a border and
+#   is never used to locate people.
+# tier: how well the route can be forecast from free official data
+#   A = monthly crossings from an official source since 2014 or earlier (full forecasting)
+#   B = monthly crossings, but the series starts later or comes from monitoring points (forecast with
+#       wider intervals, borrowing strength from tier A routes)
+#   C = no reliable monthly crossing series: deaths, displacement and push factors only (watch list)
+# sources: crossings and deaths chains, tried in order; ids refer to config/sources.yaml.
+# neighbours: routes people can switch to (used by the spillover features), with the reason.
+
+routes:
+  UK_CHANNEL:
+    label: "English Channel (France to UK)"
+    region: Europe
+    kind: sea
+    tier: B
+    series_start: "2018-01"
+    area: [[0.5, 50.0], [2.6, 50.0], [2.6, 51.4], [0.5, 51.4], [0.5, 50.0]]
+    origins: [AFG, IRN, IRQ, ERI, SYR, SDN, VNM, ALB]
+    sources: {crossings: [uk_home_office], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {}
+  CENTRAL_MED:
+    label: "Central Mediterranean (Libya/Tunisia to Italy/Malta)"
+    region: Europe-Africa
+    kind: sea
+    tier: A
+    series_start: "2009-01"
+    area: [[9.0, 30.5], [19.0, 30.5], [19.0, 38.5], [9.0, 38.5], [9.0, 30.5]]
+    origins: [TUN, EGY, BGD, SYR, GIN, CIV, ERI, SDN, PAK]
+    sources: {crossings: [frontex, unhcr_odp_med, italy_interior], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {WESTERN_MED: "shared West African origins", EASTERN_MED: "shared Middle East origins", SAHEL_AGADEZ: "main feeder route"}
+  EASTERN_MED:
+    label: "Eastern Mediterranean (Türkiye to Greece/Cyprus)"
+    region: Europe-Asia
+    kind: sea
+    tier: A
+    series_start: "2009-01"
+    area: [[22.5, 34.0], [35.0, 34.0], [35.0, 41.5], [22.5, 41.5], [22.5, 34.0]]
+    origins: [SYR, AFG, IRQ, PSE, EGY, SOM]
+    sources: {crossings: [frontex, unhcr_odp_med], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {WESTERN_BALKANS: "onward land route", CENTRAL_MED: "alternative sea route", EASTERN_LAND_BORDER: "alternative land entry"}
+  WESTERN_MED:
+    label: "Western Mediterranean (Morocco/Algeria to Spain)"
+    region: Europe-Africa
+    kind: sea
+    tier: A
+    series_start: "2009-01"
+    area: [[-6.5, 35.0], [2.0, 35.0], [2.0, 38.5], [-6.5, 38.5], [-6.5, 35.0]]
+    origins: [MAR, DZA, MLI, GIN, SEN]
+    sources: {crossings: [frontex, unhcr_odp_med], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {WEST_AFRICAN_ATLANTIC: "shared origins; Atlantic used when the Strait is closed", CENTRAL_MED: "shared origins"}
+  WEST_AFRICAN_ATLANTIC:
+    label: "Atlantic route (West Africa to the Canary Islands)"
+    region: Europe-Africa
+    kind: sea
+    tier: A
+    series_start: "2009-01"
+    area: [[-18.5, 12.0], [-12.5, 12.0], [-12.5, 29.5], [-18.5, 29.5], [-18.5, 12.0]]
+    origins: [MAR, SEN, MLI, GMB, GIN, CIV, MRT]
+    sources: {crossings: [frontex, spain_interior], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {WESTERN_MED: "shared origins"}
+  WESTERN_BALKANS:
+    label: "Western Balkans (land)"
+    region: Europe
+    kind: land
+    tier: A
+    series_start: "2009-01"
+    area: [[13.5, 40.5], [23.0, 40.5], [23.0, 47.0], [13.5, 47.0], [13.5, 40.5]]
+    origins: [SYR, AFG, TUR, MAR, PAK]
+    sources: {crossings: [frontex], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {EASTERN_MED: "entry route", EASTERN_LAND_BORDER: "alternative land entry"}
+  EASTERN_LAND_BORDER:
+    label: "EU eastern land border (Belarus/Russia/Ukraine to Poland/Baltics/Finland)"
+    region: Europe
+    kind: land
+    tier: A
+    series_start: "2009-01"
+    area: [[20.5, 49.0], [30.5, 49.0], [30.5, 61.0], [20.5, 61.0], [20.5, 49.0]]
+    origins: [IRQ, SYR, AFG, YEM, SOM]
+    sources: {crossings: [frontex], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {WESTERN_BALKANS: "alternative land entry", EASTERN_MED: "alternative entry"}
+  US_SOUTHWEST:
+    label: "US-Mexico border (whole southwest land border)"
+    region: Americas
+    kind: land
+    tier: A
+    series_start: "2000-10"
+    area: [[-117.5, 25.5], [-97.0, 25.5], [-97.0, 33.0], [-117.5, 33.0], [-117.5, 25.5]]
+    origins: [MEX, GTM, HND, SLV, VEN, CUB, NIC, COL, ECU, HTI]
+    sources: {crossings: [cbp, cbp_usbp_history], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {DARIEN_GAP: "upstream route", MEXICO_SOUTHERN: "upstream route", CARIBBEAN_SEA: "alternative sea route"}
+  MEXICO_SOUTHERN:
+    label: "Mexico southern border and transit (Guatemala to Mexico)"
+    region: Americas
+    kind: land
+    tier: A
+    series_start: "2001-01"
+    area: [[-94.5, 14.0], [-88.0, 14.0], [-88.0, 18.5], [-94.5, 18.5], [-94.5, 14.0]]
+    origins: [GTM, HND, SLV, NIC, VEN, CUB, HTI, ECU]
+    sources: {crossings: [mexico_upm], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {US_SOUTHWEST: "downstream route", DARIEN_GAP: "upstream route"}
+  DARIEN_GAP:
+    label: "Darién Gap (Colombia to Panama)"
+    region: Americas
+    kind: land
+    tier: B
+    series_start: "2020-01"   # monthly files start in 2020; 2010-2019 are yearly totals only
+    area: [[-78.5, 7.0], [-76.8, 7.0], [-76.8, 9.0], [-78.5, 9.0], [-78.5, 7.0]]
+    origins: [VEN, ECU, HTI, COL, CHN, CUB, IND, AFG]
+    sources: {crossings: [panama_snm], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {MEXICO_SOUTHERN: "downstream route", CARIBBEAN_SEA: "alternative sea route"}
+  CARIBBEAN_SEA:
+    label: "Caribbean sea routes (Haiti, Cuba, Dominican Republic to the US and neighbours)"
+    region: Americas
+    kind: sea
+    tier: C
+    series_start: null
+    area: [[-85.0, 17.0], [-68.0, 17.0], [-68.0, 26.0], [-85.0, 26.0], [-85.0, 17.0]]
+    origins: [HTI, CUB, DOM]
+    sources: {crossings: [uscg_interdictions], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {US_SOUTHWEST: "alternative land route", DARIEN_GAP: "alternative land route"}
+  SAHEL_AGADEZ:
+    label: "Central Sahel to Libya/Algeria (via Agadez, Niger)"
+    region: Africa
+    kind: land
+    tier: B
+    series_start: "2016-02"
+    area: [[5.0, 15.0], [15.5, 15.0], [15.5, 23.5], [5.0, 23.5], [5.0, 15.0]]
+    origins: [NER, NGA, MLI, SEN, GIN, CIV, GMB, BFA]
+    sources: {crossings: [iom_dtm_niger_fmp], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {CENTRAL_MED: "onward route", WEST_AFRICAN_ATLANTIC: "alternative route"}
+  EASTERN_ROUTE_GULF_OF_ADEN:
+    label: "Eastern route (Horn of Africa to Yemen and the Gulf)"
+    region: Africa-Asia
+    kind: sea
+    tier: B
+    series_start: "2017-01"
+    area: [[42.0, 10.0], [51.5, 10.0], [51.5, 15.5], [42.0, 15.5], [42.0, 10.0]]
+    origins: [ETH, SOM, ERI]
+    sources: {crossings: [iom_dtm_yemen_arrivals], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {SOUTHERN_ROUTE_AFRICA: "shared Ethiopian origins"}
+  SOUTHERN_ROUTE_AFRICA:
+    label: "Southern route (Horn of Africa to South Africa)"
+    region: Africa
+    kind: land
+    tier: C
+    series_start: null
+    area: [[22.0, -35.0], [42.0, -35.0], [42.0, 5.0], [22.0, 5.0], [22.0, -35.0]]
+    origins: [ETH, SOM, ZWE, MWI, MOZ]
+    sources: {crossings: [], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {EASTERN_ROUTE_GULF_OF_ADEN: "shared Ethiopian origins"}
+  ANDAMAN_BAY_OF_BENGAL:
+    label: "Andaman Sea and Bay of Bengal (Myanmar/Bangladesh to Malaysia/Indonesia)"
+    region: Asia
+    kind: sea
+    tier: C
+    series_start: null
+    area: [[88.0, 2.0], [100.5, 2.0], [100.5, 22.5], [88.0, 22.5], [88.0, 2.0]]
+    origins: [MMR, BGD]
+    sources: {crossings: [unhcr_odp_rohingya_sea], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {}
+  AFGHANISTAN_IRAN_PAKISTAN:
+    label: "Afghanistan to Iran and Pakistan (and returns)"
+    region: Asia
+    kind: land
+    tier: B
+    series_start: "2017-01"
+    area: [[60.5, 29.0], [74.5, 29.0], [74.5, 38.5], [60.5, 38.5], [60.5, 29.0]]
+    origins: [AFG]
+    sources: {crossings: [unhcr_iom_afg_border_monitoring], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {EASTERN_MED: "onward route to Europe", UK_CHANNEL: "end of the European route"}
+  CENTRAL_ASIA_RUSSIA:
+    label: "Central Asia to Russia (labour migration, mostly regular)"
+    region: Asia-Europe
+    kind: land
+    tier: C
+    series_start: null
+    area: [[46.0, 36.5], [87.0, 36.5], [87.0, 56.0], [46.0, 56.0], [46.0, 36.5]]
+    origins: [UZB, TJK, KGZ]
+    sources: {crossings: [], deaths: []}
+    neighbours: {}
+  OCEANIA_AUSTRALIA:
+    label: "Maritime routes toward Australia"
+    region: Oceania
+    kind: sea
+    tier: C
+    series_start: null
+    area: [[105.0, -16.0], [130.0, -16.0], [130.0, -9.0], [105.0, -9.0], [105.0, -16.0]]
+    origins: [LKA, VNM, IRN, AFG, IDN, CHN]
+    sources: {crossings: [australia_osb], deaths: [iom_mmp_hdx, iom_mmp_site]}
+    neighbours: {ANDAMAN_BAY_OF_BENGAL: "shared departure areas"}

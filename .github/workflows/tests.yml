@@ -1,0 +1,30 @@
+# MEWS: tests, code fingerprint and file manifest on every push. Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X.
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install (pinned versions)
+        run: |
+          pip install -r requirements.txt
+          pip install -e . pytest
+      - name: Tests (synthetic data only, no downloads)
+        run: python -m pytest -q tests global/tests
+      - name: Code fingerprint
+        run: python -m mews hash-code
+      - name: Every file matches MANIFEST.sha256
+        run: python tools/make_manifest.py --check
+      - name: Live seals intact
+        run: python tools/live_issue.py verify

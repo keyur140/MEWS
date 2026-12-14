@@ -1,0 +1,69 @@
+# Confirmatory hypotheses. All five are co-primary. Every test listed under `tests` (12 in total) enters
+# ONE Holm-Bonferroni family (alpha_familywise in config.yaml), so the chance of any false claim stays <= 5%.
+
+H1:
+  statement: >
+    At the 3-month horizon, the primary model (ensemble) has lower weighted interval score (WIS)
+    than the seasonal naive benchmark in at least 4 of the 6 corridors.
+  loss: wis
+  horizon: 3
+  tests:
+    - {id: H1_UK_CHANNEL,      corridor: UK_CHANNEL,      model: ensemble, benchmark: seasonal_naive, test: dm_hln, side: less}
+    - {id: H1_CENTRAL_MED,     corridor: CENTRAL_MED,     model: ensemble, benchmark: seasonal_naive, test: dm_hln, side: less}
+    - {id: H1_EASTERN_MED,     corridor: EASTERN_MED,     model: ensemble, benchmark: seasonal_naive, test: dm_hln, side: less}
+    - {id: H1_WESTERN_MED,     corridor: WESTERN_MED,     model: ensemble, benchmark: seasonal_naive, test: dm_hln, side: less}
+    - {id: H1_WESTERN_BALKANS, corridor: WESTERN_BALKANS, model: ensemble, benchmark: seasonal_naive, test: dm_hln, side: less}
+    - {id: H1_US_SOUTHWEST,    corridor: US_SOUTHWEST,    model: ensemble, benchmark: seasonal_naive, test: dm_hln, side: less}
+  decision: "supported if >= 4 of the 6 H1 tests are significant after Holm correction"
+
+H2:
+  statement: >
+    A model trained on all corridors together (pooled LightGBM, model id lgbm_quantile) predicts surge months better
+    (lower Brier score for 'next value above the surge threshold') than corridor-by-corridor LightGBM.
+  loss: surge_brier
+  horizon: 3
+  tests:
+    - {id: H2_POOLED, corridor: ALL, model: lgbm_quantile, benchmark: lgbm_quantile_single, test: dm_hln_panel, side: less}
+  decision: "supported if H2_POOLED is significant after Holm correction"
+
+H3:
+  statement: >
+    Adding sea-weather variables improves 1-month forecasts (WIS) for sea corridors,
+    but not for land corridors.
+  loss: wis
+  horizon: 1
+  tests:
+    - {id: H3_SEA,  corridors: [UK_CHANNEL, CENTRAL_MED, EASTERN_MED, WESTERN_MED], model: ensemble, benchmark: ensemble_no_weather, test: dm_hln_panel, side: less}
+    - {id: H3_LAND, corridors: [WESTERN_BALKANS, US_SOUTHWEST], model: ensemble, benchmark: ensemble_no_weather, test: tost_equivalence}
+  decision: "supported if both H3_SEA and H3_LAND are significant after Holm correction"
+
+H4:
+  statement: >
+    After controlling for weather, season and corridor, months with more crossings have more
+    recorded deaths and missing (positive elasticity), so scenarios that lower crossings also lower deaths.
+  tests:
+    - {id: H4_ELASTICITY, model: deaths_nb_glm, coefficient: log_crossings, test: block_bootstrap, side: greater}
+  decision: "supported if H4_ELASTICITY is significant after Holm correction"
+
+H5:
+  statement: >
+    For the early-warning ranking of origin-destination pairs (which pairs will have at least one month above
+    their surge threshold in the next 6 months), a local language model that re-ranks the top 25 pairs of the
+    self-tuned gradient-boosting ranker (rung B), seeing only computed facts with every country name, code,
+    route, year and month hidden, achieves a higher NDCG@25 than rung B's own order. Tested separately for
+    each preregistered model (Qwen2.5 7B and Llama 3.1 8B, pinned by file digest).
+  loss: one_minus_ndcg
+  horizon: 6
+  tests:
+    - {id: H5_QWEN,  model: llm_QWEN,  benchmark: lgbm_rank, test: dm_hln_rank, side: less}
+    - {id: H5_LLAMA, model: llm_LLAMA, benchmark: lgbm_rank, test: dm_hln_rank, side: less}
+  decision: "supported for a model if its H5 test is significant after Holm correction (reported per model)"
+
+secondary:  # reported, never used for confirmatory claims
+  - "Skill by horizon (1, 3, 6, 12, 24 months) for every model and corridor"
+  - "Interval coverage at 80% and 95%"
+  - "Driver importance agreement between NB-GLM coefficients and LightGBM SHAP values (Spearman)"
+  - "Origin-destination outlooks for 6, 12 and 24 months"
+  - "Overstay nowcast accuracy (leave-one-year-out)"
+  - "Ranking ladder R, A, B1, B2, B, C on NDCG@25, average precision and precision@10"
+  - "Forecastable horizon per route (longest horizon whose skill lower 95% bound stays above 0)"

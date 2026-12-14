@@ -1,0 +1,17 @@
+{
+  "scores": {
+    "weight_on_last_year": 0.1,
+    "mae_pct_points_model": 0.4371614785488433,
+    "mae_pct_points_persistence": 0.5178577229437004,
+    "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ]
+  }
+}

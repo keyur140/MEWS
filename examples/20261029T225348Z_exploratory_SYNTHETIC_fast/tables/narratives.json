@@ -1,0 +1,189 @@
+[
+  {
+    "id": "overall",
+    "text": "This run uses SYNTHETIC test data, so nothing here is a research result. This exploratory run covers 6 routes. At the 3-month horizon, the primary model beat the seasonal benchmark on 5 of 6 routes. 1 of the 5 confirmatory hypotheses was supported, with one Holm correction across 10 tests. 0 origin-destination pairs carry an early-warning flag.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 8,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "stage": "exploratory",
+      "horizon_months": 3,
+      "hypotheses_total": 5,
+      "hypotheses_supported": 1,
+      "tests_in_family": 10,
+      "early_warning_flags": 0,
+      "routes": 6,
+      "routes_better_than_seasonal": 5,
+      "data": "SYNTHETIC test data"
+    }
+  },
+  {
+    "id": "UK_CHANNEL",
+    "text": "UK: English Channel: the central forecast for 2019-03 is 390 crossings, with an 80% range of 204 to 840. Over the test period, the error at the 3-month horizon was 3.1% lower than the seasonal benchmark, and the 80% range held the true value 87% of the time. No horizon has proven skill yet, so these are outlooks.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 8,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "route": "UK: English Channel",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2019-03",
+      "median_forecast": 390,
+      "low_80": 204,
+      "high_80": 840,
+      "error_change_vs_seasonal_pct": -3.1,
+      "coverage80_pct": 87,
+      "n_forecasts": 60,
+      "forecastable_horizon_months": 0
+    }
+  },
+  {
+    "id": "CENTRAL_MED",
+    "text": "EU: Central Mediterranean: the central forecast for 2019-03 is 255 crossings, with an 80% range of 145 to 617. Over the test period, the error at the 3-month horizon was 0.2% higher than the seasonal benchmark, and the 80% range held the true value 97% of the time. No horizon has proven skill yet, so these are outlooks.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 8,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "route": "EU: Central Mediterranean",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2019-03",
+      "median_forecast": 255,
+      "low_80": 145,
+      "high_80": 617,
+      "error_change_vs_seasonal_pct": 0.2,
+      "coverage80_pct": 97,
+      "n_forecasts": 60,
+      "forecastable_horizon_months": 0
+    }
+  },
+  {
+    "id": "EASTERN_MED",
+    "text": "EU: Eastern Mediterranean: the central forecast for 2019-03 is 1,409 crossings, with an 80% range of 859 to 2,255. Over the test period, the error at the 3-month horizon was 34.7% lower than the seasonal benchmark, and the 80% range held the true value 88% of the time. Proven skill reaches 12 months ahead.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 9,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "route": "EU: Eastern Mediterranean",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2019-03",
+      "median_forecast": 1409,
+      "low_80": 859,
+      "high_80": 2255,
+      "error_change_vs_seasonal_pct": -34.7,
+      "coverage80_pct": 88,
+      "n_forecasts": 60,
+      "forecastable_horizon_months": 12
+    }
+  },
+  {
+    "id": "WESTERN_MED",
+    "text": "EU: Western Mediterranean: the central forecast for 2019-03 is 1,843 crossings, with an 80% range of 1,019 to 3,252. Over the test period, the error at the 3-month horizon was 14.8% lower than the seasonal benchmark, and the 80% range held the true value 93% of the time. Proven skill reaches 3 months ahead.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 9,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "route": "EU: Western Mediterranean",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2019-03",
+      "median_forecast": 1843,
+      "low_80": 1019,
+      "high_80": 3252,
+      "error_change_vs_seasonal_pct": -14.8,
+      "coverage80_pct": 93,
+      "n_forecasts": 60,
+      "forecastable_horizon_months": 3
+    }
+  },
+  {
+    "id": "WESTERN_BALKANS",
+    "text": "EU: Western Balkans: the central forecast for 2019-03 is 2,161 crossings, with an 80% range of 1,306 to 3,350. Over the test period, the error at the 3-month horizon was 28.3% lower than the seasonal benchmark, and the 80% range held the true value 95% of the time. Proven skill reaches 6 months ahead.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 9,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "route": "EU: Western Balkans",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2019-03",
+      "median_forecast": 2161,
+      "low_80": 1306,
+      "high_80": 3350,
+      "error_change_vs_seasonal_pct": -28.3,
+      "coverage80_pct": 95,
+      "n_forecasts": 60,
+      "forecastable_horizon_months": 6
+    }
+  },
+  {
+    "id": "US_SOUTHWEST",
+    "text": "US: southwest land border: the central forecast for 2019-03 is 1,468 crossings, with an 80% range of 824 to 2,440. Over the test period, the error at the 3-month horizon was 38.2% lower than the seasonal benchmark, and the 80% range held the true value 88% of the time. Proven skill reaches 12 months ahead.",
+    "source": "template",
+    "check": {
+      "ok": true,
+      "numbers_checked": 9,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 0,
+    "facts": {
+      "route": "US: southwest land border",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2019-03",
+      "median_forecast": 1468,
+      "low_80": 824,
+      "high_80": 2440,
+      "error_change_vs_seasonal_pct": -38.2,
+      "coverage80_pct": 88,
+      "n_forecasts": 60,
+      "forecastable_horizon_months": 12
+    }
+  }
+]

@@ -1,0 +1,6 @@
+# Fill in AFTER submitting the preregistration on OSF. This file is not part of the code fingerprint.
+osf_url: ""                 # e.g. https://osf.io/abcd1
+data_snapshot_sha256: ""    # printed by `python -m mews fetch`
+code_sha256: ""             # printed by `python -m mews hash-code`
+llm_model_digests: {}     # printed by `python -m mews llm-check`, e.g. {QWEN: "sha256:...", LLAMA: "sha256:..."}
+confirmatory_run: ""         # run id of the registered (confirmatory) run; the live routine waits for it

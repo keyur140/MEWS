@@ -1,0 +1,18 @@
+{"utc": "2026-10-29T22:53:53.247941+00:00", "kind": "leakage_guard", "component": "features", "detail": "3 cut-off months checked", "passed": true, "points": [{"cutoff": "2015-08-01", "passed": true, "problems": []}, {"cutoff": "2017-07-01", "passed": true, "problems": []}, {"cutoff": "2022-03-01", "passed": true, "problems": []}]}
+{"utc": "2026-10-29T22:59:05.249855+00:00", "kind": "llm_unavailable", "component": "QWEN", "detail": "no Ollama server at http://localhost:11434 (ConnectionError)", "model": "qwen2.5:7b"}
+{"utc": "2026-10-29T22:59:05.250891+00:00", "kind": "llm_unavailable", "component": "LLAMA", "detail": "no Ollama server at http://localhost:11434 (ConnectionError)", "model": "llama3.1:8b"}
+{"utc": "2026-10-29T23:01:25.666043+00:00", "kind": "verification", "component": "V1.1", "detail": "7 summaries checked", "passed": true, "layer": 1}
+{"utc": "2026-10-29T23:01:25.666305+00:00", "kind": "verification", "component": "V1.2", "detail": "no AI calls in this run", "passed": null, "layer": 1}
+{"utc": "2026-10-29T23:01:25.690728+00:00", "kind": "verification", "component": "V2.1", "detail": "16200 forecasts, largest relative difference 7.02e-16", "passed": true, "layer": 2}
+{"utc": "2026-10-29T23:01:25.698886+00:00", "kind": "verification", "component": "V2.2", "detail": "270 model-route-horizon cells, largest difference 0.00e+00", "passed": true, "layer": 2}
+{"utc": "2026-10-29T23:01:25.709412+00:00", "kind": "verification", "component": "V2.3", "detail": "270 cells, largest difference 1.78e-15", "passed": true, "layer": 2}
+{"utc": "2026-10-29T23:01:25.806419+00:00", "kind": "verification", "component": "V2.4", "detail": "9 tests recomputed, largest p-value difference 1.11e-16", "passed": true, "layer": 2}
+{"utc": "2026-10-29T23:01:26.114602+00:00", "kind": "verification", "component": "V2.5", "detail": "10 tests in the family; decisions identical: True; largest adjusted-p difference 0.00e+00", "passed": "True", "layer": 2}
+{"utc": "2026-10-29T23:01:26.153642+00:00", "kind": "verification", "component": "V2.6", "detail": "BFGS 0.522596, Newton 0.522606", "passed": true, "layer": 2}
+{"utc": "2026-10-29T23:01:26.653369+00:00", "kind": "verification", "component": "V2.7", "detail": "216 rankings recomputed (all rungs except the random floor), largest difference 3.33e-16", "passed": "True", "layer": 2}
+{"utc": "2026-10-29T23:01:28.400080+00:00", "kind": "verification", "component": "V3.1", "detail": "refit at 2017-04, h=3: seasonal_naive (36 forecasts), lgbm_quantile_single (36 forecasts), qrf (36 forecasts); largest relative difference 0.00e+00", "passed": true, "layer": 3}
+{"utc": "2026-10-29T23:01:33.140474+00:00", "kind": "leakage_guard", "component": "features", "detail": "3 cut-off months checked", "passed": true, "points": [{"cutoff": "2014-03-01", "passed": true, "problems": []}, {"cutoff": "2019-12-01", "passed": true, "problems": []}, {"cutoff": "2021-06-01", "passed": true, "problems": []}]}
+{"utc": "2026-10-29T23:01:33.142740+00:00", "kind": "verification", "component": "V3.2", "detail": "new cut-off months: 2014-03-01, 2019-12-01, 2021-06-01", "passed": true, "layer": 3}
+{"utc": "2026-10-29T23:01:33.143140+00:00", "kind": "verification", "component": "V3.3", "detail": "skipped (no ranking, no input tables, or quick mode)", "passed": null, "layer": 3}
+{"utc": "2026-10-29T23:01:33.143206+00:00", "kind": "verification", "component": "V3.4", "detail": "AI not available here, or no AI calls in this run", "passed": null, "layer": 3}
+{"utc": "2026-10-29T23:01:33.143307+00:00", "kind": "verification", "component": "V3.5", "detail": "7 template summaries rebuilt from their facts", "passed": true, "layer": 3}

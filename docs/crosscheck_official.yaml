@@ -1,0 +1,13 @@
+# Independent check of the input data: yearly totals published in official reports, compared in the
+# exploratory report with the yearly totals MEWS builds from the monthly files (development years only).
+# Author: KEYUR SHAILESHKUMAR PATEL (ORCID https://orcid.org/0009-0008-5261-043X)
+sources:
+  frontex_ra2019:
+    title: "Frontex, Risk Analysis for 2019, Annex Table 3 (published February 2019)"
+    url: "https://frontex.europa.eu/publications/risk-analysis-for-2019-RPPmXE"
+    note: "Detections of illegal border-crossing between border crossing points, by route. Read from the PDF on 2026-11-02."
+published:
+  CENTRAL_MED:     {source: frontex_ra2019, 2015: 153946, 2016: 181376, 2017: 118962, 2018: 23485}
+  EASTERN_MED:     {source: frontex_ra2019, 2015: 885386, 2016: 182277, 2017: 42319, 2018: 56561}
+  WESTERN_MED:     {source: frontex_ra2019, 2015: 7004, 2016: 9990, 2017: 23063, 2018: 57034}
+  WESTERN_BALKANS: {source: frontex_ra2019, 2015: 764033, 2016: 130325, 2017: 12179, 2018: 5869}

@@ -1,0 +1,89 @@
+{
+  "series": {
+    "targets": {
+      "rows": 1277,
+      "start": "1999-10-01",
+      "end": "2026-10-01",
+      "missing_values": 0,
+      "missing_months_by_group": {
+        "CENTRAL_MED": 0,
+        "EASTERN_MED": 0,
+        "UK_CHANNEL": 0,
+        "US_SOUTHWEST": 0,
+        "WESTERN_BALKANS": 0,
+        "WESTERN_MED": 0
+      }
+    },
+    "deaths": {
+      "rows": 780,
+      "start": "2014-01-01",
+      "end": "2024-12-01",
+      "missing_values": 0,
+      "missing_months_by_group": {
+        "CENTRAL_MED": 0,
+        "EASTERN_MED": 0,
+        "UK_CHANNEL": 0,
+        "US_SOUTHWEST": 0,
+        "WESTERN_BALKANS": 0,
+        "WESTERN_MED": 0
+      }
+    },
+    "weather": {
+      "rows": 1284,
+      "start": "2009-01-01",
+      "end": "2026-10-01",
+      "missing_values": 1284,
+      "missing_months_by_group": {
+        "CENTRAL_MED": 0,
+        "EASTERN_MED": 0,
+        "UK_CHANNEL": 0,
+        "US_SOUTHWEST": 0,
+        "WESTERN_BALKANS": 0,
+        "WESTERN_MED": 0
+      }
+    },
+    "wb": {
+      "rows": 858,
+      "start": "2000",
+      "end": "2025",
+      "missing_values": 142
+    },
+    "conflict": {
+      "rows": 15400,
+      "start": "1989-01-01",
+      "end": "2026-09-01",
+      "missing_values": 0
+    },
+    "food": {
+      "rows": 441,
+      "start": "1990-01-01",
+      "end": "2026-09-01",
+      "missing_values": 0
+    },
+    "od_asylum": {
+      "rows": 30016,
+      "start": "2008-01-01",
+      "end": "2026-09-01",
+      "missing_values": 0
+    },
+    "permits": {
+      "rows": 2592,
+      "start": "2008",
+      "end": "2025",
+      "missing_values": 0
+    },
+    "uk_asylum_year": {
+      "rows": 2966,
+      "start": "2000",
+      "end": "2025",
+      "missing_values": 0
+    }
+  },
+  "issues": [
+    {
+      "source": "weather",
+      "severity": "warning",
+      "message": "Open-Meteo failed, all points taken from backup: NASA POWER (MERRA-2 reanalysis)"
+    }
+  ]
+}

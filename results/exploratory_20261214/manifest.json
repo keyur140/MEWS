@@ -1,0 +1,401 @@
+{
+  "run_id": "20261214T144439Z_exploratory",
+  "stage": "exploratory",
+  "synthetic_data": false,
+  "started_utc": "2026-12-14T14:44:39.994331+00:00",
+  "authors": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "given_names": "KEYUR SHAILESHKUMAR",
+    "family_names": "PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "KP26 Research Lab, London, UK"
+    ],
+    "lab": "KP26 Research Lab",
+    "contact_email": "kp26.research.lab@gmail.com",
+    "note": "Conducted independently; not an official Brunel University London project.",
+    "ai_use": "The research questions, hypotheses and design choices are the author's. The code and draft documents were written with help from an AI assistant (Claude, by Anthropic) under the author's direction and checked by the author. Separately, the system tests two local open AI models (Qwen2.5 7B and Llama 3.1 8B) as one of its components (hypothesis H5)."
+  },
+  "seed": 20261029,
+  "config_sha256": "9535eb6fac92dcc0b44619eadb6ab973f1fd06630be227df09eafa97d6a3f551",
+  "code_sha256": "e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659",
+  "code_files": {
+    "src/mews/__init__.py": "9edf423160030b4db410beda64a9a9816b8f36b101c12b460e48112a25f8dce0",
+    "src/mews/__main__.py": "f0a071b862ee5f8ba3046901fb75eefa1b2082cd6a0178a74910f260cf86784c",
+    "src/mews/audit.py": "bf1dce2b0ce875cc16596c985ee2c2a6c0422eb898114c235375ace689476a2c",
+    "src/mews/config.py": "6802aa9688d10fe373f7d631c48351ea046c1ab10046e98eeb2a20d449200025",
+    "src/mews/data/__init__.py": "ffa3b13648f44a609dc7be177666326e889ffd6a18ce91a5a3f1ccb652463839",
+    "src/mews/data/harmonise.py": "7ff940e5a852e9aea566d1156b91f8d90409da48bc79aa2b94515ece59e825e2",
+    "src/mews/data/http.py": "ffc5dccbd392e641b9f467abb14caf24a3d3f6095bb7e868f045dcb885b9923e",
+    "src/mews/data/sources.py": "ff1b0cc3654f743d69342b592b533819f8887fbb4f8579bf38bf3bccd47e5666",
+    "src/mews/evaluate.py": "a1196f1df6084f2fb5b4b614498a34a4da13c9a0194c457ed6c4c9519adb6f09",
+    "src/mews/features.py": "dc75cff19a43a249d46b1cf9695665ab8886b49aeb32aed95ca03fe9d08ff80a",
+    "src/mews/guards.py": "b1281a1099cd21f82668623d9dccb12e329e179ad4497546ccfb7411826084bd",
+    "src/mews/hypotheses.py": "9727eaf9ec526b51620a4aaa8c2d95ebd25b62fbf6793fbd721062156e886e53",
+    "src/mews/integrity.py": "e08113a0a8160097109e3b57712d9d957a69239ec2f05f36b50db4ad974ee40c",
+    "src/mews/llm.py": "20e6b55833148d5ae7d2239e5495303a05617d6a53734c775b636653f9da0bd7",
+    "src/mews/manifest.py": "af4a034f19cbb1bacd47348c21bdf4d3e335644e5e65f20c47383d42453acec7",
+    "src/mews/metrics.py": "6c221da50213bba87c5ec52b1c7f255d1535d739540d9e38b2b80c459941c6ef",
+    "src/mews/models/__init__.py": "554e69ab550786fdb240e33bd410be4f7b0720d9e4f88cc8b42adfee22177932",
+    "src/mews/models/core.py": "6ea33602188c804be84d7fd513ad6a62b2b89378220ee5a683f1134c6dcb3974",
+    "src/mews/narrate.py": "3b7dc844a2feaa416515f552c48e04b7c83518803513fcc159456afe104a6490",
+    "src/mews/numcheck.py": "eaaeff032ffdfda4bcf5c9d852a106580ec5c72fa6181213a49d9352afbf4d08",
+    "src/mews/outlook.py": "b04fe8b4275a58a556d3de2becee8b3b4f3fd6146d1ebe0637e57308b5c910cb",
+    "src/mews/overstay.py": "eaa94a690c0fa25f4739aae8ed0e0d95b4c377decadc93a771e1fbec40825a2b",
+    "src/mews/pipeline.py": "5223551f4b1e3eebf592b40afeb1aa7afc4e4bc886502895b2d473b731929314",
+    "src/mews/ranking.py": "d166299793803c5057df8465fb12be57a0f71d6e68487fe3978c7f9982282445",
+    "src/mews/recommend.py": "3771fbed46dea6442801ddf35e45e37eeed1fec1155c4dc88ed2b6c5d4040255",
+    "src/mews/report.py": "e4b4815d4da7be01513b8b3f0e5d42e06e46c665ccc0bd74cb75a2e995cddd8f",
+    "src/mews/rigor.py": "23b448063f6c886ae871eb2c06589e16c0ba4d7efab1974e18cfd7ac08f49b9b",
+    "src/mews/scenarios.py": "e4cb1e2b7d0a6f784562e069ee7dd8825277b0a0e2d3efa6379e732ce92e73c4",
+    "src/mews/stats_tests.py": "69141133935c195f56d4f8e9a0eaa31344a5d5816bdf4bfd08b47546e727d4c8",
+    "src/mews/synthetic.py": "3e75417e29c27f17d8af8c3c1342a66e4fbff6ae2bcc502a8213a8fa599ee19e",
+    "src/mews/verify.py": "5ec4e7973e7c80fd85370be46d5d4fa5c94f10254d0ea168e99abfb8c387f2cb",
+    "app/streamlit_app.py": "aafc01667fce2e4534b7ca994274dde415d4490e8e954a99e0f289536f942f67",
+    "config/config.yaml": "b833e101ae8c9bd507ce7a8f9e04854425aa6824393457ade68ea8127a979b13",
+    "config/hypotheses.yaml": "dd537bb265561b426196d16b1401b77e1a611512b5b5dea3f139977d74742390",
+    "config/policy_events.yaml": "ee84e425a165e0a1935d58cf29117933984f0259f9ea4558afa1bfa83e751c39",
+    "config/policy_options.yaml": "ad627201a023e861b505ab7a65aec5ac4c83a907f5f41e8c6799bf2db29149aa",
+    "requirements.txt": "659d64adf5c01112d675078339b5e427e5d4a29615c1c2ac2bb627b1ac3ddbde",
+    "pyproject.toml": "ac4b91dfa44a6113e4537e957019ec622b5726b36cac3fd54c1ecdba948c67c0"
+  },
+  "data_snapshot": "data/raw/20261125T120000Z",
+  "environment": {
+    "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.0",
+      "scipy": "1.18.1",
+      "statsmodels": "0.15.0",
+      "lightgbm": "4.7.0",
+      "scikit-learn": "1.9.1",
+      "pymc": "6.3.2",
+      "arviz": "1.3.0",
+      "matplotlib": "3.11.2",
+      "reportlab": "5.1.0",
+      "streamlit": "1.66.1",
+      "plotly": "7.1.0",
+      "pdfplumber": "0.11.10",
+      "requests": "2.34.2",
+      "PyYAML": "6.0.3",
+      "Jinja2": "3.1.6",
+      "pycountry": "26.2.16"
+    },
+    "git_commit": null,
+    "argv": [
+      "/tmp/claude-0/w2/MEWS-0.2.2/src/mews/__main__.py",
+      "run",
+      "--stage",
+      "exploratory",
+      "--snapshot",
+      "/tmp/claude-0/w2/MEWS-0.2.2/data/raw/20261125T120000Z"
+    ]
+  },
+  "steps": [
+    {
+      "step": "data",
+      "utc": "2026-12-14T14:44:54.098352+00:00",
+      "synthetic": false,
+      "issues": 1
+    },
+    {
+      "step": "leakage_audit",
+      "utc": "2026-12-14T14:44:59.847220+00:00",
+      "passed": true,
+      "cutoffs": [
+        "2010-07-01",
+        "2013-07-01",
+        "2021-03-01"
+      ]
+    },
+    {
+      "step": "panel",
+      "utc": "2026-12-14T14:45:00.081727+00:00",
+      "corridors": [
+        "CENTRAL_MED",
+        "EASTERN_MED",
+        "UK_CHANNEL",
+        "US_SOUTHWEST",
+        "WESTERN_BALKANS",
+        "WESTERN_MED"
+      ],
+      "missing_corridors": [],
+      "eval_from": "2014-01-01",
+      "eval_to": "2018-12-01"
+    },
+    {
+      "step": "backtest",
+      "utc": "2026-12-14T14:54:19.348137+00:00",
+      "n_forecasts": 13500,
+      "forecastable_horizon": {
+        "CENTRAL_MED": 24,
+        "EASTERN_MED": 3,
+        "US_SOUTHWEST": 1,
+        "WESTERN_BALKANS": 1,
+        "WESTERN_MED": 1
+      }
+    },
+    {
+      "step": "ranking",
+      "utc": "2026-12-14T15:23:56.607152+00:00",
+      "decision_months": 54,
+      "ai_step": 3,
+      "ai": {
+        "QWEN": 18,
+        "LLAMA": 18
+      },
+      "ladder": {
+        "random": 0.3572,
+        "persistence": 0.8046,
+        "logit": 0.8372,
+        "forest": 0.8424,
+        "lgbm_rank": 0.8367,
+        "llm_LLAMA": 0.829,
+        "llm_QWEN": 0.8165
+      }
+    },
+    {
+      "step": "hypotheses",
+      "utc": "2026-12-14T15:25:58.572654+00:00",
+      "verdicts": {
+        "H1": false,
+        "H2": true,
+        "H3": false,
+        "H4": true,
+        "H5": false
+      }
+    },
+    {
+      "step": "rigour",
+      "utc": "2026-12-14T15:27:26.054503+00:00",
+      "mcs": {
+        "CENTRAL_MED": [
+          "climatology",
+          "ensemble",
+          "ensemble_no_weather",
+          "ets",
+          "lgbm_quantile",
+          "lgbm_quantile_single",
+          "nb_glm",
+          "qrf",
+          "seasonal_naive"
+        ],
+        "EASTERN_MED": [
+          "climatology",
+          "ensemble",
+          "ensemble_no_weather",
+          "ets",
+          "lgbm_quantile",
+          "lgbm_quantile_single",
+          "nb_glm",
+          "qrf",
+          "seasonal_naive"
+        ],
+        "US_SOUTHWEST": [
+          "ensemble",
+          "ensemble_no_weather",
+          "ets",
+          "lgbm_quantile",
+          "lgbm_quantile_single",
+          "nb_glm",
+          "qrf",
+          "seasonal_naive"
+        ],
+        "WESTERN_BALKANS": [
+          "climatology",
+          "ensemble",
+          "ensemble_no_weather",
+          "ets",
+          "lgbm_quantile",
+          "lgbm_quantile_single",
+          "nb_glm",
+          "qrf",
+          "seasonal_naive"
+        ],
+        "WESTERN_MED": [
+          "climatology",
+          "ensemble",
+          "ensemble_no_weather",
+          "ets",
+          "lgbm_quantile",
+          "lgbm_quantile_single",
+          "nb_glm",
+          "qrf",
+          "seasonal_naive"
+        ]
+      }
+    },
+    {
+      "step": "latest_forecasts",
+      "utc": "2026-12-14T15:27:37.435436+00:00",
+      "rows": 30
+    },
+    {
+      "step": "bayes_hnb",
+      "utc": "2026-12-14T15:30:40.998648+00:00",
+      "error": "'rhat_max'"
+    },
+    {
+      "step": "scenarios",
+      "utc": "2026-12-14T15:30:42.485892+00:00"
+    },
+    {
+      "step": "outlooks",
+      "utc": "2026-12-14T15:31:44.917359+00:00",
+      "pairs": 142
+    },
+    {
+      "step": "overstay",
+      "utc": "2026-12-14T15:33:10.440580+00:00",
+      "weight_on_last_year": 0.75,
+      "mae_pct_points_model": 2.2297839624920575,
+      "mae_pct_points_persistence": 2.262987637362637,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018
+      ]
+    },
+    {
+      "step": "recommendations",
+      "utc": "2026-12-14T15:33:10.625599+00:00",
+      "flags": 22
+    },
+    {
+      "step": "narratives",
+      "utc": "2026-12-14T15:34:53.097046+00:00",
+      "sources": [
+        "ai:QWEN"
+      ],
+      "all_checked_ok": true
+    },
+    {
+      "step": "verification",
+      "utc": "2026-12-14T15:36:39.807468+00:00",
+      "passed": true,
+      "run": 13,
+      "failed": [],
+      "skipped": 1
+    },
+    {
+      "step": "reports",
+      "utc": "2026-12-14T15:36:42.337191+00:00"
+    }
+  ],
+  "licence": {
+    "code": "AGPL-3.0-only (commercial licence available from KP26 Research Lab)",
+    "data_and_reports": "CC BY 4.0"
+  },
+  "data_snapshot_sha256": "e792ee5d9d012f7fc4d6854cff8e34d205436bafb9a310d46b710d2b02a96cf1",
+  "finished_utc": "2026-12-14T15:36:42.344285+00:00",
+  "summary": {
+    "verdicts": {
+      "H1": {
+        "supported": false,
+        "significant_corridors": 1,
+        "of": 6,
+        "statement": "At the 3-month horizon, the primary model (ensemble) has lower weighted interval score (WIS) than the seasonal naive benchmark in at least 4 of the 6 corridors.",
+        "not_testable": [
+          "H1_UK_CHANNEL"
+        ]
+      },
+      "H2": {
+        "supported": true,
+        "statement": "A model trained on all corridors together (pooled LightGBM, model id lgbm_quantile) predicts surge months better (lower Brier score for 'next value above the surge threshold') than corridor-by-corridor LightGBM."
+      },
+      "H3": {
+        "supported": false,
+        "statement": "Adding sea-weather variables improves 1-month forecasts (WIS) for sea corridors, but not for land corridors."
+      },
+      "H4": {
+        "supported": true,
+        "statement": "After controlling for weather, season and corridor, months with more crossings have more recorded deaths and missing (positive elasticity), so scenarios that lower crossings also lower deaths."
+      },
+      "H5": {
+        "supported": false,
+        "supported_by_model": {
+          "QWEN": false,
+          "LLAMA": false
+        },
+        "of": 2,
+        "statement": "For the early-warning ranking of origin-destination pairs (which pairs will have at least one month above their surge threshold in the next 6 months), a local language model that re-ranks the top 25 pairs of the self-tuned gradient-boosting ranker (rung B), seeing only computed facts with every country name, code, route, year and month hidden, achieves a higher NDCG@25 than rung B's own order. Tested separately for each preregistered model (Qwen2.5 7B and Llama 3.1 8B, pinned by file digest)."
+      }
+    },
+    "mean_wis_by_model": {
+      "climatology": 10.781417204471865,
+      "ensemble": 11.22812058427194,
+      "ensemble_no_weather": 12.611106822500883,
+      "ets": 12.371358520322069,
+      "lgbm_quantile": 9.193248208215088,
+      "lgbm_quantile_single": 10.428900448580366,
+      "nb_glm": 12.558982893009851,
+      "qrf": 9.722020228637286,
+      "seasonal_naive": 17.98868854180833
+    },
+    "eval_window": [
+      "2014-01-01",
+      "2018-12-01"
+    ],
+    "ranking_ndcg_by_model": {
+      "random": 0.3572277980915554,
+      "persistence": 0.8046118159578858,
+      "logit": 0.8372493927825424,
+      "forest": 0.8424480134587675,
+      "lgbm_rank": 0.8366891843192457,
+      "llm_LLAMA": 0.8289740442528354,
+      "llm_QWEN": 0.816530067622922
+    },
+    "verification_passed": true,
+    "verification_failed": [],
+    "llm_models": {
+      "QWEN": {
+        "model": "qwen2.5:7b",
+        "digest": "sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+        "available": true
+      },
+      "LLAMA": {
+        "model": "llama3.1:8b",
+        "digest": "sha256:46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+        "available": true
+      }
+    }
+  },
+  "audit_counts": {
+    "leakage_guard": 2,
+    "forecast_capped": 690,
+    "blinding_guard": 36,
+    "llm_invalid_output": 37,
+    "llm_fallback": 12,
+    "lock_guard": 1,
+    "verification": 14
+  },
+  "diff_vs_previous": {
+    "previous_run": "20261214T053016Z_exploratory_global",
+    "data_changed": true,
+    "code_changed": true,
+    "config_changed": true,
+    "mean_wis_change_pct": {
+      "climatology": 46.984146457842925,
+      "ensemble": 55.8060898885391,
+      "ensemble_no_weather": 58.78939692597862,
+      "ets": 47.64249856378176,
+      "lgbm_quantile": 42.95261763700504,
+      "lgbm_quantile_single": 48.46669878830341,
+      "nb_glm": 64.62194504768597,
+      "qrf": 48.71460529093885,
+      "seasonal_naive": 51.938214667148294
+    },
+    "verdict_changes": {
+      "H2": [
+        false,
+        true
+      ]
+    }
+  }
+}

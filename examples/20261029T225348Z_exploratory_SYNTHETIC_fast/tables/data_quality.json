@@ -1,0 +1,41 @@
+{
+  "series": {
+    "targets": {
+      "rows": 1206
+    },
+    "deaths": {
+      "rows": 1206
+    },
+    "weather": {
+      "rows": 1206
+    },
+    "conflict": {
+      "rows": 6633
+    },
+    "wb": {
+      "rows": 858
+    },
+    "food": {
+      "rows": 201
+    },
+    "od_asylum": {
+      "rows": 16080
+    },
+    "permits": {
+      "rows": 720
+    },
+    "uk_asylum_year": {
+      "rows": 0
+    },
+    "overstay": {
+      "rows": 297
+    }
+  },
+  "issues": [
+    {
+      "source": "all",
+      "severity": "info",
+      "message": "SYNTHETIC test data"
+    }
+  ]
+}

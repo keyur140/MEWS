@@ -1,0 +1,14 @@
+{
+ "run": "20261214T053016Z_exploratory_global",
+ "input_sha256": "4465f8fab116dba701dfa9988919caf0fa45900f4b1bcf0d4a125234b14a4bce",
+ "settings": {
+  "gate": false,
+  "widen": true,
+  "min_history": 12,
+  "target_coverage": 0.8,
+  "max_widen": 5.0,
+  "primary": "ensemble",
+  "benchmark": "seasonal_naive"
+ },
+ "note": "exploratory; rules use only forecasts already resolved at each forecast date"
+}

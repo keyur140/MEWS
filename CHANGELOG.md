@@ -1,0 +1,149 @@
+# Changelog
+
+Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
+
+## 0.2.5 (2026-12-14)
+
+The version prepared for OSF registration. No change to the method, the models or any test.
+
+- `config/policy_events.yaml`: each of the five policy dates now has its official source and a checked date.
+  No date, route or end date changed. The COVID-19 closure end (June 2021) is marked as an approximate,
+  declared choice. This changes the code fingerprint.
+- Final exploratory run repeated in full on this code and the frozen snapshot, with both local AI models.
+- Preregistration: section 3.2 holds the real fingerprints; section 5.10 (live monthly forecasts, descriptive)
+  and the 0.2.5 paragraph in 6.5 added.
+- Live stage: `tools/live_issue.py` (seal a month, vintage-rule scoring, seal check, readiness check),
+  `docs/LIVE_PROTOCOL.md`, `.github/workflows/live-monthly.yml` (does nothing until the study is registered
+  and the registered test has been run).
+- Public track record: `tools/build_site.py` and `tools/site_template.html` build one page (Easy and Expert
+  views) with every route, month and year; `site/`; `.github/workflows/pages.yml`.
+- README: banner, badges, diagrams, engine table, benchmark tables written from the run files by
+  `tools/readme_results.py`.
+- Lab-standard files: `OSF_REGISTRATION.md`, `.zenodo.json`, `.github/workflows/tests.yml`, `scorecard.yml`.
+- 4 new tests (`tests/test_live_site.py`); 57 in all.
+- Issues 23 to 25 added.
+
+## Global extension 0.3.0 (2026-12-14), alongside 0.2.4
+
+- `mews_global/guard.py` + `global/apply_guard.py`: honest-range rule (stretches ranges that were too
+  narrow, using only outcomes already known). A skill gate was tested and not adopted. 3 new tests.
+- Preregistration section 3.2 filled with the real data, code and AI-model fingerprints (study 1).
+  Method text unchanged. `config/prereg_lock.yaml` stays empty until OSF gives the registration link.
+- READINESS.md: what is ready for OSF and GitHub and what the author still has to do.
+- Issues 21-22 added to the issues log.
+
+## Global extension 0.2.0 (2026-12-14), alongside 0.2.4
+
+- `global/run_global_exploratory.py`: 2014-2018 exploratory run on 9 routes (the 6 preregistered plus
+  Atlantic/Canaries, EU eastern land border, Mexico). It changes the configuration in memory only.
+- `mews_global/parsers.py`: Mexico UPM table 3.1.1 (months must sum to the printed total; locked years
+  are never read). Reading the old .xls files needs `python-calamine` (global extension only).
+- Darién moved to tier B (monthly data only from 2020); issues 19-20.
+
+## Global extension 0.1.0 (2026-12-14), alongside 0.2.4
+
+Development of study 2 (worldwide); the preregistered 6-route study, its code fingerprint and its
+results are unchanged.
+
+- `global/config/routes.yaml`: 18 routes with study areas, origins, data tier (A/B/C) and neighbours.
+- `global/config/sources.yaml`: a source chain with backups and a manual last resort for every strand;
+  `mews_global/chain.py` switches automatically, logs every attempt and marks series breaks.
+- `global/config/policy_shocks.yaml`: 17 dated shocks with sources (dates still to be checked).
+- `mews_global/spillover.py` and `shocks.py`: neighbour-route and policy-shock features, leak-tested.
+- `python -m mews_global probe`: source health check (2026-12-14: 21 of 24 open sources answered; the 3 that did not (Spain interior ministry, GDELT, Open-Meteo) each have a working backup).
+- COMMERCIAL.md: commercial licences forbid push-backs, border militarisation and targeting people.
+- 10 new tests (`global/tests`).
+
+## 0.2.4 (2026-12-10)
+
+Reproducibility metadata kept inside the repository; method and results unchanged.
+
+- REPRODUCE.md: exact commands, Python and package versions, frozen seed, AI settings, open-weight model
+  names and Ollama digests, and the published data and run fingerprints.
+- NOTICE.md: copyright, licences, third-party data and software.
+- MANIFEST.sha256 and `tools/make_manifest.py`: SHA-256 of every file plus the code fingerprint;
+  `--check` verifies a copy.
+
+## 0.2.3 (2026-12-03)
+
+Branding and licence only; the method, models, tests and results are identical to 0.2.2.
+
+- MEWS is now an official project of KP26 Research Lab (London, UK). Author affiliations: Department of
+  Computer Science, Brunel University London (MSc AI student) and KP26 Research Lab; lab contact email added.
+  "Conducted independently; not an official Brunel University London project." is kept everywhere.
+- Code licence changed from MIT to GNU AGPL-3.0-only (official GNU text), with a separate commercial licence
+  for closed-source or enterprise use (COMMERCIAL.md). Versions 0.2.2 and earlier stay MIT. Data, reports,
+  preregistration and paper stay CC BY 4.0.
+- README header, CITATION.cff, pyproject, SPDX lines in every source file and report footers updated. Because
+  the source-file headers changed, the code fingerprint changes; `tools/compare_code_ignoring_headers.py`
+  shows the code is otherwise identical to 0.2.2.
+
+## 0.2.2 (2026-11-25)
+
+The three items left open after the first real-data run (details in ISSUES.md).
+
+- US overstay links: the fetcher now reads the DHS Entry/Exit Overstay Report page and downloads every yearly
+  report linked there (FY2015-FY2025 on 2026-11-25), plus any fixed URLs in the config (issue 9).
+- Overstay table reader rebuilt: the fiscal year and visa group come from each table title (reports reprint the
+  previous year in an appendix, which also recovers FY2017, whose own report is a scanned image); footnote
+  numbers after country names, dashes for zero, Canada/Mexico sub-groups and names wrapped over two lines are
+  handled; each table is checked against the TOTAL row DHS printed under it (`tables/overstay_parse_check.json`).
+- Exploratory runs keep overstay fiscal years before the holdout year only (the lock now covers this strand too;
+  logged in `logs/audit.jsonl`).
+- `python -m mews run --cap-multiple N` runs the safety-cap sensitivity check at any level (issue 16).
+- Local AI test (H5) run on CPU in the cloud test machine with Ollama (issue 10). Neither model improved the
+  ranking on 2014-2018 (H5 not supported in this preview); the small Qwen model often gave invalid lists (issue 18).
+- AI calls: a server error is retried up to 3 times and logged; the AI server keeps one model in memory at a time
+  (the first AI run ran out of memory; issue 17).
+- 10x-cap sensitivity run: H2, H3 and H4 decisions unchanged; H1 Central Mediterranean is not significant at 10x
+  (report section 6c; issue 16).
+- Exploratory report: sections 6c (looser cap), 7a (local AI test) and 7d (US overstays); `--loose <run>`; runs
+  on snapshots that differ only in the overstay reports are accepted as the same input (checked file by file).
+- 4 new tests (40 in total).
+
+## 0.2.1 (2026-11-02)
+
+First run on real open data (exploratory stage, 2014-2018 only). Fixes for what it exposed; details in ISSUES.md.
+
+- IOM deaths file read by content (no file type) and with snake_case headers; FAO file name cleaned (issues 1-2).
+- Safety cap chosen by the author: no forecast above 3x the highest month seen so far on that route, applied
+  to every model before averaging, counted and logged (`forecast_cap_multiple` in config; issue 3).
+- Weather download rebuilt: yearly requests, 8 retries with backoff and Retry-After, resumable year files, and a
+  NASA POWER backup used for ALL points if Open-Meteo fails for any point (one source; issue 4).
+- `python -m mews fetch --only <source> --into <snapshot>` adds sources to an existing snapshot and re-fingerprints it.
+- H3 is "not testable" when weather is missing, instead of a false pass (issue 5).
+- CBP: each month from the newest overlapping file only (was summed across files); U.S. Border Patrol only; older
+  official USBP monthly series FY2000-FY2019 (PDF) joined before October 2018, with month-sum checks (issues 6-7).
+- Exploratory easy-language report (`tools/exploratory_report.py`): model vs real data at 1, 3, 6, 12 and 24
+  months ahead, data-sources table, safety-cap count, and the issues log.
+- Weather "normal for this month" feature now uses earlier years only (the future-data guard caught the old fixed
+  2009-2013 average once real weather was loaded; issue 12).
+- H4 negative binomial fit starts from the Poisson solution; non-converged fits are rejected (the verification
+  layer caught a diverged BFGS fit on real data; issue 14).
+- ISSUES.md, `docs/issues_log.yaml` and `tools/issues_md.py` added; 9 new tests (36 in total).
+
+## 0.2.0 (2026-10-29)
+
+- Guardrails adopted from the author's earlier project: a runtime future-data audit in every run (the run stops
+  if any feature changes when future values change), an audit trail of every fallback and failure
+  (`logs/audit.jsonl`), and deterministic settings throughout.
+- Model ladder: climatology floor and quantile regression forest added to the forecasting backtest.
+- Early-warning ranking of origin-to-destination pairs with a full ladder: random, classic, logistic regression,
+  random forest, self-tuned gradient boosting (nested per-year tuning on past data), and a name-blinded local AI
+  re-rank (Qwen2.5 7B and Llama 3.1 8B through Ollama, temperature 0, pinned model digests, answers validated,
+  one retry, logged fallback).
+- New confirmatory hypothesis H5 (two tests) in the same Holm family: 12 tests in total.
+- Number checker for every AI-written summary (retry once, then a template built from the facts).
+- Triple verification in every run (`verification.json`) and `python -m mews verify-run` for finished runs.
+- Forecastable horizon per route with bootstrap intervals; robustness variants now cover H5.
+- Dashboard pages "Early-warning ranking" and "Verification and audit"; 14 new tests.
+
+## 0.1.0 (2026-10-29)
+
+- First complete version: 11 open data sources with SHA-256 snapshots, six routes, seven forecasting models
+  plus a Bayesian hierarchical model, rolling-origin evaluation, four co-primary preregistered hypotheses with
+  Holm correction, Model Confidence Set, conformalized intervals, PIT calibration, robustness and seed checks,
+  scenarios, origin-to-destination outlooks, overstay nowcasts, root-cause briefs, HTML/PDF reports, run
+  manifests, Streamlit dashboard, OSF preregistration draft, paper draft and impact PDF.
+- Tested end to end on SYNTHETIC data only. Live downloads were not tested in the build environment
+  (its network blocks the data hosts), so the first real `fetch` should be checked against `fetch_log.json`.

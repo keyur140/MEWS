@@ -1,0 +1,266 @@
+{
+  "mcs": {
+    "CENTRAL_MED": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [],
+      "alpha": 0.1,
+      "n": 57
+    },
+    "EASTERN_MED": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [],
+      "alpha": 0.1,
+      "n": 57
+    },
+    "US_SOUTHWEST": {
+      "mcs": [
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [
+        {
+          "model": "climatology",
+          "p": 0.026
+        }
+      ],
+      "alpha": 0.1,
+      "n": 57
+    },
+    "WESTERN_BALKANS": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [],
+      "alpha": 0.1,
+      "n": 57
+    },
+    "WESTERN_MED": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [],
+      "alpha": 0.1,
+      "n": 57
+    }
+  },
+  "robustness": {
+    "without_covid_months": {
+      "verdicts": {
+        "H1": false,
+        "H2": true,
+        "H3": false,
+        "H4": true,
+        "H5": false
+      },
+      "p_holm": {
+        "H1_UK_CHANNEL": null,
+        "H1_CENTRAL_MED": 0.028508892228735566,
+        "H1_EASTERN_MED": 0.3265520597012834,
+        "H1_WESTERN_MED": 1.0,
+        "H1_WESTERN_BALKANS": 0.6757227890617443,
+        "H1_US_SOUTHWEST": 0.4072242431091138,
+        "H2_POOLED": 0.006361442470760192,
+        "H3_SEA": 0.2205760940947532,
+        "H3_LAND": 1.0,
+        "H4_ELASTICITY": 0.04477611940298507,
+        "H5_QWEN": 1.0,
+        "H5_LLAMA": 1.0
+      }
+    },
+    "drop_first_12_eval_months": {
+      "verdicts": {
+        "H1": false,
+        "H2": true,
+        "H3": false,
+        "H4": true,
+        "H5": false
+      },
+      "p_holm": {
+        "H1_UK_CHANNEL": null,
+        "H1_CENTRAL_MED": 0.04975124378109452,
+        "H1_EASTERN_MED": 0.30625598948925437,
+        "H1_WESTERN_MED": 1.0,
+        "H1_WESTERN_BALKANS": 0.6806298716715599,
+        "H1_US_SOUTHWEST": 0.45731921881714954,
+        "H2_POOLED": 0.0206144947326782,
+        "H3_SEA": 0.24371468689853576,
+        "H3_LAND": 1.0,
+        "H4_ELASTICITY": 0.04975124378109452,
+        "H5_QWEN": 1.0,
+        "H5_LLAMA": 1.0
+      }
+    },
+    "absolute_error_loss": {
+      "verdicts": {
+        "H1": false,
+        "H2": true,
+        "H3": false,
+        "H4": true,
+        "H5": false
+      },
+      "p_holm": {
+        "H1_UK_CHANNEL": null,
+        "H1_CENTRAL_MED": 0.04975124378109452,
+        "H1_EASTERN_MED": 0.5917740195096296,
+        "H1_WESTERN_MED": 1.0,
+        "H1_WESTERN_BALKANS": 0.6686084243511593,
+        "H1_US_SOUTHWEST": 0.5917740195096296,
+        "H2_POOLED": 0.006361442470760192,
+        "H3_SEA": 0.11510474767266479,
+        "H3_LAND": 1.0,
+        "H4_ELASTICITY": 0.04975124378109452,
+        "H5_QWEN": 1.0,
+        "H5_LLAMA": 1.0
+      }
+    }
+  },
+  "seed_stability": [
+    {
+      "corridor": "CENTRAL_MED",
+      "mean": 3643.8845700178763,
+      "std": 45.984944855014234,
+      "min": 3611.3683036784064,
+      "max": 3676.4008363573466,
+      "cv_pct": 1.2619758933469356
+    },
+    {
+      "corridor": "EASTERN_MED",
+      "mean": 13538.053803628358,
+      "std": 140.22280464595605,
+      "min": 13438.901307586206,
+      "max": 13637.20629967051,
+      "cv_pct": 1.0357678192147137
+    },
+    {
+      "corridor": "US_SOUTHWEST",
+      "mean": 5861.710250060547,
+      "std": 182.96594934769266,
+      "min": 5732.333786550559,
+      "max": 5991.086713570535,
+      "cv_pct": 3.1213748469706903
+    },
+    {
+      "corridor": "WESTERN_BALKANS",
+      "mean": 11737.779115017089,
+      "std": 9.601046651463841,
+      "min": 11730.99014982335,
+      "max": 11744.568080210827,
+      "cv_pct": 0.08179610944612552
+    },
+    {
+      "corridor": "WESTERN_MED",
+      "mean": 456.3955467177202,
+      "std": 5.917168811564476,
+      "min": 452.21147652563747,
+      "max": 460.579616909803,
+      "cv_pct": 1.2965001201521875
+    }
+  ],
+  "pit": [
+    {
+      "model": "climatology",
+      "n": 300,
+      "share_below_0.1": 0.09333333333333334,
+      "share_above_0.9": 0.36,
+      "chi2_descriptive": 241.26666666666668
+    },
+    {
+      "model": "ensemble",
+      "n": 300,
+      "share_below_0.1": 0.11333333333333333,
+      "share_above_0.9": 0.1,
+      "chi2_descriptive": 26.46666666666667
+    },
+    {
+      "model": "ensemble_no_weather",
+      "n": 300,
+      "share_below_0.1": 0.1,
+      "share_above_0.9": 0.09666666666666666,
+      "chi2_descriptive": 14.333333333333334
+    },
+    {
+      "model": "ets",
+      "n": 300,
+      "share_below_0.1": 0.08333333333333333,
+      "share_above_0.9": 0.19333333333333333,
+      "chi2_descriptive": 45.8
+    },
+    {
+      "model": "lgbm_quantile",
+      "n": 300,
+      "share_below_0.1": 0.08666666666666667,
+      "share_above_0.9": 0.15,
+      "chi2_descriptive": 19.4
+    },
+    {
+      "model": "lgbm_quantile_single",
+      "n": 300,
+      "share_below_0.1": 0.07666666666666666,
+      "share_above_0.9": 0.32,
+      "chi2_descriptive": 184.6
+    },
+    {
+      "model": "nb_glm",
+      "n": 285,
+      "share_below_0.1": 0.09824561403508772,
+      "share_above_0.9": 0.22807017543859648,
+      "chi2_descriptive": 57.49122807017544
+    },
+    {
+      "model": "qrf",
+      "n": 300,
+      "share_below_0.1": 0.10666666666666667,
+      "share_above_0.9": 0.16,
+      "chi2_descriptive": 21.733333333333334
+    },
+    {
+      "model": "seasonal_naive",
+      "n": 300,
+      "share_below_0.1": 0.19,
+      "share_above_0.9": 0.25,
+      "chi2_descriptive": 117.33333333333334
+    }
+  ]
+}

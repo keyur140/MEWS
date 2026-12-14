@@ -1,0 +1,250 @@
+{
+ "utc": "2026-12-14T05:18:15.982445+00:00",
+ "sources": {
+  "frontex": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 31563,
+   "sha256": "0509d79b770526aa6744c694fd782535453fc8105fb3f669749170119a0f489c"
+  },
+  "unhcr_odp_med": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 1112669,
+   "sha256": "77a1232206d11c4d684847c05381e280c24114c83c0d33ee8dc1d4392b3d79ed"
+  },
+  "italy_interior": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 77073,
+   "sha256": "ef95e77e3bf498c2350602d7da8cff2f83ae11984ff80976225df7e8ec2f7046"
+  },
+  "spain_interior": {
+   "checked": true,
+   "ok": false,
+   "http": 403,
+   "bytes": 5480,
+   "sha256": "c526ce348b4340b7a70ee17c736c47617c9c85db6be03d9bd55c7dc7d88a3108"
+  },
+  "uk_home_office": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 86966,
+   "sha256": "52afe944b262f05739218fb834c7826e4c277878d4ae9a6a4a957c086e49361a"
+  },
+  "cbp": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 104828,
+   "sha256": "c5f1b4c46266e529a1e62bfb6466de45bfabe200570206eab36a82a7762e96a5"
+  },
+  "cbp_usbp_history": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 2905211,
+   "sha256": "8657216588e4cceb5e20448a9fa3744e45a67f9e38121818feebacff7ec8edb1"
+  },
+  "mexico_upm": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 36151,
+   "sha256": "bc269241f50ad64a1dec1f76ca981e445fda80f75d6f50b52583278ac460a790"
+  },
+  "panama_snm": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 206974,
+   "sha256": "b30ff8ccc9dbed995b715a1335a1c07b72f00e31a13c626672228d4cf545f556"
+  },
+  "uscg_interdictions": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "iom_dtm_niger_fmp": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "iom_dtm_yemen_arrivals": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "unhcr_odp_rohingya_sea": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "unhcr_iom_afg_border_monitoring": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "australia_osb": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "iom_mmp_hdx": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 10817,
+   "sha256": "800575908abb9ba6efd3e0d975b53f3e64d0c349512c13e5b87299525551e72f"
+  },
+  "iom_mmp_site": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 79804,
+   "sha256": "3d054ee69b3b5e66afa8aaad7ea10b2ea668f65fc5bba9118ebd85fe4ab80341"
+  },
+  "ucdp_ged": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 138425,
+   "sha256": "db03b5cc3756df5b50dc297069eaa4a1eec08ecd0826924f17cfffcd0cfbe1e5"
+  },
+  "ucdp_hdx": {
+   "checked": false,
+   "why": "url is a template"
+  },
+  "gdelt_events": {
+   "checked": true,
+   "ok": false,
+   "http": 429,
+   "bytes": 444,
+   "sha256": "44c03f8dd984184218c90dc7e64aed9e6e2d8b17426feb5aa7933b3c44df64c6"
+  },
+  "acled_hdx": {
+   "checked": true,
+   "ok": true,
+   "http": 202,
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "idmc_hdx": {
+   "checked": true,
+   "ok": true,
+   "http": 202,
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "iom_dtm_hdx": {
+   "checked": true,
+   "ok": true,
+   "http": 202,
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "unhcr_api": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 357,
+   "sha256": "018c4643c27fd18efe63070cf28cd4533f17fc5b0fbce75885d1b2877b739aec"
+  },
+  "wfp_prices_hdx": {
+   "checked": true,
+   "ok": true,
+   "http": 202,
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "faostat_prices_hdx": {
+   "checked": false,
+   "why": "url is a template"
+  },
+  "fao_ffpi": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 64986,
+   "sha256": "d35afdd2ee4a2ffd18b653de48def33a9870bd6c415545ccd1aac3f9a5a713d0"
+  },
+  "world_bank_api": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 542,
+   "sha256": "e27c3419a0d3cc4f42faface9c34ec79f3a0e206dda6f235d2e10c0111d87c18"
+  },
+  "imf_datamapper": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 121340,
+   "sha256": "e36fb78dc58c5b50df615add2656469d316fe0c11416559b473de78d56b9aa1d"
+  },
+  "eurostat_asylum": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 1087338503,
+   "sha256": "33c8f6812ac6a895e4aa6c35c0ea8eb3f3ee4576c73fe844fcf1544e3b9c6b33"
+  },
+  "open_meteo": {
+   "checked": true,
+   "ok": false,
+   "error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+  },
+  "nasa_power": {
+   "checked": true,
+   "ok": true,
+   "http": 200,
+   "bytes": 671,
+   "sha256": "023e5abec27e9fd9aec781f7e99c9c3478b2f5422ec295f5e6fafd70bb6b9348"
+  },
+  "nasa_firms": {
+   "checked": false,
+   "why": "access free_key"
+  },
+  "manual_deaths": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_conflict": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_displacement": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_refugees": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_food_prices": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_macro": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_weather": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_fires": {
+   "checked": false,
+   "why": "access manual"
+  },
+  "manual_asylum": {
+   "checked": false,
+   "why": "access manual"
+  }
+ },
+ "ok": 21,
+ "failed": [
+  "spain_interior",
+  "gdelt_events",
+  "open_meteo"
+ ],
+ "note": "APIs re-checked with real test queries at 2026-12-14T05:19:31.053402+00:00"
+}

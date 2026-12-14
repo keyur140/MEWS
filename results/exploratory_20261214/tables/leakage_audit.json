@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "points": [
+    {
+      "cutoff": "2010-07-01",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "cutoff": "2013-07-01",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "cutoff": "2021-03-01",
+      "passed": true,
+      "problems": []
+    }
+  ]
+}

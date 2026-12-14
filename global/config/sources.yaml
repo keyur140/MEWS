@@ -1,0 +1,93 @@
+# MEWS global extension: source register with backups. SPDX-License-Identifier: AGPL-3.0-only
+# KP26 Research Lab. Author: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043X).
+#
+# Rule ("no single point of failure"): every data strand has a chain of sources, tried in order. The
+# first source that answers AND passes its checks is used. Every attempt, failure and switch is written
+# to the audit log and to the snapshot's source_status.json. A switch to a backup source starts a new
+# series segment ("series_break"), because two sources rarely count the same thing in the same way;
+# where two sources overlap, the overlap is compared and the difference is reported.
+# The last link of every chain is a manual file in data/manual/<strand>/, so a run never depends on a
+# website being up on the day.
+#
+# access: open = no key; free_key = free registration key, read from an environment variable;
+#         manual = published file downloaded by a person into data/manual/.
+# licence_ok: whether the terms allow use in MEWS's AGPL + commercial dual-licensed outputs.
+#   "noncommercial" sources are used only in the open (AGPL) research outputs and are never shipped in
+#   commercial deliveries.
+
+strands:
+  crossings:
+    note: "Route-specific; the chain for each route is in routes.yaml"
+  deaths:
+    chain: [iom_mmp_hdx, iom_mmp_site, manual_deaths]
+  conflict:
+    chain: [ucdp_ged, ucdp_hdx, gdelt_events, acled_hdx, manual_conflict]
+  displacement:
+    chain: [idmc_hdx, iom_dtm_hdx, manual_displacement]
+  refugees_stock:
+    chain: [unhcr_api, manual_refugees]
+  food_prices:
+    chain: [wfp_prices_hdx, faostat_prices_hdx, fao_ffpi, manual_food_prices]
+  macro:
+    chain: [world_bank_api, imf_datamapper, manual_macro]
+  weather:
+    chain: [open_meteo, nasa_power, manual_weather]
+  fires:
+    chain: [nasa_firms, manual_fires]
+  asylum_destinations:
+    chain: [eurostat_asylum, unhcr_api, manual_asylum]
+
+sources:
+  # ---- crossings ----
+  frontex:            {url: "https://www.frontex.europa.eu/what-we-do/monitoring-and-risk-analysis/migratory-map/", access: open, licence_ok: yes, freq: monthly, notes: "detections of illegal border crossing, all EU routes, 2009+"}
+  unhcr_odp_med:      {url: "https://data.unhcr.org/en/situations/mediterranean", access: open, licence_ok: yes, freq: monthly, notes: "sea and land arrivals to Italy, Greece, Spain, Cyprus, Malta"}
+  italy_interior:     {url: "https://www.interno.gov.it/it/stampa-e-comunicazione/dati-e-statistiche/sbarchi-e-accoglienza-dei-migranti-tutti-i-dati", access: open, licence_ok: yes, freq: daily/monthly, notes: "Italian Ministry of the Interior sea arrivals dashboard"}
+  spain_interior:     {url: "https://www.interior.gob.es/opencms/es/prensa/balances-e-informes/", access: open, licence_ok: yes, freq: biweekly, notes: "irregular arrivals by route incl. Canary Islands; blocks some automated clients (403 seen 2026-12-14): manual fallback"}
+  uk_home_office:     {url: "https://www.gov.uk/government/statistical-data-sets/irregular-migration-detailed-dataset-and-summary-tables", access: open, licence_ok: yes, freq: monthly, notes: "small boat arrivals 2018+"}
+  cbp:                {url: "https://www.cbp.gov/document/stats/southwest-land-border-encounters", access: open, licence_ok: yes, freq: monthly, notes: "FY2020+ CSVs"}
+  cbp_usbp_history:   {url: "https://www.cbp.gov/sites/default/files/assets/documents/2020-Jan/U.S.%20Border%20Patrol%20Monthly%20Apprehensions%20(FY%202000%20-%20FY%202019)_0.pdf", access: open, licence_ok: yes, freq: monthly, notes: "USBP apprehensions FY2000-FY2019"}
+  mexico_upm:         {url: "http://portales.segob.gob.mx/es/PoliticaMigratoria/Boletines_Estadisticos", access: open, licence_ok: yes, freq: monthly, notes: "Unidad de Política Migratoria monthly bulletins: foreigners presented to the migration authority, by nationality, 2001+"}
+  panama_snm:         {url: "https://www.migracion.gob.pa/inicio/estadisticas", access: open, licence_ok: yes, freq: monthly, notes: "Servicio Nacional de Migración: irregular transit through Darién by nationality; monthly from 2020 (one PDF per year), yearly totals only for 2010-2019"}
+  uscg_interdictions: {url: "manual", access: manual, licence_ok: yes, freq: fiscal-year, notes: "US Coast Guard migrant interdictions by nationality (yearly only, so route is tier C)"}
+  iom_dtm_niger_fmp:  {url: "https://dtm.iom.int/niger", access: manual, licence_ok: yes, freq: monthly, notes: "IOM DTM flow monitoring points (Arlit, Séguédine), monthly reports 2016+"}
+  iom_dtm_yemen_arrivals: {url: "https://dtm.iom.int/yemen", access: manual, licence_ok: yes, freq: monthly, notes: "IOM DTM migrant arrivals to Yemen from the Horn of Africa, monthly reports 2017+"}
+  unhcr_odp_rohingya_sea: {url: "https://data.unhcr.org/en/situations/myanmar", access: manual, licence_ok: yes, freq: yearly, notes: "UNHCR Rohingya sea movements (yearly totals, so route is tier C)"}
+  unhcr_iom_afg_border_monitoring: {url: "https://data.unhcr.org/en/situations/afghanistan", access: manual, licence_ok: yes, freq: monthly, notes: "UNHCR/IOM Afghanistan border monitoring: returns and departures, 2017+"}
+  australia_osb:      {url: "https://www.osb.homeaffairs.gov.au/news-media/operational-updates", access: manual, licence_ok: yes, freq: monthly, notes: "Operation Sovereign Borders monthly updates (small numbers; host not reachable from the cloud test machine)"}
+
+  # ---- deaths ----
+  iom_mmp_hdx:  {url: "https://data.humdata.org/api/3/action/package_show?id=iom-missing-migrants-project-data", access: open, licence_ok: yes, freq: event, notes: "IOM Missing Migrants Project, global, 2014+"}
+  iom_mmp_site: {url: "https://missingmigrants.iom.int/downloads", access: open, licence_ok: yes, freq: event, notes: "same data, direct download"}
+
+  # ---- push factors ----
+  ucdp_ged:     {url: "https://ucdp.uu.se/downloads/", access: open, licence_ok: yes, freq: event, notes: "UCDP Georeferenced Event Dataset (CC BY 4.0); the UCDP API needs a token, the downloads do not"}
+  ucdp_hdx:     {url: "https://data.humdata.org/dataset/ucdp-data-for-<country>", access: open, licence_ok: yes, freq: event, notes: "same UCDP events, per country on HDX"}
+  gdelt_events: {probe_url: "https://api.gdeltproject.org/api/v2/doc/doc?query=border&mode=artlist&maxrecords=1&format=json", url: "https://api.gdeltproject.org/api/v2/doc/doc", access: open, licence_ok: yes, freq: daily, notes: "news-based event counts; noisy, used only as a last automatic backup and flagged"}
+  acled_hdx:    {url: "https://data.humdata.org/dataset/political-violence-events-and-fatalities", access: open, licence_ok: noncommercial, freq: monthly, notes: "ACLED country-month aggregates; ACLED terms restrict commercial use, so open-research outputs only"}
+  idmc_hdx:     {url: "https://data.humdata.org/dataset/idmc-internal-displacements-new-displacements-idps", access: open, licence_ok: yes, freq: yearly, notes: "IDMC new internal displacements"}
+  iom_dtm_hdx:  {url: "https://data.humdata.org/dataset/global-iom-dtm-from-api", access: open, licence_ok: yes, freq: round, notes: "IOM DTM IDP figures, admin 0-2"}
+  unhcr_api:    {probe_url: "https://api.unhcr.org/population/v1/population/?limit=1&yearFrom=2020&yearTo=2020", url: "https://api.unhcr.org/population/v1", access: open, licence_ok: yes, freq: yearly, notes: "refugees and asylum seekers by origin and asylum country"}
+
+  # ---- pull / economic factors ----
+  wfp_prices_hdx:     {url: "https://data.humdata.org/dataset/global-wfp-food-prices", access: open, licence_ok: yes, freq: monthly, notes: "WFP market food prices, country-level"}
+  faostat_prices_hdx: {url: "https://data.humdata.org/dataset/<iso3>-faostat-food-prices", access: open, licence_ok: yes, freq: monthly, notes: "FAOSTAT producer/consumer prices"}
+  fao_ffpi:           {url: "https://www.fao.org/worldfoodsituation/foodpricesindex/en/", access: open, licence_ok: yes, freq: monthly, notes: "global food price index (already used)"}
+  world_bank_api:     {probe_url: "https://api.worldbank.org/v2/country/NER/indicator/FP.CPI.TOTL.ZG?format=json&per_page=2", url: "https://api.worldbank.org/v2", access: open, licence_ok: yes, freq: yearly, notes: "inflation, GDP, remittances, exchange rates"}
+  imf_datamapper:     {probe_url: "https://www.imf.org/external/datamapper/api/v1/PCPIPCH/NER", url: "https://www.imf.org/external/datamapper/api/v1", access: open, licence_ok: yes, freq: yearly, notes: "inflation and growth incl. forecasts"}
+  eurostat_asylum:    {url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_asyappctzm", access: open, licence_ok: yes, freq: monthly, notes: "first-time asylum applications by citizenship"}
+
+  # ---- environment ----
+  open_meteo: {probe_url: "https://archive-api.open-meteo.com/v1/archive?latitude=16&longitude=8&start_date=2015-01-01&end_date=2015-01-02&daily=temperature_2m_max", url: "https://archive-api.open-meteo.com/v1/archive", access: open, licence_ok: yes, freq: daily, notes: "already used"}
+  nasa_power: {probe_url: "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M&community=AG&longitude=8&latitude=16&start=2015&end=2015&format=JSON", url: "https://power.larc.nasa.gov/api/temporal/daily/point", access: open, licence_ok: yes, freq: daily, notes: "already used as backup"}
+  nasa_firms: {url: "https://firms.modaps.eosdis.nasa.gov/api/", access: free_key, key_env: FIRMS_MAP_KEY, licence_ok: yes, freq: daily, notes: "active fire counts aggregated to each route's area per month; never point-level output"}
+
+  # ---- manual last resorts (one per strand) ----
+  manual_deaths:       {url: "data/manual/deaths/", access: manual, licence_ok: yes}
+  manual_conflict:     {url: "data/manual/conflict/", access: manual, licence_ok: yes}
+  manual_displacement: {url: "data/manual/displacement/", access: manual, licence_ok: yes}
+  manual_refugees:     {url: "data/manual/refugees/", access: manual, licence_ok: yes}
+  manual_food_prices:  {url: "data/manual/food_prices/", access: manual, licence_ok: yes}
+  manual_macro:        {url: "data/manual/macro/", access: manual, licence_ok: yes}
+  manual_weather:      {url: "data/manual/weather/", access: manual, licence_ok: yes}
+  manual_fires:        {url: "data/manual/fires/", access: manual, licence_ok: yes}
+  manual_asylum:       {url: "data/manual/asylum/", access: manual, licence_ok: yes}

@@ -1,0 +1,31 @@
+22:53:48 MEWS run 20261029T225348Z_exploratory_SYNTHETIC_fast
+22:53:48 [step] data
+22:53:53 [step] leakage_audit
+22:53:53 [step] panel
+22:54:57 [backtest] h= 1: 60 origins in 64s
+22:56:03 [backtest] h= 3: 60 origins in 65s
+22:57:07 [backtest] h= 6: 60 origins in 64s
+22:58:08 [backtest] h=12: 60 origins in 61s
+22:59:03 [backtest] h=24: 60 origins in 55s
+22:59:05 [step] backtest
+22:59:07 [ranking] decision month 2014-01: 80 pairs, 45 surged
+22:59:09 [ranking] decision month 2015-01: 80 pairs, 40 surged
+22:59:13 [ranking] decision month 2016-01: 80 pairs, 37 surged
+22:59:17 [ranking] decision month 2017-01: 80 pairs, 34 surged
+22:59:21 [ranking] decision month 2018-01: 80 pairs, 41 surged
+22:59:22 [step] ranking
+22:59:51 [step] hypotheses
+23:00:52 [backtest] h= 3: 60 origins in 4s
+23:00:56 [backtest] h= 3: 60 origins in 4s
+23:00:56 [step] rigour
+23:01:00 [step] latest_forecasts
+23:01:02 [step] scenarios
+23:01:11 [outlook] h=6: 80 pairs, last data origin 2018-06
+23:01:18 [outlook] h=12: 80 pairs, last data origin 2017-12
+23:01:24 [outlook] h=24: 80 pairs, last data origin 2016-12
+23:01:24 [step] outlooks
+23:01:25 [step] overstay
+23:01:25 [step] recommendations
+23:01:25 [step] narratives
+23:01:33 [step] verification
+23:01:34 [step] reports

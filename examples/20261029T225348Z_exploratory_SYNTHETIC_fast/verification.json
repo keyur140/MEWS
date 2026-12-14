@@ -1,0 +1,109 @@
+{
+  "utc": "2026-10-29T23:01:33.143346+00:00",
+  "passed": true,
+  "n_checks": 14,
+  "n_run": 11,
+  "n_failed": 0,
+  "failed": [],
+  "n_skipped": 3,
+  "checks": [
+    {
+      "id": "V1.1",
+      "layer": 1,
+      "what": "Every number, date and name in every summary comes from the computed facts",
+      "passed": true,
+      "detail": "7 summaries checked"
+    },
+    {
+      "id": "V1.2",
+      "layer": 1,
+      "what": "Every ranking prompt sent to the AI is name-blinded (re-scanned from the saved log)",
+      "passed": null,
+      "detail": "no AI calls in this run"
+    },
+    {
+      "id": "V2.1",
+      "layer": 2,
+      "what": "Weighted interval score recomputed through the pinball-loss identity",
+      "passed": true,
+      "detail": "16200 forecasts, largest relative difference 7.02e-16"
+    },
+    {
+      "id": "V2.2",
+      "layer": 2,
+      "what": "Interval coverage (80% and 95%) recomputed from the raw quantiles",
+      "passed": true,
+      "detail": "270 model-route-horizon cells, largest difference 0.00e+00"
+    },
+    {
+      "id": "V2.3",
+      "layer": 2,
+      "what": "Skill against the seasonal benchmark recomputed from the pinball WIS",
+      "passed": true,
+      "detail": "270 cells, largest difference 1.78e-15"
+    },
+    {
+      "id": "V2.4",
+      "layer": 2,
+      "what": "Every Diebold-Mariano and equivalence test recomputed with statsmodels HAC regression",
+      "passed": true,
+      "detail": "9 tests recomputed, largest p-value difference 1.11e-16"
+    },
+    {
+      "id": "V2.5",
+      "layer": 2,
+      "what": "Holm correction recomputed with statsmodels.multipletests",
+      "passed": true,
+      "detail": "10 tests in the family; decisions identical: True; largest adjusted-p difference 0.00e+00"
+    },
+    {
+      "id": "V2.6",
+      "layer": 2,
+      "what": "Deaths elasticity (H4) re-estimated with a different optimiser",
+      "passed": true,
+      "detail": "BFGS 0.522596, Newton 0.522606"
+    },
+    {
+      "id": "V2.7",
+      "layer": 2,
+      "what": "Ranking scores (NDCG@25 and average precision) recomputed with scikit-learn",
+      "passed": true,
+      "detail": "216 rankings recomputed (all rungs except the random floor), largest difference 3.33e-16"
+    },
+    {
+      "id": "V3.1",
+      "layer": 3,
+      "what": "One seeded backtest refit block executed again from scratch",
+      "passed": true,
+      "detail": "refit at 2017-04, h=3: seasonal_naive (36 forecasts), lgbm_quantile_single (36 forecasts), qrf (36 forecasts); largest relative difference 0.00e+00"
+    },
+    {
+      "id": "V3.2",
+      "layer": 3,
+      "what": "Future-data audit repeated at new, independently drawn cut-off months",
+      "passed": true,
+      "detail": "new cut-off months: 2014-03-01, 2019-12-01, 2021-06-01"
+    },
+    {
+      "id": "V3.3",
+      "layer": 3,
+      "what": "One test year of the ranking ladder executed again from scratch",
+      "passed": null,
+      "detail": "skipped (no ranking, no input tables, or quick mode)"
+    },
+    {
+      "id": "V3.4",
+      "layer": 3,
+      "what": "One stored AI prompt asked again (no cache): same model file and same answer",
+      "passed": null,
+      "detail": "AI not available here, or no AI calls in this run"
+    },
+    {
+      "id": "V3.5",
+      "layer": 3,
+      "what": "Every template summary rebuilt from its stored facts gives the identical text",
+      "passed": true,
+      "detail": "7 template summaries rebuilt from their facts"
+    }
+  ]
+}

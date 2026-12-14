@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "MEWS: an open, preregistered Migration Early-Warning and Scenario System for irregular migration and migrant deaths"
+version: 0.2.5
+date-released: 2026-12-14
+license: AGPL-3.0-only
+type: software
+authors:
+  - given-names: "KEYUR SHAILESHKUMAR"
+    family-names: "PATEL"
+    orcid: "https://orcid.org/0009-0008-5261-043X"
+    email: "kp26.research.lab@gmail.com"
+    affiliation: "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; KP26 Research Lab, London, UK"
+abstract: >
+  MEWS is a fully computational, open-data system that forecasts irregular border crossings and migrant
+  deaths together across six routes (UK Channel, Central, Eastern and Western Mediterranean, Western
+  Balkans, US southwest border), nowcasts visa overstay rates from published tables, produces
+  origin-to-destination outlooks and policy what-if scenarios, and tests four preregistered hypotheses
+  with Holm-corrected statistics. It uses aggregate data only. Conducted independently; not an official
+  Brunel University London project.
+keywords:
+  - irregular migration
+  - forecasting
+  - early warning
+  - migrant deaths
+  - open science
+  - preregistration
+  - reproducibility

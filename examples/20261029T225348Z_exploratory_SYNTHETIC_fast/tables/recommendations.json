@@ -1,0 +1,1053 @@
+[
+  {
+    "iso3": "HTI",
+    "pressure_index": 0.9854550426413867,
+    "rising": [
+      "gdp_pc_growth",
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 3.51,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 3.51,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 2.77,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 2.77,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "NIC",
+    "pressure_index": 0.6531856861159244,
+    "rising": [
+      "inflation",
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 3.36,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 3.36,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 2.53,
+        "option": "Targeted cash and food support through UN and NGO partners",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 2.53,
+        "option": "Remittance cost reduction (cheaper money transfers)",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "CIV",
+    "pressure_index": 0.6289754737926571,
+    "rising": [
+      "conflict",
+      "inflation",
+      "gdp_pc_growth",
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 2.19,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 2.19,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.5,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.92,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.92,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.92,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.5,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 1.47,
+        "option": "Targeted cash and food support through UN and NGO partners",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 1.47,
+        "option": "Remittance cost reduction (cheaper money transfers)",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "VEN",
+    "pressure_index": 0.46410946525852825,
+    "rising": [
+      "conflict",
+      "unemployment"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.16,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.16,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.93,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.93,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.93,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "BGD",
+    "pressure_index": 0.4073014715315461,
+    "rising": [
+      "conflict",
+      "political_stability",
+      "rule_of_law"
+    ],
+    "options": [
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 2.37,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 2.37,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.92,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.92,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.92,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "GIN",
+    "pressure_index": 0.3615360688646403,
+    "rising": [
+      "rule_of_law"
+    ],
+    "options": [
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 3.33,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 3.33,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "SLV",
+    "pressure_index": 0.32274835961112924,
+    "rising": [
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.1,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.1,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "MLI",
+    "pressure_index": 0.2906834783138918,
+    "rising": [
+      "conflict"
+    ],
+    "options": [
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.72,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.72,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.72,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "SOM",
+    "pressure_index": 0.18597667555435954,
+    "rising": [
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 3.1,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 3.1,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "TUN",
+    "pressure_index": 0.09054762237784139,
+    "rising": [
+      "conflict",
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 2.0,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 2.0,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.07,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.07,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.07,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "HND",
+    "pressure_index": 0.08385824100114563,
+    "rising": [
+      "conflict",
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.38,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.38,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.23,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.23,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.23,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "IRN",
+    "pressure_index": -0.018173746000901096,
+    "rising": [
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.61,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.61,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "AFG",
+    "pressure_index": -0.0268706613556521,
+    "rising": [
+      "rule_of_law"
+    ],
+    "options": [
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.06,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.06,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "DZA",
+    "pressure_index": -0.03242150770681513,
+    "rising": [
+      "unemployment",
+      "political_stability"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.39,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.39,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.23,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "political_stability",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.23,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "TUR",
+    "pressure_index": -0.04530548197359811,
+    "rising": [
+      "unemployment",
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.21,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.21,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "SDN",
+    "pressure_index": -0.04655736008595985,
+    "rising": [
+      "unemployment",
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.91,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.91,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "EGY",
+    "pressure_index": -0.09764611105849189,
+    "rising": [
+      "conflict"
+    ],
+    "options": [
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.39,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.39,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.39,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "COL",
+    "pressure_index": -0.12558627319579949,
+    "rising": [
+      "conflict",
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.56,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.56,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.27,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.27,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.27,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "IRQ",
+    "pressure_index": -0.1654483419469735,
+    "rising": [
+      "unemployment",
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.19,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.19,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "MEX",
+    "pressure_index": -0.33739005932271177,
+    "rising": [
+      "rule_of_law"
+    ],
+    "options": [
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.24,
+        "option": "Support for civil society and rule-of-law programmes",
+        "evidence": "limited",
+        "refs": []
+      },
+      {
+        "driver": "rule_of_law",
+        "driver_label": "Political instability and weak rule of law",
+        "z": 1.24,
+        "option": "Study and family-reunion visas as safe alternatives",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "ALB",
+    "pressure_index": -0.3398313726568127,
+    "rising": [
+      "conflict",
+      "inflation"
+    ],
+    "options": [
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.47,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.47,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.47,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 1.23,
+        "option": "Targeted cash and food support through UN and NGO partners",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 1.23,
+        "option": "Remittance cost reduction (cheaper money transfers)",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "VNM",
+    "pressure_index": -0.3894241808597333,
+    "rising": [
+      "unemployment"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.45,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.45,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "IND",
+    "pressure_index": -0.39400380603197366,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "MAR",
+    "pressure_index": -0.4799470927038079,
+    "rising": [
+      "inflation"
+    ],
+    "options": [
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 1.67,
+        "option": "Targeted cash and food support through UN and NGO partners",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 1.67,
+        "option": "Remittance cost reduction (cheaper money transfers)",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "CUB",
+    "pressure_index": -0.6190838824887861,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "SEN",
+    "pressure_index": -0.6709178883630874,
+    "rising": [
+      "unemployment"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.15,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.15,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "PSE",
+    "pressure_index": -0.6724790678994703,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "GTM",
+    "pressure_index": -0.7949276575165494,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "ECU",
+    "pressure_index": -0.8759840670660306,
+    "rising": [
+      "unemployment"
+    ],
+    "options": [
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.18,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "unemployment",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.18,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "SYR",
+    "pressure_index": -0.932345278714717,
+    "rising": [
+      "conflict"
+    ],
+    "options": [
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.38,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.38,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 1.38,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "ERI",
+    "pressure_index": -0.9592122136540555,
+    "rising": [
+      "inflation"
+    ],
+    "options": [
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 2.09,
+        "option": "Targeted cash and food support through UN and NGO partners",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "inflation",
+        "driver_label": "High inflation, cost of living",
+        "z": 2.09,
+        "option": "Remittance cost reduction (cheaper money transfers)",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "NGA",
+    "pressure_index": -1.1014542803006067,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "PAK",
+    "pressure_index": -1.4292604702556926,
+    "rising": [],
+    "options": []
+  }
+]

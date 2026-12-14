@@ -1,0 +1,19 @@
+# Dated policy changes used as step indicators (1 from the month after the date onward).
+# Each date was checked against the source on 2026-12-14 (`checked`). The indicator works in whole
+# months, so a difference of a few days inside one month does not change any result.
+events:
+  - {id: eu_turkey_statement, date: "2016-03-20", corridors: [EASTERN_MED], checked: "2026-12-14",
+     source_url: "https://www.consilium.europa.eu/en/press/press-releases/2016/03/18/eu-turkey-statement/",
+     note: "European Council press release 144/16 of 18 March 2016: returns apply to arrivals 'as from 20 March 2016'."}
+  - {id: italy_libya_mou,     date: "2017-02-02", corridors: [CENTRAL_MED], checked: "2026-12-14",
+     source_url: "https://www.ansa.it/english/news/2017/02/02/gentiloni-serraj-sign-memorandum-on-migrants-3_3843da2f-f67d-4710-a6ff-ab48bb64173d.html",
+     note: "Memorandum of Understanding signed in Rome on 2 February 2017 (Gentiloni and al-Serraj). Second source: https://eumigrationlawblog.eu/the-italy-libya-memorandum-of-understanding-the-baseline-of-a-policy-approach-aimed-at-closing-all-doors-to-europe/"}
+  - {id: covid_border_closures, date: "2020-03-15", corridors: [UK_CHANNEL, CENTRAL_MED, EASTERN_MED, WESTERN_MED, WESTERN_BALKANS, US_SOUTHWEST], end: "2021-06-30", checked: "2026-12-14",
+     source_url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52020DC0115",
+     note: "APPROXIMATE, author's judgement. Start: mid-March 2020 (European Commission communication COM(2020) 115 of 16 March 2020 on restricting non-essential travel to the EU; US land-border limits from 21 March 2020). End: no single official date exists; restrictions were lifted step by step (EU Council Recommendation 2020/912 from 30 June 2020; US land borders reopened 8 November 2021). June 2021 is used as a fixed, declared midpoint."}
+  - {id: us_title42_start,    date: "2020-03-20", corridors: [US_SOUTHWEST], end: "2023-05-11", checked: "2026-12-14",
+     source_url: "https://www.govinfo.gov/content/pkg/FR-2020-03-26/pdf/2020-06327.pdf",
+     note: "CDC order issued and in effect 20 March 2020 (85 FR 17060). Ended when the COVID-19 public health emergency expired, 11 May 2023: https://www.cdc.gov/port-health/legal-authorities/archived-orders.html"}
+  - {id: us_june2024_asylum_proclamation, date: "2024-06-04", corridors: [US_SOUTHWEST], checked: "2026-12-14",
+     source_url: "https://www.govinfo.gov/content/pkg/FR-2024-06-07/html/2024-12647.htm",
+     note: "Proclamation 10773 'Securing the Border', signed 3 June 2024, in effect 12:01 a.m. 5 June 2024; 4 June is the announcement day (same month, same indicator)."}

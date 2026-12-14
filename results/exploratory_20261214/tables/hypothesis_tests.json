@@ -1,0 +1,245 @@
+{
+  "tests": {
+    "H1_UK_CHANNEL": {
+      "n": 0,
+      "stat": NaN,
+      "p": null,
+      "mean_diff": NaN,
+      "note": "fewer than 10 paired forecasts",
+      "ci95_mean_diff": [
+        NaN,
+        NaN
+      ],
+      "hypothesis": "H1",
+      "test": "dm_hln",
+      "p_holm": null,
+      "reject": false
+    },
+    "H1_CENTRAL_MED": {
+      "n": 60,
+      "stat": -2.8692328676967183,
+      "p": 0.0028508892228735565,
+      "mean_diff": -2563.1054502375346,
+      "rel_change": -0.4156476721812118,
+      "ci95_mean_diff": [
+        -4183.9989641592665,
+        -721.7630774344556
+      ],
+      "hypothesis": "H1",
+      "test": "dm_hln",
+      "p_holm": 0.025658003005862007,
+      "reject": true
+    },
+    "H1_EASTERN_MED": {
+      "n": 60,
+      "stat": -1.705823935836329,
+      "p": 0.04665029424304049,
+      "mean_diff": -14089.576635053989,
+      "rel_change": -0.5146903941241989,
+      "ci95_mean_diff": [
+        -32619.803627330795,
+        -2743.8035767066654
+      ],
+      "hypothesis": "H1",
+      "test": "dm_hln",
+      "p_holm": 0.3265520597012834,
+      "reject": false
+    },
+    "H1_WESTERN_MED": {
+      "n": 60,
+      "stat": -0.1718304754715333,
+      "p": 0.43207941457972987,
+      "mean_diff": -10.66465394348848,
+      "rel_change": -0.023733787484465377,
+      "ci95_mean_diff": [
+        -98.56564360226395,
+        116.53116286761652
+      ],
+      "hypothesis": "H1",
+      "test": "dm_hln",
+      "p_holm": 1.0,
+      "reject": false
+    },
+    "H1_WESTERN_BALKANS": {
+      "n": 60,
+      "stat": -1.11284390131948,
+      "p": 0.13514455781234885,
+      "mean_diff": -11964.597886402624,
+      "rel_change": -0.4852318851637296,
+      "ci95_mean_diff": [
+        -37022.0889801777,
+        2636.8609095154925
+      ],
+      "hypothesis": "H1",
+      "test": "dm_hln",
+      "p_holm": 0.6757227890617443,
+      "reject": false
+    },
+    "H1_US_SOUTHWEST": {
+      "n": 60,
+      "stat": -1.5125146005244403,
+      "p": 0.0678707071848523,
+      "mean_diff": -2090.9370474753505,
+      "rel_change": -0.29153681657424413,
+      "ci95_mean_diff": [
+        -4830.408929874631,
+        437.16003932841716
+      ],
+      "hypothesis": "H1",
+      "test": "dm_hln",
+      "p_holm": 0.4072242431091138,
+      "reject": false
+    },
+    "H2_POOLED": {
+      "n": 60,
+      "stat": -3.415844689545902,
+      "p": 0.0005783129518872902,
+      "mean_diff": -0.0736753508986821,
+      "rel_change": -0.3627115513353206,
+      "ci95_mean_diff": [
+        -0.11861507246569618,
+        -0.03897087449236983
+      ],
+      "corridors": [
+        "CENTRAL_MED",
+        "EASTERN_MED",
+        "US_SOUTHWEST",
+        "WESTERN_BALKANS",
+        "WESTERN_MED"
+      ],
+      "hypothesis": "H2",
+      "test": "dm_hln_panel",
+      "p_holm": 0.005783129518872903,
+      "reject": true
+    },
+    "H3_SEA": {
+      "n": 60,
+      "stat": -1.956505132675167,
+      "p": 0.02757201176184415,
+      "mean_diff": -0.30685456132872707,
+      "rel_change": -0.14871811674791072,
+      "ci95_mean_diff": [
+        -0.8574950610561176,
+        0.0008532422925058602
+      ],
+      "corridors": [
+        "UK_CHANNEL",
+        "CENTRAL_MED",
+        "EASTERN_MED",
+        "WESTERN_MED"
+      ],
+      "hypothesis": "H3",
+      "test": "dm_hln_panel",
+      "p_holm": 0.2205760940947532,
+      "reject": false
+    },
+    "H3_LAND": {
+      "n": 60,
+      "p": 0.8319753350980039,
+      "rel_change": -0.15607500358334675,
+      "margin": 0.05,
+      "corridors": [
+        "WESTERN_BALKANS",
+        "US_SOUTHWEST"
+      ],
+      "hypothesis": "H3",
+      "test": "tost_equivalence",
+      "p_holm": 1.0,
+      "reject": false
+    },
+    "H4_ELASTICITY": {
+      "elasticity": 0.4995592928259395,
+      "ci95": [
+        0.33697032193248794,
+        0.6809818385799277
+      ],
+      "p": 0.000500751126690035,
+      "n_obs": 300,
+      "n_boot_ok": 1996,
+      "converged": true,
+      "hypothesis": "H4",
+      "test": "block_bootstrap",
+      "p_holm": 0.005508262393590385,
+      "reject": true
+    },
+    "H5_QWEN": {
+      "n": 18,
+      "stat": 2.1968421433409313,
+      "p": 0.9789070758600824,
+      "mean_diff": 0.019794750868354756,
+      "rel_change": 0.12093923272844988,
+      "mean_ndcg_model": 0.816530067622922,
+      "mean_ndcg_benchmark": 0.8363248184912768,
+      "ndcg_gain": -0.019794750868354756,
+      "ci95_ndcg_gain": [
+        -0.029140090161273138,
+        -0.019067249170840028
+      ],
+      "fallback_months": 10,
+      "ai_month_spacing": 3,
+      "hac_h": 2,
+      "hypothesis": "H5",
+      "test": "dm_hln_rank",
+      "p_holm": 1.0,
+      "reject": false
+    },
+    "H5_LLAMA": {
+      "n": 18,
+      "stat": 2.182147887827908,
+      "p": 0.9782894671795282,
+      "mean_diff": 0.007350774238441382,
+      "rel_change": 0.044910744382156774,
+      "mean_ndcg_model": 0.8289740442528354,
+      "mean_ndcg_benchmark": 0.8363248184912768,
+      "ndcg_gain": -0.007350774238441382,
+      "ci95_ndcg_gain": [
+        -0.010740003924577197,
+        -0.0007470814122753389
+      ],
+      "fallback_months": 2,
+      "ai_month_spacing": 3,
+      "hac_h": 2,
+      "hypothesis": "H5",
+      "test": "dm_hln_rank",
+      "p_holm": 1.0,
+      "reject": false
+    }
+  },
+  "verdicts": {
+    "H1": {
+      "supported": false,
+      "significant_corridors": 1,
+      "of": 6,
+      "statement": "At the 3-month horizon, the primary model (ensemble) has lower weighted interval score (WIS) than the seasonal naive benchmark in at least 4 of the 6 corridors.",
+      "not_testable": [
+        "H1_UK_CHANNEL"
+      ]
+    },
+    "H2": {
+      "supported": true,
+      "statement": "A model trained on all corridors together (pooled LightGBM, model id lgbm_quantile) predicts surge months better (lower Brier score for 'next value above the surge threshold') than corridor-by-corridor LightGBM."
+    },
+    "H3": {
+      "supported": false,
+      "statement": "Adding sea-weather variables improves 1-month forecasts (WIS) for sea corridors, but not for land corridors."
+    },
+    "H4": {
+      "supported": true,
+      "statement": "After controlling for weather, season and corridor, months with more crossings have more recorded deaths and missing (positive elasticity), so scenarios that lower crossings also lower deaths."
+    },
+    "H5": {
+      "supported": false,
+      "supported_by_model": {
+        "QWEN": false,
+        "LLAMA": false
+      },
+      "of": 2,
+      "statement": "For the early-warning ranking of origin-destination pairs (which pairs will have at least one month above their surge threshold in the next 6 months), a local language model that re-ranks the top 25 pairs of the self-tuned gradient-boosting ranker (rung B), seeing only computed facts with every country name, code, route, year and month hidden, achieves a higher NDCG@25 than rung B's own order. Tested separately for each preregistered model (Qwen2.5 7B and Llama 3.1 8B, pinned by file digest)."
+    }
+  },
+  "family": {
+    "method": "holm",
+    "alpha": 0.05,
+    "m": 11
+  }
+}

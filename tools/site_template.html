@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEWS track record: monthly migration forecasts, checked in public</title>
+<meta name="description" content="MEWS, an open and preregistered early-warning system for irregular migration routes. Every monthly forecast is shown next to what really happened, misses included.">
+<style>
+:root{--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--line:#e3e3e3;
+--fc:#257de0;--band:#cce3fd;--bench:#8a8a8a;--good:#0aac23;--high:#dc3c3d;--low:#6a4ce2;--warnbg:#fff4d6;--warnfg:#4a3b00;--warnln:#e8d48a}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--line:#303030;
+--fc:#338ced;--band:#0e3d7e;--bench:#8a8a8a;--good:#0aac23;--high:#eb6263;--low:#9887ef;--warnbg:#3a3000;--warnfg:#ffe9a8;--warnln:#6b5a10}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink)}
+.top{height:6px;background:linear-gradient(90deg,#257de0,#00b894,#f2a600,#f47230)}
+header{padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:26px 0 8px}h3{font-size:15px;margin:0 0 6px}
+.muted{color:var(--ink2);font-size:13px}a{color:var(--fc)}
+.switch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.switch button{border:0;background:transparent;color:var(--ink);padding:8px 16px;font:inherit;cursor:pointer}
+.switch button.on{background:var(--fc);color:#fff}
+main{max-width:1200px;margin:0 auto;padding:0 16px 48px}
+.banner{background:var(--warnbg);color:var(--warnfg);border:1px solid var(--warnln);padding:10px 12px;border-radius:8px;margin:4px 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile b{display:block;font-size:26px;line-height:1.15}.tile span{font-size:13px;color:var(--ink2)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 10px}
+label{font-size:13px;color:var(--ink2);display:block}select,input{font:inherit;padding:7px 9px;border:1px solid var(--axis);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin:4px 0 6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:5px}
+.legend i.b{border:0;height:10px;background:var(--band);border-radius:2px}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y}svg text{fill:var(--ink2);font-size:11px}
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;min-width:190px;z-index:5}
+.wrap{position:relative}
+.grid12{display:grid;grid-template-columns:52px repeat(12,1fr);gap:2px;font-size:12px}
+.grid12 div{padding:5px 2px;text-align:center;border-radius:4px}
+.grid12 .hd{color:var(--ink2)}.cell{color:#fff;cursor:default;font-weight:600}
+.in{background:var(--good)}.hi{background:var(--high)}.lo{background:var(--low)}.na{background:transparent;color:var(--ink2);border:1px dashed var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal}th{color:var(--ink2);font-weight:600}
+.scroll{overflow:auto;max-height:420px}.up{color:var(--good)}.dn{color:var(--high)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.expert{display:none}body.exp .expert{display:block}body.exp .easy{display:none}body.exp span.expert,body.exp i.expert{display:inline}
+details summary{cursor:pointer;color:var(--fc);font-size:13px;margin-top:8px}
+code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;color:var(--ink2)}
+</style></head><body>
+<div class="top"></div>
+<header><div><h1>MEWS track record</h1>
+<div class="muted">Open, preregistered early warning for irregular migration routes. Every monthly forecast is shown next to what really happened, misses included.</div></div>
+<div class="switch" role="group" aria-label="View"><button id="bEasy" class="on">Easy</button><button id="bExp">Expert</button></div></header>
+<main>
+<div class="banner" id="banner"></div>
+<div class="easy"><p><b>What this page shows.</b> For each route and each month, the system gave a forecast in advance: a middle number and a range. Later the official number arrived. Green means the real number fell inside the range. Red means it came out higher, violet means lower. Totals per route and month only. Nothing here is about any single person.</p></div>
+<div class="tiles" id="tiles"></div>
+
+<div class="filters">
+ <div><label for="route">Route</label><select id="route"></select></div>
+ <div><label for="hz">How far ahead</label><select id="hz"></select></div>
+</div>
+
+<div class="card"><h3 id="ctitle"></h3><div class="muted" id="csub"></div>
+ <div class="legend"><span><i></i>Real number (official)</span><span><i style="border-color:var(--fc)"></i>Forecast, middle</span><span><i class="b"></i>Forecast range (8 in 10)</span><span class="expert"><i style="border-top:2px dashed var(--bench)"></i>Simple benchmark (same month last year)</span></div>
+ <div class="wrap"><svg id="chart" viewBox="0 0 1100 380" role="img" aria-label="Forecast and real monthly numbers"></svg><div id="tip"></div></div>
+</div>
+
+<h2>Month by month</h2>
+<div class="card"><div class="muted" style="margin-bottom:8px">✓ inside the range · ▲ real number higher than the range · ▼ real number lower than the range · blank: no forecast yet</div>
+ <div class="grid12" id="grid"></div>
+ <details><summary>Show every month as a table</summary><div class="scroll"><table id="mtable"></table></div></details>
+</div>
+
+<div class="two">
+ <div><h2>Scoreboard, all routes</h2><div class="card"><div class="muted easy">"Better" means smaller error than simply repeating the same month of last year.</div><div class="muted expert">Skill = 1 − WIS(ensemble) / WIS(seasonal naive). Coverage of the 80% range in brackets. n = months scored.</div><div style="overflow:auto"><table id="board"></table></div></div></div>
+ <div><h2 id="otitle">Outlook</h2><div class="card"><div class="muted" id="osub"></div><div class="scroll"><table id="outlook"></table></div></div></div>
+</div>
+
+<h2>Country pairs: asylum applications, where they may rise</h2>
+<div class="card"><div class="muted" id="psub"></div>
+ <div class="filters" style="margin:8px 0"><div><label for="q">Filter by country code (for example SYR or DE)</label><input id="q" placeholder="type a code"></div></div>
+ <div class="scroll"><table id="pairs"></table></div></div>
+
+<div class="expert"><h2>Fingerprints of what this page was built from</h2><div class="card" id="fp"></div></div>
+<footer id="foot"></footer>
+</main>
+<script>
+const D=/*__DATA__*/null;
+const $=id=>document.getElementById(id),fmt=x=>x==null?"–":Math.round(x).toLocaleString("en-GB");
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ym=s=>MN[+s.slice(5)-1]+" "+s.slice(0,4);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ids=Object.keys(D.routes).sort((a,b)=>(D.routes[a].study<D.routes[b].study?1:-1)||D.routes[a].label.localeCompare(D.routes[b].label));
+const state=r=>r[1]==null?"na":r[1]>r[4]?"hi":r[1]<r[2]?"lo":"in";
+const SYM={in:"✓",hi:"▲",lo:"▼",na:""},WORD={in:"inside the range",hi:"higher than the range",lo:"lower than the range",na:"not checked yet"};
+
+function banner(){const s=D.status,h=D.runs[0].holdout_start;
+ $("banner").innerHTML=s==="practice"?`<b>Practice years only.</b> These are back-tests on 2014 to 2018, made while every number from ${h} onward stayed locked. They are not findings. The registered test on the locked years, and then live monthly forecasts sealed before the real numbers exist, will replace this page${D.osf_url?` (<a href="${esc(D.osf_url)}">registration</a>)`:""}.`
+ :s==="registered"?`<b>Registered test.</b> Forecasts for the locked years, run once after the study plan was registered${D.osf_url?` (<a href="${esc(D.osf_url)}">registration</a>)`:""}.`
+ :`<b>Live record.</b> Each month's forecasts were sealed and published before the real numbers existed.`;}
+function tiles(){let n=0,ins=0,beat=0,tot=0;for(const k of ids){const r=D.routes[k];for(const h in r.track)for(const x of r.track[h]){n++;if(state(x)==="in")ins++;}
+  const s=r.score["3"];if(s){tot++;if(s.skill>0)beat++;}}
+ $("tiles").innerHTML=[[ids.length,"routes followed"],[n.toLocaleString("en-GB"),"forecasts checked against the real number"],[beat+" of "+tot,"routes where the forecast beat the simple benchmark, 3 months ahead"],[Math.round(100*ins/n)+"%","of real numbers fell inside the 8-in-10 range (aim: 80%)"]]
+ .map(t=>`<div class="card tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join("");}
+function fill(){const groups={};ids.forEach(k=>(groups[D.routes[k].study]=groups[D.routes[k].study]||[]).push(k));
+ $("route").innerHTML=Object.keys(groups).map(g=>`<optgroup label="${esc(g)}">`+groups[g].map(k=>`<option value="${k}">${esc(D.routes[k].label)}</option>`).join("")+"</optgroup>").join("");
+ hz();}
+function hz(){const r=D.routes[$("route").value],cur=$("hz").value;const hs=Object.keys(r.track).map(Number).sort((a,b)=>a-b);
+ $("hz").innerHTML=hs.map(h=>`<option value="${h}">${h} month${h>1?"s":""} ahead</option>`).join("");$("hz").value=hs.includes(+cur)?cur:(hs.includes(3)?3:hs[0]);}
+let P=null;
+function chart(){const k=$("route").value,h=$("hz").value,r=D.routes[k],rows=r.track[h]||[],exp=document.body.classList.contains("exp");
+ $("ctitle").textContent=r.label+": monthly total, forecast "+h+" month"+(h>1?"s":"")+" ahead";
+ const s=r.score[h];$("csub").textContent=s?(s.skill>0?`Error ${Math.round(100*s.skill)}% smaller than the simple benchmark`:`Error ${Math.round(-100*s.skill)}% larger than the simple benchmark`)+`; real number inside the range ${Math.round(100*s.cov80)}% of the time (aim 80%); ${s.n} months.`:"";
+ const W=1100,H=380,L=64,R=16,T=14,B=34,n=rows.length,svg=$("chart");if(!n){svg.innerHTML="";return;}
+ const ys=rows.map(x=>Math.max(x[1]||0,x[3]||0)).sort((a,b)=>a-b),yrealmax=Math.max(...rows.map(x=>x[1]||0));
+ const cap=Math.max(yrealmax*1.25,ys[Math.floor(.9*(n-1))]*1.5,1);const ymax=Math.min(Math.max(...rows.map(x=>Math.max(x[1]||0,x[4]||0))),cap);
+ const X=i=>L+(W-L-R)*(n>1?i/(n-1):.5),Y=v=>T+(H-T-B)*(1-Math.min(v,ymax)/ymax);
+ const step=Math.pow(10,Math.floor(Math.log10(ymax/4)))||1,st=[1,2,5,10].map(m=>m*step).find(v=>ymax/v<=6)||step;
+ let g="";for(let v=0;v<=ymax;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ rows.forEach((x,i)=>{if(x[0].slice(5)==="01")g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${H-B}" y2="${H-B+5}" stroke="var(--axis)"/><text x="${X(i)}" y="${H-B+18}" text-anchor="middle">${x[0].slice(0,4)}</text>`;});
+ const path=j=>rows.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x[j]).toFixed(1)).join("");
+ const band="M"+rows.map((x,i)=>X(i).toFixed(1)+" "+Y(x[4]).toFixed(1)).join("L")+"L"+rows.map((x,i)=>X(n-1-i).toFixed(1)+" "+Y(rows[n-1-i][2]).toFixed(1)).join("L")+"Z";
+ svg.innerHTML=g+`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/><path d="${band}" fill="var(--band)"/>`
+  +(exp?`<path d="${path(5)}" fill="none" stroke="var(--bench)" stroke-width="1.5" stroke-dasharray="5 4"/>`:"")
+  +`<path d="${path(3)}" fill="none" stroke="var(--fc)" stroke-width="2" stroke-linejoin="round"/><path d="${path(1)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`
+  +`<g id="cross" style="display:none"><line id="cx" y1="${T}" y2="${H-B}" stroke="var(--axis)"/><circle id="c1" r="4.5" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/><circle id="c2" r="4.5" fill="var(--fc)" stroke="var(--card)" stroke-width="2"/></g>`
+  +`<rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`
+  +(Math.max(...rows.map(x=>x[4]||0))>ymax?`<text x="${W-R}" y="${T+10}" text-anchor="end">range above ${fmt(ymax)} not drawn</text>`:"");
+ P={rows,X,Y,L,W,R,n};const hit=$("hit");hit.onpointermove=move;hit.onpointerleave=()=>{$("cross").style.display="none";$("tip").style.display="none";};
+ grid(rows);outlook(r);}
+function move(e){const b=$("chart").getBoundingClientRect(),x=(e.clientX-b.left)/b.width*1100,{rows,X,Y,L,W,R,n}=P;
+ const i=Math.max(0,Math.min(n-1,Math.round((x-L)/(W-L-R)*(n-1)))),r=rows[i],st=state(r);
+ $("cross").style.display="";$("cx").setAttribute("x1",X(i));$("cx").setAttribute("x2",X(i));
+ $("c1").setAttribute("cx",X(i));$("c1").setAttribute("cy",Y(r[1]));$("c2").setAttribute("cx",X(i));$("c2").setAttribute("cy",Y(r[3]));
+ const t=$("tip");t.innerHTML=`<b>${ym(r[0])}</b><br>Real number: <b>${fmt(r[1])}</b><br>Forecast: ${fmt(r[3])} (range ${fmt(r[2])} to ${fmt(r[4])})<br>${SYM[st]} ${WORD[st]}<br><span class="muted">forecast made with data to ${ym(r[6])}</span>`;
+ t.style.display="block";const px=X(i)/1100*b.width;t.style.left=Math.min(Math.max(px+12,0),b.width-210)+"px";t.style.top="10px";}
+function grid(rows){const by={};rows.forEach(r=>by[r[0]]=r);const yrs=[...new Set(rows.map(r=>r[0].slice(0,4)))].sort();
+ let h=`<div class="hd"></div>`+MN.map(m=>`<div class="hd">${m}</div>`).join("");
+ for(const y of yrs){h+=`<div class="hd">${y}</div>`;for(let m=1;m<=12;m++){const r=by[y+"-"+String(m).padStart(2,"0")],s=r?state(r):"na";
+  h+=`<div class="cell ${s}" title="${r?`${ym(r[0])}: real ${fmt(r[1])}, forecast ${fmt(r[3])} (${fmt(r[2])} to ${fmt(r[4])}), ${WORD[s]}`:"no forecast"}">${SYM[s]}</div>`;}}
+ $("grid").innerHTML=h;
+ $("mtable").innerHTML="<tr><th>Month</th><th>Real number</th><th>Forecast</th><th>Range low</th><th>Range high</th><th>Result</th><th>Made with data to</th></tr>"+rows.map(r=>{const s=state(r);return `<tr><td>${ym(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[3])}</td><td>${fmt(r[2])}</td><td>${fmt(r[4])}</td><td>${SYM[s]} ${WORD[s]}</td><td>${ym(r[6])}</td></tr>`;}).join("");}
+function board(){const hs=[...new Set(ids.flatMap(k=>Object.keys(D.routes[k].score).map(Number)))].sort((a,b)=>a-b);
+ $("board").innerHTML="<tr><th>Route</th>"+hs.map(h=>`<th>${h} mo</th>`).join("")+"</tr>"+ids.map(k=>{const r=D.routes[k];
+  return `<tr><td>${esc(r.label)}</td>`+hs.map(h=>{const s=r.score[h];if(!s)return "<td>–</td>";const p=Math.round(100*s.skill);
+   return `<td title="n=${s.n}"><span class="${p>0?"up":"dn"}">${p>0?"▲":"▼"}</span> ${Math.abs(p)}% ${p>0?"better":"worse"}<span class="expert muted"> (${Math.round(100*s.cov80)}%)</span></td>`;}).join("")+"</tr>";}).join("");}
+function outlook(r){$("otitle").textContent=D.status==="practice"?"Practice outlook":"Latest outlook";
+ $("osub").textContent=r.outlook_made?`${r.label}. Made with data to ${ym(r.outlook_made)}. `+(D.status==="practice"?"Shown to demonstrate the format only: the real numbers for these months stay locked until the registered test.":"Not yet checked."):"";
+ $("outlook").innerHTML="<tr><th>Month</th><th>Ahead</th><th>Forecast</th><th>Range (8 in 10)</th></tr>"+r.outlook.map(o=>`<tr><td>${ym(o[1])}</td><td>${o[0]} mo</td><td>${fmt(o[3])}</td><td>${fmt(o[2])} to ${fmt(o[4])}</td></tr>`).join("");}
+function pairs(){const q=$("q").value.trim().toUpperCase();const rows=D.pairs.filter(p=>!q||p[0].includes(q)||p[1].includes(q)).slice(0,60);
+ $("psub").textContent=D.pairs.length?`Asylum applications by country of origin and country of destination (official Eurostat and UNHCR totals), forecast made with data to ${ym(D.pairs_made)}. Largest first; ${D.pairs.length} pairs in all. "Past skill" compares with the simple benchmark on earlier months.`:"No country-pair forecasts in this run.";
+ $("pairs").innerHTML="<tr><th>From → to</th><th>Month</th><th>Ahead</th><th>Forecast</th><th>Range (8 in 10)</th><th>Past skill</th></tr>"+rows.map(p=>`<tr><td>${esc(p[0])} → ${esc(p[1])}</td><td>${ym(p[3])}</td><td>${p[2]} mo</td><td>${fmt(p[5])}</td><td>${fmt(p[4])} to ${fmt(p[6])}</td><td>${p[7]==null?"–":(p[7]>0?"▲ ":"▼ ")+Math.abs(Math.round(100*p[7]))+"% "+(p[7]>0?"better":"worse")}</td></tr>`).join("");}
+function foot(){$("fp").innerHTML=D.runs.map(r=>`<p><b>${esc(r.run)}</b> (${esc(r.stage)}; local AI step: ${esc(r.llm||"n/a")})<br>code <code>${esc(r.code_sha256)}</code><br>data <code>${esc(r.data_snapshot_sha256)}</code></p>`).join("");
+ $("foot").innerHTML=`Built ${esc(D.built_utc)} by <code>tools/build_site.py</code> from the run files; every number on this page is read from them.<br>MEWS, open Migration Early-Warning and Scenario System. Author: KEYUR SHAILESHKUMAR PATEL, ORCID <a href="https://orcid.org/0009-0008-5261-043X">0009-0008-5261-043X</a>; MSc Artificial Intelligence student, Brunel University London; KP26 Research Lab, London. Conducted independently; not an official Brunel University London project.<br>Humanitarian early warning only: monthly totals per route, never individuals, never locations of people. A forecast means "get ready", not "it will happen". Code AGPL-3.0-only; data and text CC BY 4.0. Prepared with AI assistance under the author's direction.`;}
+function all(){chart();}
+$("route").onchange=()=>{hz();all();};$("hz").onchange=all;$("q").oninput=pairs;
+$("bEasy").onclick=()=>{document.body.classList.remove("exp");$("bEasy").classList.add("on");$("bExp").classList.remove("on");all();};
+$("bExp").onclick=()=>{document.body.classList.add("exp");$("bExp").classList.add("on");$("bEasy").classList.remove("on");all();};
+banner();tiles();fill();board();pairs();foot();all();
+</script></body></html>

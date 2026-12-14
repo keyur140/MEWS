@@ -1,0 +1,186 @@
+# MEWS configuration. Every value here is part of the preregistered analysis plan.
+# Change values only BEFORE the OSF preregistration is submitted; after that, any change
+# is a deviation and must be listed in reports/deviations.md.
+
+project:
+  name: "MEWS: open Migration Early-Warning and Scenario System"
+  seed: 20261029
+  timezone: UTC
+
+stage:
+  # exploratory: hides the locked holdout, safe to run any time.
+  # confirmatory: evaluates the locked holdout; needs config/prereg_lock.yaml filled in and a matching data snapshot hash.
+  default: exploratory
+
+# Preregistration values (OSF link and fingerprints) live in config/prereg_lock.yaml, which is
+# excluded from the code fingerprint so that filling it in does not change the fingerprint.
+
+holdout:
+  # Confirmatory evaluation period. In exploratory runs every target value from this month on
+  # is hidden, so model development never sees it. Confirmatory tests use targets from this
+  # month to the last month in the frozen snapshot.
+  start: "2019-01"
+
+evaluation:
+  dev_first_target: "2014-01" # exploratory (development) evaluation covers targets 2014-01 to 2018-12
+                              # weather climatology and MASE scales use data before this month only
+  refit_every_months: 3       # models are refit every 3 origins (expanding window)
+  horizons: [1, 3, 6, 12, 24]
+  primary_horizon: 3
+  quantiles: [0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.975]
+  seasonal_period: 12
+  surge_quantile: 0.90        # a surge month = above the 90th percentile of that corridor's training data
+  skill_threshold: 0.0        # a horizon is called "forecastable" if skill vs seasonal naive > this value
+
+statistics:
+  alpha_familywise: 0.05
+  multiplicity: holm          # Holm-Bonferroni over every confirmatory test in hypotheses.yaml
+  bootstrap_resamples: 2000
+  bootstrap_block_length: 6   # months, moving-block bootstrap
+  equivalence_margin: 0.05    # H3 land corridors: |relative WIS change| < 5% counts as "no effect"
+  power_simulations: 1000
+
+robustness:
+  seed_reps: 2                # extra LightGBM seeds for the seed-stability check
+  mcs_alpha: 0.10             # Model Confidence Set level
+
+models:
+  enabled: [seasonal_naive, ets, nb_glm, bayes_hnb, lgbm_quantile, ensemble]
+  primary_model: ensemble
+  # v0.2.1 safety cap (author's choice, 2026-11-02): no forecast above 3x the highest month seen so far
+  forecast_cap_multiple: 3
+  bayes_hnb:
+    draws: 1000
+    tune: 1000
+    chains: 4
+    target_accept: 0.9
+    rhat_max: 1.01
+    ess_min: 400
+  qrf:
+    n_estimators: 300
+  lgbm_quantile:
+    n_estimators: 400
+    learning_rate: 0.03
+    num_leaves: 15
+    min_child_samples: 10
+
+# Corridors. The origin-country lists and departure points are AUTHOR JUDGEMENT: please confirm.
+corridors:
+  UK_CHANNEL:
+    label: "UK: English Channel"
+    kind: sea
+    target_source: uk_small_boats
+    deaths_route: ["English Channel"]
+    origins: [AFG, IRN, IRQ, ERI, SYR, SDN, VNM, ALB]
+    weather_points: [[50.95, 1.85]]
+  CENTRAL_MED:
+    label: "EU: Central Mediterranean"
+    kind: sea
+    target_source: frontex
+    frontex_route: "Central Mediterranean"
+    deaths_route: ["Central Mediterranean"]
+    origins: [TUN, EGY, BGD, SYR, GIN, CIV, ERI, SDN, PAK]
+    weather_points: [[32.93, 12.08], [34.74, 10.76]]
+  EASTERN_MED:
+    label: "EU: Eastern Mediterranean"
+    kind: sea
+    target_source: frontex
+    frontex_route: "Eastern Mediterranean"
+    deaths_route: ["Eastern Mediterranean"]
+    origins: [SYR, AFG, IRQ, PSE, EGY, SOM]
+    weather_points: [[39.20, 26.40], [34.90, 33.60]]
+  WESTERN_MED:
+    label: "EU: Western Mediterranean"
+    kind: sea
+    target_source: frontex
+    frontex_route: "Western Mediterranean"
+    deaths_route: ["Western Mediterranean"]
+    origins: [MAR, DZA, MLI, GIN, SEN]
+    weather_points: [[35.90, -5.30]]
+  WESTERN_BALKANS:
+    label: "EU: Western Balkans"
+    kind: land
+    target_source: frontex
+    frontex_route: "Western Balkan"
+    deaths_route: ["Western Balkans"]
+    origins: [SYR, AFG, TUR, MAR, PAK]
+    weather_points: [[44.80, 19.50]]
+  US_SOUTHWEST:
+    label: "US: southwest land border"
+    kind: land
+    target_source: cbp
+    deaths_route: ["US-Mexico border crossing"]
+    origins: [MEX, GTM, HND, SLV, VEN, CUB, NIC, COL, ECU, HTI]
+    weather_points: [[31.76, -106.49], [32.54, -117.03], [26.10, -98.25]]
+
+# Origin to destination outlooks (aggregate, monthly first-time asylum applications from Eurostat,
+# plus UK small-boat arrivals by nationality where published).
+origin_destination:
+  destinations: [DE, FR, IT, ES, EL, NL, BE, AT, SE, UK]
+  origins: [AFG, PAK, IND, BGD, SYR, IRQ, IRN, ERI, SDN, TUR, VEN, COL, NGA, EGY, TUN, MAR]
+  horizons: [6, 12, 24]
+
+# Early-warning flag: origin pressure index z-score above this AND upper 80% band above surge threshold.
+early_warning:
+  pressure_z: 1.5
+
+# Early-warning ranking (hypothesis H5): which origin -> destination pairs will surge in the next 6 months?
+# A pair "surges" if any of the next 6 months is above its own surge threshold (90th percentile of its
+# past values, computed from data up to the decision month only).
+ranking:
+  window_months: 6
+  top_k: 25                   # NDCG@25 is the primary ranking score; the AI re-ranks rung B's top 25
+  precision_k: 10
+  min_history_months: 24      # a pair is ranked only once it has 24 observed months
+  min_recent_sum: 60          # ... and at least 60 applications in the last 12 months
+  min_candidates: 30          # decision months with fewer eligible pairs are skipped
+  min_observed_future: 4      # the label needs at least 4 of the 6 future months to be published
+  refit_every_months: 3
+  random_draws: 20            # rung R = mean of 20 seeded random orders
+  rf_n_estimators: 300
+  lgbm_learning_rate: 0.05
+  lgbm_grid:                  # rung B tunes itself on past years only (nested, once per test year)
+    num_leaves: [7, 15]
+    n_estimators: [100, 300]
+    min_child_samples: [10, 30]
+
+# Local language models for rung C (H5) and for the plain-language summaries.
+# They run on your own computer with Ollama (free, open source): https://ollama.com
+llm:
+  enabled: auto               # auto = use Ollama if it is running; true = required; false = skip (H5 not testable)
+  base_url: "http://localhost:11434"
+  models: {QWEN: "qwen2.5:7b", LLAMA: "llama3.1:8b"}
+  temperature: 0
+  seed: 20261029
+  num_ctx: 8192
+  timeout_seconds: 900
+  every_n_decision_months_exploratory: 3    # exploratory runs ask the AI every 3rd decision month (faster)
+  every_n_decision_months_confirmatory: 1   # confirmatory runs ask it at every decision month
+  narratives: true            # the AI also drafts the plain-language summaries (every number is checked)
+  cache: true                 # identical prompt + same model file = reuse the saved answer (saves hours)
+
+sources:
+  # Every fetcher first tries the live source, then data/manual/<file> if present.
+  # Set any key below via environment variables, never in this file.
+  open_meteo_archive: "https://archive-api.open-meteo.com/v1/archive"
+  nasa_power_daily: "https://power.larc.nasa.gov/api/temporal/daily/point"
+  world_bank_api: "https://api.worldbank.org/v2"
+  eurostat_api: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+  unhcr_api: "https://api.unhcr.org/population/v1"
+  hdx_missing_migrants: "https://data.humdata.org/api/3/action/package_show?id=iom-missing-migrants-project-data"
+  govuk_irregular_dataset: "https://www.gov.uk/api/content/government/statistical-data-sets/irregular-migration-detailed-dataset-and-summary-tables"
+  frontex_page: "https://www.frontex.europa.eu/what-we-do/monitoring-and-risk-analysis/migratory-map/"
+  cbp_page: "https://www.cbp.gov/document/stats/southwest-land-border-encounters"
+  cbp_usbp_history_pdf: "https://www.cbp.gov/sites/default/files/assets/documents/2020-Jan/U.S.%20Border%20Patrol%20Monthly%20Apprehensions%20(FY%202000%20-%20FY%202019)_0.pdf"
+  ucdp_ged_candidate: "https://ucdp.uu.se/downloads/"
+  fao_food_price_index: "https://www.fao.org/worldfoodsituation/foodpricesindex/en/"
+  dhs_overstay_reports: []    # optional extra DHS Entry/Exit Overstay Report PDF URLs (see docs/data_cards/overstay.md)
+  dhs_overstay_page: "https://www.dhs.gov/publication/entryexit-overstay-report"   # v0.2.2: report links read from here
+
+# v0.2.1: weather download robustness (Open-Meteo was overloaded during the first real-data fetch)
+weather:
+  first_year: 2009
+  retries: 8              # per yearly request, exponential backoff with jitter, honours Retry-After
+  max_wait_seconds: 90
+  pause_seconds: 1.0      # between requests, to be polite to a free service
+  fallback: nasa_power    # if Open-Meteo fails for any point, ALL points come from NASA POWER (one source)
