@@ -8,7 +8,7 @@
 Variants produced for every forecast (all are sealed, so every comparison is prospective):
   seasonal_naive  benchmark (same month, latest observed year)
   g_flat          study-1 ensemble trained on all routes together, study-1 features only
-  g_spill         the same with the spillover and shock signals added
+  g_spill         the same with the spillover and shock signals added (seen by the LightGBM member only)
   reg_flat        the g_flat recipe trained only on the routes of the route's model region
   reg_spill       the g_spill recipe trained only on the routes of the route's model region
   gr_flat         equal-weight quantile average of g_flat and reg_flat   (worldwide + region level)
@@ -26,7 +26,7 @@ import pandas as pd
 
 from mews.features import design
 from mews.models import build_model
-from mews.models.core import _monotone
+from mews.models.core import Capped, EnsembleModel, ETSModel, LGBMQuantile, NBGLM, _monotone
 
 from . import registry
 from .shocks import shock_features, shock_table
@@ -71,12 +71,42 @@ def _flat(d: pd.DataFrame) -> pd.DataFrame:
     return d[[c for c in d.columns if not c.startswith(SP)]]
 
 
+class _FlatFed:
+    """Gives a model the study-1 features only (hides the 'sp_' signal columns from it)."""
+
+    def __init__(self, inner):
+        self.inner, self.name = inner, inner.name
+
+    def __getattr__(self, attr):
+        if attr == "inner":
+            raise AttributeError(attr)
+        return getattr(self.inner, attr)
+
+    def fit(self, d, panel=None, origin=None):
+        self.inner.fit(_flat(d), panel, origin)
+        return self
+
+    def predict(self, d):
+        return self.inner.predict(_flat(d))
+
+
+def _ensemble_signals_in_trees(cfg, seed):
+    """Study-1 ensemble (ETS, count regression, LightGBM) where only LightGBM sees the signal columns.
+    Same 3x past-maximum safety cap as study 1, on each member and on the average."""
+    q, mult = cfg["evaluation"]["quantiles"], cfg["models"].get("forecast_cap_multiple")
+    members = [ETSModel(q, seed), _FlatFed(NBGLM(q, seed)), LGBMQuantile(q, seed, pooled=True, **cfg["models"].get("lgbm_quantile", {}))]
+    if mult:
+        members = [Capped(m, mult) for m in members]
+    m = EnsembleModel(q, members, seed)
+    return Capped(m, mult) if mult else m
+
+
 def _fit_predict(name, train, test, panel_T, T, cfg, seed, log, what):
     Q = np.full((len(test), len(cfg["evaluation"]["quantiles"])), np.nan)
     if test.empty:
         return Q
     try:
-        m = build_model(name, cfg, seed)
+        m = _ensemble_signals_in_trees(cfg, seed) if name == "ensemble_signals" else build_model(name, cfg, seed)
         m.fit(train, panel_T[panel_T["corridor"].isin(set(train["corridor"]))], T)
         Q = np.asarray(m.predict(test), float)
     except Exception as exc:  # noqa: BLE001  (recorded; the variant is then missing for these rows)
@@ -92,7 +122,7 @@ def forecast_variants(train: pd.DataFrame, test: pd.DataFrame, panel_T: pd.DataF
     test = test.reset_index(drop=True)
     out = {"seasonal_naive": _fit_predict("seasonal_naive", train, test, panel_T, T, cfg, seed, log, "seasonal_naive"),
            "g_flat": _fit_predict("ensemble", _flat(train), _flat(test), panel_T, T, cfg, seed, log, "g_flat"),
-           "g_spill": _fit_predict("ensemble", train, test, panel_T, T, cfg, seed, log, "g_spill")}
+           "g_spill": _fit_predict("ensemble_signals", train, test, panel_T, T, cfg, seed, log, "g_spill")}
     nq = out["g_spill"].shape[1]
     reg_flat, reg_spill, single = (np.full((len(test), nq), np.nan) for _ in range(3))
     tr_reg, te_reg = train["corridor"].map(reg), test["corridor"].map(reg)
@@ -100,7 +130,7 @@ def forecast_variants(train: pd.DataFrame, test: pd.DataFrame, panel_T: pd.DataF
         tr, te = train[tr_reg == g], test[te_reg == g]
         if len(tr) >= nmin and tr["corridor"].nunique() >= 2:
             reg_flat[te.index] = _fit_predict("ensemble", _flat(tr), _flat(te), panel_T, T, cfg, seed, log, f"reg_flat {g}")
-            reg_spill[te.index] = _fit_predict("ensemble", tr, te, panel_T, T, cfg, seed, log, f"reg_spill {g}")
+            reg_spill[te.index] = _fit_predict("ensemble_signals", tr, te, panel_T, T, cfg, seed, log, f"reg_spill {g}")
     for c in sorted(test["corridor"].unique()):
         tr, te = train[train["corridor"] == c], test[test["corridor"] == c]
         if len(tr) >= nmin:
