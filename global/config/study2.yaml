@@ -1,0 +1,17 @@
+# MEWS global study 2: model settings. SPDX-License-Identifier: AGPL-3.0-only
+# KP26 Research Lab. Author: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043X).
+# Every value here is fixed before registration and is part of the study-2 code fingerprint.
+
+# Model regions (the "region level"). A route's regional model is trained only on the routes of its region.
+model_regions:
+  EUROPE: [UK_CHANNEL, CENTRAL_MED, EASTERN_MED, WESTERN_MED, WEST_AFRICAN_ATLANTIC, WESTERN_BALKANS, EASTERN_LAND_BORDER]
+  AMERICAS: [US_SOUTHWEST, MEXICO_SOUTHERN, DARIEN_GAP]
+  AFRICA_ASIA: [SAHEL_AGADEZ, EASTERN_ROUTE_GULF_OF_ADEN, AFGHANISTAN_IRAN_PAKISTAN]
+
+primary_model: TO_BE_FIXED       # chosen once on development data, before registration (see global/DESIGN.md)
+benchmark: seasonal_naive
+horizons: [1, 3, 6, 12]          # 24 months is published as an outlook only (not scored in the test)
+outlook_horizons: [24]           # published, never scored in the registered test
+primary_horizon: 3
+min_rows_group: 60               # a regional or single-route model needs this many training rows, else it is skipped
+shock_half_life_months: 6
