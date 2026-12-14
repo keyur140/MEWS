@@ -18,7 +18,7 @@ and every forecast checked in public.</p>
 <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-2a78d6">
 <a href="LICENSE"><img alt="Code licence: AGPL-3.0" src="https://img.shields.io/badge/code-AGPL--3.0%20%2B%20commercial-0ca30c"></a>
 <a href="LICENSE-DATA.md"><img alt="Docs licence: CC BY 4.0" src="https://img.shields.io/badge/docs-CC%20BY%204.0-0ca30c"></a>
-<img alt="Preregistration: ready to submit" src="https://img.shields.io/badge/OSF%20preregistration-ready%20to%20submit-eb6834">
+<a href="https://osf.io/24w5n"><img alt="OSF preregistration: osf.io/24w5n" src="https://img.shields.io/badge/OSF%20preregistered-osf.io%2F24w5n-2a9d8f"></a>
 <img alt="Results: practice years only" src="https://img.shields.io/badge/results-practice%20years%202014--2018%20only-eb6834">
 <img alt="Tests: 57 passing" src="https://img.shields.io/badge/tests-57%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
@@ -41,7 +41,7 @@ flowchart LR
 timeline
     title Study timeline
     Oct to Nov 2026 : Software built : Practice runs on 2014 to 2018 (2019 onward locked)
-    Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration (next step)
+    Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration (14 Dec)
     After registration : Registered test on the locked years 2019 onward, run once
     Then every month : Sealed monthly forecasts : Public track record
 ```
@@ -299,6 +299,10 @@ The research questions, hypotheses and design choices are the author's. The code
 KEYUR SHAILESHKUMAR PATEL (2026). *MEWS: an open, preregistered Migration Early-Warning and Scenario System
 for irregular migration and migrant deaths* (version 0.2.5) [Software]. ORCID
 https://orcid.org/0009-0008-5261-043X. Conducted independently; not an official Brunel University London project.
+
+Preregistration: KEYUR SHAILESHKUMAR PATEL (2026). *An open, preregistered multi-route early-warning and
+policy-scenario system for irregular migration and migrant deaths (MEWS, study 1)* [Preregistration]. OSF
+Registries, registered 14 December 2026. https://doi.org/10.17605/OSF.IO/24W5N
 
 BibTeX:
 

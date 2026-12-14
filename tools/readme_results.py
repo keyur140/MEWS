@@ -48,6 +48,91 @@ def skill_table(run: Path, only=None) -> tuple[str, dict]:
                             "cov": float((s3["cov80"] * s3["n"]).sum() / s3["n"].sum()), "routes": list(s3["corridor"])}
 
 
+MODEL_NAMES = {"climatology": "long-run average (floor)", "seasonal_naive": "same month last year (the benchmark)",
+               "ets": "ETS (exponential smoothing)", "nb_glm": "negative-binomial regression", "qrf": "quantile regression forest",
+               "lgbm_quantile": "gradient boosting, all routes pooled", "lgbm_quantile_single": "gradient boosting, one route at a time",
+               "ensemble": "**ensemble (main model)**", "ensemble_no_weather": "ensemble without weather"}
+ORDER = list(MODEL_NAMES)
+
+
+def benchmark_table(run: Path) -> str:
+    """Every forecasting model against the benchmark at every distance ahead, pooled over routes (weighted by forecasts)."""
+    s = pd.read_csv(run / "tables" / "scores_summary.csv")
+    hs = sorted(s["h"].unique())
+    out = ["| Model | " + " | ".join(f"{h} mo" for h in hs) + " | Inside 8-in-10 range (3 mo) | Inside 95-in-100 range (3 mo) | Surge Brier (3 mo) |",
+           "|---|" + "---|" * (len(hs) + 3)]
+    for m in [m for m in ORDER if m in set(s["model"])] + sorted(set(s["model"]) - set(ORDER)):
+        g = s[s["model"] == m]
+        nai = s[s["model"] == "seasonal_naive"]
+        cells = []
+        for h in hs:
+            a, b = g[g["h"] == h], nai[nai["h"] == h]
+            k = a.merge(b, on=["corridor", "h"], suffixes=("", "_n"))
+            cells.append("benchmark" if m == "seasonal_naive" else
+                         (pct(1 - k["wis"].sum() / k["wis_n"].sum()) if len(k) and k["wis_n"].sum() > 0 else "n/a"))
+        g3 = g[g["h"] == 3]
+        w = g3["n"].sum()
+        cov = lambda c: f"{round(100 * (g3[c] * g3['n']).sum() / w)}%" if w else "n/a"
+        bri = f"{(g3['surge_brier'] * g3['n']).sum() / w:.3f}" if w and g3["surge_brier"].notna().any() else "n/a"
+        out.append(f"| {MODEL_NAMES.get(m, m)} | " + " | ".join(cells) + f" | {cov('cov80')} | {cov('cov95')} | {bri} |")
+    return "\n".join(out)
+
+
+def tests_table(ht: dict) -> str:
+    out = ["| Test | n | Estimate [95% CI] | p | p (Holm) | Significant |", "|---|---|---|---|---|---|"]
+    f = lambda x: "n/a" if x is None or (isinstance(x, float) and math.isnan(x)) else (f"{x:.3f}" if abs(x) >= 0.001 or x == 0 else f"{x:.1e}")
+    for k, t in ht["tests"].items():
+        if "elasticity" in t:
+            est, ci = f"elasticity {f(t['elasticity'])}", t.get("ci95") or [None, None]
+        elif t.get("test") == "tost_equivalence":
+            est, ci = f"relative WIS change {f(t.get('rel_change'))} (margin +/-{t.get('margin')})", [None, None]
+        elif "ndcg_gain" in t:
+            est, ci = f"NDCG@25 gain {f(t['ndcg_gain'])}", t.get("ci95_ndcg_gain") or [None, None]
+        else:
+            est, ci = f"score difference {f(t.get('mean_diff'))}", t.get("ci95_mean_diff") or [None, None]
+        cis = "" if ci[0] is None or (isinstance(ci[0], float) and math.isnan(ci[0])) else f" [{f(ci[0])}, {f(ci[1])}]"
+        out.append(f"| {k} | {t.get('n', t.get('n_obs', ''))} | {est}{cis} | {f(t.get('p'))} | {f(t.get('p_holm'))} | "
+                   f"{'yes' if t.get('reject') else ('not testable: ' + t['note'] if t.get('p') is None and t.get('note') else 'no')} |")
+    return "\n".join(out)
+
+
+def ladder_table(run: Path) -> str:
+    lad = pd.read_csv(run / "tables" / "ranking_ladder.csv")
+    out = ["| Step | Model | Months | NDCG@25 | Average precision | Precision@10 | Order kept from step B (AI answer invalid) |",
+           "|---|---|---|---|---|---|---|"]
+    for _, r in lad.iterrows():
+        fb = r.get("fallbacks")
+        out.append(f"| {r['rung']} | {NAMES.get(r['rung'], r['model'])}{' (' + r['model'].replace('llm_', '').title() + ')' if r['rung'] == 'C' else ''} | "
+                   f"{int(r['decision_months'])} | {r['ndcg']:.3f} | {r['ap']:.3f} | {r['p_at_k']:.3f} | {'' if pd.isna(fb) else int(fb)} |")
+    return "\n".join(out)
+
+
+def confirmatory_block(run: Path, osf: str) -> str:
+    man = json.loads((run / "manifest.json").read_text())
+    ht = json.loads((run / "tables" / "hypothesis_tests.json").read_text())
+    ver = json.loads((run / "verification.json").read_text())
+    s = pd.read_csv(run / "tables" / "scores_summary.csv")
+    tab, k = skill_table(run)
+    sup = [h for h, v in ht["verdicts"].items() if v["supported"]]
+    no = [h for h, v in ht["verdicts"].items() if not v["supported"]]
+    L = [f"> **Registered result** (preregistered on OSF: {osf}; run `{man['run_id']}`; forecasts for target months from 2019-01 "
+         f"onward, never seen while the system was built). Verification: {ver['n_run']} checks run, {ver['n_failed']} failed, "
+         f"{ver['n_skipped']} skipped. Supported: {', '.join(sup) or 'none'}. Not supported: {', '.join(no) or 'none'}.", "",
+         "**The five registered questions** (12 tests, Holm-corrected together at 5%):", "",
+         "| | Question | Registered result |", "|---|---|---|"]
+    for h, v in ht["verdicts"].items():
+        ps = [t.get("p_holm") for kk, t in ht["tests"].items() if kk.startswith(h + "_") and t.get("p_holm") is not None]
+        extra = f"{v['significant_corridors']} of {v['of']} routes significant" if "significant_corridors" in v else (f"smallest corrected p = {min(ps):.3f}" if ps else "not testable")
+        L.append(f"| {h} | {HTXT.get(h, v['statement'])} | {'**supported**' if v['supported'] else 'not supported'} ({extra}) |")
+    L += ["", "**Main model against the benchmark, by route and distance ahead** (\"better\" = smaller weighted interval score than the same month last year):", "", tab,
+          "", "**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better):", "",
+          benchmark_table(run), "", "**All 12 registered tests in full:**", "", tests_table(ht), "",
+          "**Model ladder for the early-warning list** (which origin-to-destination pairs will surge; 1 is perfect):", "", ladder_table(run), "",
+          f"Every number above is read from the run files by `tools/readme_results.py`; nothing is typed by hand. Full tables: "
+          f"[results/{run.name}](results/{run.name}). Practice results on 2014 to 2018 are kept below for comparison."]
+    return "\n".join(L)
+
+
 def block(run: Path, grun: Path | None, guard: Path | None) -> str:
     man = json.loads((run / "manifest.json").read_text())
     ht = json.loads((run / "tables" / "hypothesis_tests.json").read_text())
@@ -95,8 +180,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run", type=Path); ap.add_argument("--global-run", type=Path); ap.add_argument("--guard", type=Path)
     ap.add_argument("--readme", type=Path, default=Path("README.md"))
+    ap.add_argument("--confirmatory", type=Path, help="registered (confirmatory) run folder: its block goes above the practice results")
+    ap.add_argument("--osf", default="https://osf.io/24w5n")
     a = ap.parse_args()
     s = a.readme.read_text(encoding="utf-8")
+    if a.confirmatory:
+        C, D = "<!-- CONFIRMATORY:START -->", "<!-- CONFIRMATORY:END -->"
+        new = C + "\n" + confirmatory_block(a.confirmatory, a.osf) + "\n" + D
+        if C in s:
+            s = s[:s.index(C)] + new + s[s.index(D) + len(D):]
+        else:
+            h = s.index("## Results so far")
+            s = s[:h] + "## Registered results (confirmatory test, 2019 onward)\n\n" + new + "\n\n" + s[h:]
     i, j = s.index(A), s.index(B)
     a.readme.write_text(s[:i + len(A)] + "\n" + block(a.run, a.global_run, a.guard) + "\n" + s[j:], encoding="utf-8")
     print("README results block rewritten from", a.run.name)

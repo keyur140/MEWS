@@ -5,6 +5,10 @@ version: 0.2.5
 date-released: 2026-12-14
 license: AGPL-3.0-only
 type: software
+identifiers:
+  - type: doi
+    value: "10.17605/OSF.IO/24W5N"
+    description: "OSF preregistration of MEWS study 1 (registered 2026-12-14, https://osf.io/24w5n)"
 authors:
   - given-names: "KEYUR SHAILESHKUMAR"
     family-names: "PATEL"
