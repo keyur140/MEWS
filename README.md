@@ -2,6 +2,10 @@
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:00B894,100:F2A600&height=150&section=header&text=MEWS&fontColor=ffffff&fontSize=48&desc=Open%2C%20preregistered%20early%20warning%20for%20irregular%20migration%20routes&descSize=15&descAlignY=72" alt="MEWS" width="100%"/>
 </p>
 
+<p align="center">
+  <a href="https://keyur140.github.io/MEWS/"><img alt="LIVE PAGE: forecasts and track record" src="https://img.shields.io/badge/LIVE%20PAGE-forecasts%20and%20track%20record-257DE0?style=for-the-badge" height="44"></a>
+</p>
+
 <div align="center">
 
 <p><b>An official project of KP26 Research Lab</b></p>
