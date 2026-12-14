@@ -73,7 +73,76 @@ def load_run(run: Path) -> dict:
                      "llm": cfg.get("_run", {}).get("llm")}}
 
 
-def build(runs: list[Path], out: Path, osf_url: str = "") -> dict:
+HTXT = {"H1": "Does the main model beat the simple 'same month last year' guess, 3 months ahead, on at least 4 of 6 routes?",
+        "H2": "Does one model trained on all routes spot surge months better than one model per route?",
+        "H3": "Does sea weather help 1-month forecasts on sea routes, and not on land routes?",
+        "H4": "Do months with more crossings also have more recorded deaths and missing people?",
+        "H5": "Can a local AI, with all names hidden, improve the early-warning ranking?"}
+
+
+def load_results(run: Path) -> dict | None:
+    """The registered answers, every benchmark and the ranking ladder, read from a confirmatory run."""
+    man = json.loads((run / "manifest.json").read_text())
+    f = run / "tables" / "hypothesis_tests.json"
+    if man["stage"] != "confirmatory" or "_live_" in run.name or not f.exists():
+        return None
+    ht = json.loads(f.read_text())
+    verdicts = []
+    for h, v in ht["verdicts"].items():
+        ps = [t.get("p_holm") for k, t in ht["tests"].items() if k.startswith(h + "_") and t.get("p_holm") is not None]
+        det = (f"{v['significant_corridors']} of {v['of']} routes significant" if "significant_corridors" in v
+               else (f"smallest corrected p = {min(ps):.3f}" if ps else "not testable"))
+        verdicts.append([h, HTXT.get(h, v["statement"]), bool(v["supported"]), det])
+    tests = [[k, t.get("n", t.get("n_obs")), _r(t.get("p"), 4) if t.get("p") is not None else None,
+              _r(t.get("p_holm"), 4) if t.get("p_holm") is not None else None, bool(t.get("reject")), t.get("note", "")]
+             for k, t in ht["tests"].items()]
+    sc = pd.read_csv(run / "tables" / "scores_summary.csv")
+    nai = sc[sc["model"] == BENCH][["corridor", "h", "wis"]].rename(columns={"wis": "wis_n"})
+    k = sc.merge(nai, on=["corridor", "h"])
+    g = k.groupby(["model", "h"]).agg(wis=("wis", "sum"), wis_n=("wis_n", "sum")).reset_index()
+    g["skill"] = 1 - g["wis"] / g["wis_n"]
+    hs = sorted(int(h) for h in g["h"].unique())
+    bench = []
+    for m in sorted(g["model"].unique(), key=lambda m: (m == MAIN, m)):
+        gm = g[g["model"] == m].set_index("h")["skill"]
+        s3 = sc[(sc["model"] == m) & (sc["h"] == 3)]
+        w = s3["n"].sum()
+        bench.append([m, [_r(gm.get(h), 3) for h in hs], _r((s3["cov80"] * s3["n"]).sum() / w, 3) if w else None,
+                      _r((s3["cov95"] * s3["n"]).sum() / w, 3) if w else None])
+    lf = run / "tables" / "ranking_ladder.csv"
+    ladder = []
+    if lf.exists():
+        for _, r in pd.read_csv(lf).iterrows():
+            ladder.append([r["rung"], r["model"], int(r["decision_months"]), _r(r["ndcg"], 3), _r(r["ap"], 3), _r(r["p_at_k"], 3),
+                           None if pd.isna(r.get("fallbacks")) else int(r["fallbacks"])])
+    ver = json.loads((run / "verification.json").read_text()) if (run / "verification.json").exists() else {}
+    return {"run": run.name, "verdicts": verdicts, "tests": tests, "hs": hs, "bench": bench, "ladder": ladder,
+            "checks": [ver.get("n_run"), ver.get("n_failed"), ver.get("n_skipped")]}
+
+
+def load_ledger(live: Path) -> list:
+    """Every sealed issue (real and practice) with its seal and, where the vintage rule allows, the checked result."""
+    out = []
+    for kind in ("issues", "practice"):
+        for d in sorted((live / kind).iterdir()) if (live / kind).exists() else []:
+            if not (d / "SHA256SUMS").exists():
+                continue
+            man = json.loads((d / "issue_manifest.json").read_text())
+            root = (d / "ISSUE_ROOT.txt").read_text().split("SHA-256 of SHA256SUMS:")[-1].strip()
+            fc = pd.read_csv(d / "forecasts.csv", parse_dates=["origin", "target_month"])
+            sf = live / "scores" / f"scores_{kind}_{d.name}.csv"
+            sc = pd.read_csv(sf, parse_dates=["target_month"]) if sf.exists() else pd.DataFrame()
+            got = {(r["corridor"], r["target_month"]): r["y"] for _, r in sc.iterrows()} if len(sc) else {}
+            rows = [[r["corridor"], int(r["h"]), r["target_month"].strftime("%Y-%m"), _r(r["q0.1"], 0), _r(r["q0.5"], 0),
+                     _r(r["q0.9"], 0), _r(got.get((r["corridor"], r["target_month"]), float("nan")), 0)]
+                    for _, r in fc.sort_values(["corridor", "h"]).iterrows()]
+            out.append({"month": d.name, "practice": kind == "practice", "sealed": man["sealed_utc"][:16].replace("T", " "),
+                        "root": root, "data_to": man.get("newest_data_month"), "run": man.get("run_id"), "rows": rows})
+    return sorted(out, key=lambda x: x["month"], reverse=True)
+
+
+def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = None, results_run: Path | None = None,
+          doi: str = "", report_url: str = "") -> dict:
     data = {"routes": {}, "runs": [], "pairs": [], "pairs_made": None}
     for i, run in enumerate(runs):
         d = load_run(run)
@@ -87,6 +156,9 @@ def build(runs: list[Path], out: Path, osf_url: str = "") -> dict:
     stage = data["runs"][0]["stage"]
     data["status"] = "live" if "_live_" in data["runs"][0]["run"] else {"exploratory": "practice", "confirmatory": "registered"}.get(stage, stage)
     data["osf_url"] = osf_url
+    data["doi"], data["report_url"] = doi, report_url
+    data["ledger"] = load_ledger(live) if live else []
+    data["results"] = next((r for r in (load_results(x) for x in ([results_run] if results_run else runs)) if r), None)
     data["built_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     out.mkdir(parents=True, exist_ok=True)
     (out / "data").mkdir(exist_ok=True)
@@ -104,11 +176,15 @@ def main() -> int:
     ap.add_argument("runs", nargs="+", type=Path)
     ap.add_argument("--out", type=Path, default=Path("site"))
     ap.add_argument("--osf-url", default="")
+    ap.add_argument("--doi", default="")
+    ap.add_argument("--report-url", default="", help="link to the easy-language PDF of the registered results")
+    ap.add_argument("--live", type=Path, default=Path(__file__).resolve().parent.parent / "live", help="folder with the sealed issues")
+    ap.add_argument("--results-run", type=Path, help="the registered (confirmatory) run, when the page is built from a live run")
     a = ap.parse_args()
-    d = build(a.runs, a.out, a.osf_url)
+    d = build(a.runs, a.out, a.osf_url, a.live, a.results_run, a.doi, a.report_url)
     n = sum(len(t) for r in d["routes"].values() for t in r["track"].values())
     print(f"site written to {a.out}: {len(d['routes'])} routes, {n} checked forecasts, {len(d['pairs'])} country pairs; "
-          f"status {d['status']}; data sha256 {d['site_data_sha256']}")
+          f"status {d['status']}; {len(d['ledger'])} sealed issues; registered results {'yes' if d['results'] else 'no'}; data sha256 {d['site_data_sha256']}")
     return 0
 
 
