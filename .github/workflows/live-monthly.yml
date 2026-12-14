@@ -83,7 +83,8 @@ jobs:
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
         run: |
           RUN=$(ls -d runs/*_live_* | sort | tail -1)
-          if [ -n "$RUN" ]; then python tools/build_site.py --out site "$RUN"; fi
+          RES=$(ls -d results/confirmatory_*/ 2>/dev/null | sort | tail -1)
+          if [ -n "$RUN" ]; then python tools/build_site.py --out site "$RUN" --osf-url https://osf.io/24w5n --doi 10.17605/OSF.IO/24W5N ${RES:+--results-run "$RES"}; fi
       - name: Commit the public record
         id: commit
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true

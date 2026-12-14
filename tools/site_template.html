@@ -38,17 +38,43 @@ td:first-child,th:first-child{text-align:left;white-space:normal}th{color:var(--
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.two{grid-template-columns:1fr}}
 .expert{display:none}body.exp .expert{display:block}body.exp .easy{display:none}body.exp span.expert,body.exp i.expert{display:inline}
 details summary{cursor:pointer;color:var(--fc);font-size:13px;margin-top:8px}
+.two>div,.card,section{min-width:0}.grid12{grid-template-columns:44px repeat(12,minmax(0,1fr))}@media(max-width:620px){.grid12{font-size:10px;gap:1px;grid-template-columns:30px repeat(12,minmax(0,1fr))}.grid12 div{padding:5px 0}.tile b{font-size:21px}}
+.skip{position:absolute;left:-999px;top:0;background:var(--fc);color:#fff;padding:8px 12px;border-radius:0 0 8px 0;z-index:20}.skip:focus{left:0}
+:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--page);border-bottom:1px solid var(--line)}
+nav.tabs div{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow:auto}
+nav.tabs a{padding:11px 12px;text-decoration:none;color:var(--ink2);font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a:hover,nav.tabs a.on{color:var(--ink);border-color:var(--fc)}
+@media(max-width:700px){nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;background:var(--card)}
+ nav.tabs div{justify-content:space-around;padding:0 2px}nav.tabs a{padding:12px 6px;font-size:12.5px;border-bottom:0;border-top:3px solid transparent}main{padding-bottom:84px}}
+section{scroll-margin-top:56px}
+.now{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:980px){.now{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.now{grid-template-columns:1fr}}
+.rc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--axis);border-radius:10px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.rc:hover{border-color:var(--fc)}.rc.up{border-left-color:var(--high)}.rc.dn{border-left-color:var(--low)}.rc.eq{border-left-color:var(--good)}
+.rc h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rc .big{font-size:24px;font-weight:700;line-height:1.2}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.up{background:var(--high)}.pill.dn{background:var(--low)}.pill.eq{background:var(--good)}.pill.na{background:var(--bench)}.pill.yes{background:var(--good)}.pill.no{background:var(--high)}
+.rc svg{width:100%;height:44px;display:block;margin-top:6px}
+#res td:first-child{min-width:170px}
+.iss{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}.iss>summary{padding:12px 14px;margin:0;color:var(--ink);font-size:14px;list-style-position:inside}
+.iss>div{padding:0 14px 12px}.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
 code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;color:var(--ink2)}
 </style></head><body>
+<a class="skip" href="#main">Skip to the forecasts</a>
 <div class="top"></div>
 <header><div><h1>MEWS track record</h1>
 <div class="muted">Open, preregistered early warning for irregular migration routes. Every monthly forecast is shown next to what really happened, misses included.</div></div>
-<div class="switch" role="group" aria-label="View"><button id="bEasy" class="on">Easy</button><button id="bExp">Expert</button></div></header>
-<main>
+<div class="switch" role="group" aria-label="Easy or expert view"><button id="bEasy" class="on" aria-pressed="true">Easy</button><button id="bExp" aria-pressed="false">Expert</button></div></header>
+<nav class="tabs" aria-label="Sections"><div><a href="#now">Now</a><a href="#record">Track record</a><a href="#ledger">Ledger</a><a href="#results" id="navres">Results</a><a href="#pairs-s">Countries</a><a href="#proof">Proof</a></div></nav>
+<main id="main">
 <div class="banner" id="banner"></div>
 <div class="easy"><p><b>What this page shows.</b> For each route and each month, the system gave a forecast in advance: a middle number and a range. Later the official number arrived. Green means the real number fell inside the range. Red means it came out higher, violet means lower. Totals per route and month only. Nothing here is about any single person.</p></div>
 <div class="tiles" id="tiles"></div>
 
+<section id="now"><h2 id="nowt">Now: what to expect on each route</h2>
+<div class="muted" id="nows" style="margin-bottom:8px"></div><div class="now" id="nowc"></div></section>
+
+<section id="record"><h2>Track record: forecast against the real number</h2>
 <div class="filters">
  <div><label for="route">Route</label><select id="route"></select></div>
  <div><label for="hz">How far ahead</label><select id="hz"></select></div>
@@ -59,7 +85,7 @@ code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;c
  <div class="wrap"><svg id="chart" viewBox="0 0 1100 380" role="img" aria-label="Forecast and real monthly numbers"></svg><div id="tip"></div></div>
 </div>
 
-<h2>Month by month</h2>
+<h3 style="margin-top:18px">Month by month</h3>
 <div class="card"><div class="muted" style="margin-bottom:8px">✓ inside the range · ▲ real number higher than the range · ▼ real number lower than the range · blank: no forecast yet</div>
  <div class="grid12" id="grid"></div>
  <details><summary>Show every month as a table</summary><div class="scroll"><table id="mtable"></table></div></details>
@@ -70,12 +96,22 @@ code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;c
  <div><h2 id="otitle">Outlook</h2><div class="card"><div class="muted" id="osub"></div><div class="scroll"><table id="outlook"></table></div></div></div>
 </div>
 
-<h2>Country pairs: asylum applications, where they may rise</h2>
+</section>
+
+<section id="ledger"><h2>Ledger: every sealed monthly issue</h2>
+<div class="muted" style="margin-bottom:6px">Each month the forecasts are locked with a SHA-256 fingerprint and published before the real numbers exist. A sealed issue is never changed. When the official number is old enough, it is written next to the forecast, misses included.</div>
+<div id="led"></div></section>
+
+<section id="results"><h2>Registered results: the five questions</h2><div id="res"></div></section>
+
+<section id="pairs-s"><h2>Country pairs: asylum applications, where they may rise</h2>
 <div class="card"><div class="muted" id="psub"></div>
  <div class="filters" style="margin:8px 0"><div><label for="q">Filter by country code (for example SYR or DE)</label><input id="q" placeholder="type a code"></div></div>
  <div class="scroll"><table id="pairs"></table></div></div>
 
-<div class="expert"><h2>Fingerprints of what this page was built from</h2><div class="card" id="fp"></div></div>
+</section>
+<section id="proof"><h2>Proof: how to check this page</h2><div class="card" id="proofc"></div>
+<div class="expert"><h3 style="margin-top:14px">Fingerprints of what this page was built from</h3><div class="card" id="fp"></div></div></section>
 <footer id="foot"></footer>
 </main>
 <script>
@@ -146,9 +182,47 @@ function pairs(){const q=$("q").value.trim().toUpperCase();const rows=D.pairs.fi
  $("pairs").innerHTML="<tr><th>From → to</th><th>Month</th><th>Ahead</th><th>Forecast</th><th>Range (8 in 10)</th><th>Past skill</th></tr>"+rows.map(p=>`<tr><td>${esc(p[0])} → ${esc(p[1])}</td><td>${ym(p[3])}</td><td>${p[2]} mo</td><td>${fmt(p[5])}</td><td>${fmt(p[4])} to ${fmt(p[6])}</td><td>${p[7]==null?"–":(p[7]>0?"▲ ":"▼ ")+Math.abs(Math.round(100*p[7]))+"% "+(p[7]>0?"better":"worse")}</td></tr>`).join("");}
 function foot(){$("fp").innerHTML=D.runs.map(r=>`<p><b>${esc(r.run)}</b> (${esc(r.stage)}; local AI step: ${esc(r.llm||"n/a")})<br>code <code>${esc(r.code_sha256)}</code><br>data <code>${esc(r.data_snapshot_sha256)}</code></p>`).join("");
  $("foot").innerHTML=`Built ${esc(D.built_utc)} by <code>tools/build_site.py</code> from the run files; every number on this page is read from them.<br>MEWS, open Migration Early-Warning and Scenario System. Author: KEYUR SHAILESHKUMAR PATEL, ORCID <a href="https://orcid.org/0009-0008-5261-043X">0009-0008-5261-043X</a>; MSc Artificial Intelligence student, Brunel University London; KP26 Research Lab, London. Conducted independently; not an official Brunel University London project.<br>Humanitarian early warning only: monthly totals per route, never individuals, never locations of people. A forecast means "get ready", not "it will happen". Code AGPL-3.0-only; data and text CC BY 4.0. Prepared with AI assistance under the author's direction.`;}
+const NM={climatology:"Monthly average",seasonal_naive:"Simple guess (same month last year)",ets:"Smoothing model (ETS)",nb_glm:"Count regression",qrf:"Random forest",lgbm_quantile:"Boosted trees, all routes",lgbm_quantile_single:"Boosted trees, one per route",ensemble_no_weather:"Main model without weather",ensemble:"Main model (average of 3)"};
+const RL=k=>D.routes[k]?D.routes[k].label:k.replace(/_/g," ").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+function lastReal(r){const t=r.track["1"]||r.track[Object.keys(r.track)[0]]||[];return t.length?t[t.length-1]:null;}
+function spark(r){const t=(r.track["1"]||[]).slice(-36).map(x=>x[1]);if(t.length<2)return "";const o=r.outlook.find(x=>x[0]===3)||r.outlook[0];
+ const all=t.concat(o?[o[3]]:[]),mx=Math.max(...all,1),n=all.length,X=i=>4+292*i/(n-1),Y=v=>40-36*Math.min(v,mx)/mx;
+ return `<svg viewBox="0 0 300 44" aria-hidden="true"><path d="${t.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`
+  +(o?`<path d="M${X(t.length-1).toFixed(1)} ${Y(t[t.length-1]).toFixed(1)}L${X(n-1).toFixed(1)} ${Y(o[3]).toFixed(1)}" stroke="var(--fc)" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${X(n-1)}" cy="${Y(o[3])}" r="3.5" fill="var(--fc)"/>`:"")+"</svg>";}
+function now(){const live=D.status==="live";
+ $("nowt").textContent=live?"Now: what to expect on each route":(D.status==="registered"?"Outlook from the registered test":"Practice outlook (format demo)");
+ $("nows").innerHTML=(live?"":"<b>Not a current warning.</b> ")+`The middle forecast for 3 months ahead is compared with the latest official month. <span class="pill up">▲ higher</span> means more than 20% above it, <span class="pill dn">▼ lower</span> more than 20% below it, <span class="pill eq">● about the same</span> in between. A forecast means "get ready", not "it will happen". Tap a route to see its full record.`;
+ $("nowc").innerHTML=ids.map(k=>{const r=D.routes[k],o=r.outlook.find(x=>x[0]===3)||r.outlook[0],l=lastReal(r);if(!o)return "";
+  const c=!l||!l[1]?"na":o[3]>1.2*l[1]?"up":o[3]<0.8*l[1]?"dn":"eq",w={up:"▲ higher",dn:"▼ lower",eq:"● about the same",na:"no recent number"}[c],s=r.score["3"];
+  return `<button class="rc ${c}" data-k="${k}" aria-label="${esc(r.label)}: about ${fmt(o[3])} expected in ${ym(o[1])}, ${w.slice(2)} than the latest official month. Open its record."><h3><span>${esc(r.label)}</span><span class="pill ${c}">${w}</span></h3>
+  <div class="big">${fmt(o[3])}</div><div class="muted">expected in <b>${ym(o[1])}</b>; 8 times in 10 between ${fmt(o[2])} and ${fmt(o[4])}.${l?` Latest official month (${ym(l[0])}): ${fmt(l[1])}.`:""}${s?` Past record at this distance: inside the range ${Math.round(100*s.cov80)}% of the time.`:""}</div>${spark(r)}</button>`;}).join("");
+ document.querySelectorAll(".rc").forEach(b=>b.onclick=()=>{$("route").value=b.dataset.k;hz();all();$("record").scrollIntoView({behavior:"smooth"});});}
+function ledger(){const L=D.ledger||[];if(!L.length){$("led").innerHTML=`<div class="card">No monthly issue has been sealed yet. The first one appears here after the registered test, on the 10th or 20th of the month. Until then, the track record above shows the registered test month by month.</div>`;return;}
+ $("led").innerHTML=L.map((s,i)=>{const ch=s.rows.filter(r=>r[6]!=null),ins=ch.filter(r=>r[6]>=r[3]&&r[6]<=r[5]).length;
+  return `<details class="iss"${i?"":" open"}><summary><b>${ym(s.month)}</b> ${s.practice?'<span class="pill na">practice, not counted</span>':'<span class="pill yes">sealed</span>'} · ${s.rows.length} forecasts · ${ch.length?`${ins} of ${ch.length} checked fell inside the range`:"waiting for the real numbers"}<div class="bar" role="img" aria-label="${ch.length} of ${s.rows.length} forecasts checked"><i style="width:${100*ch.length/Math.max(s.rows.length,1)}%;background:var(--fc)"></i></div></summary>
+  <div><div class="muted">Sealed ${esc(s.sealed)} UTC with data to ${s.data_to?ym(s.data_to):"?"}. Seal: <code>${esc(s.root)}</code> (folder <code>live/${s.practice?"practice":"issues"}/${esc(s.month)}</code>, check with <code>python tools/live_issue.py verify</code>)</div>
+  <div class="scroll"><table><caption class="muted" style="text-align:left;padding:6px 0">Forecasts in this issue</caption><tr><th>Route</th><th>For month</th><th>Ahead</th><th>Forecast</th><th>Range (8 in 10)</th><th>Real number</th><th>Result</th></tr>`
+  +s.rows.map(r=>{const st=r[6]==null?"na":r[6]>r[5]?"hi":r[6]<r[3]?"lo":"in";return `<tr><td>${esc(RL(r[0]))}</td><td>${ym(r[2])}</td><td>${r[1]} mo</td><td>${fmt(r[4])}</td><td>${fmt(r[3])} to ${fmt(r[5])}</td><td>${r[6]==null?"waiting":fmt(r[6])}</td><td>${SYM[st]} ${WORD[st]}</td></tr>`;}).join("")+"</table></div></div></details>";}).join("");}
+function results(){const R=D.results;if(!R){$("res").innerHTML=`<div class="card">The registered test on the locked years has not been published on this page yet.${D.osf_url?` The plan is registered here: <a href="${esc(D.osf_url)}">${esc(D.osf_url)}</a>.`:""}</div>`;return;}
+ const sk=x=>x==null?"–":`<span class="${x>0?"up":"dn"}">${x>0?"▲":"▼"}</span> ${Math.abs(Math.round(100*x))}% ${x>0?"better":"worse"}`;
+ $("res").innerHTML=`<div class="card"><div class="muted">Each question was written down and registered before the locked years were opened${D.osf_url?` (<a href="${esc(D.osf_url)}">${esc(D.osf_url.replace("https://",""))}</a>${D.doi?`, DOI ${esc(D.doi)}`:""})`:""}. All 12 tests are corrected together. A "not supported" answer is still a result: it shows what the system cannot do.${D.report_url?` <a href="${esc(D.report_url)}">Read the full report (PDF)</a>.`:""}</div>
+ <div style="overflow:auto"><table><caption class="muted" style="text-align:left;padding:6px 0">The five registered questions</caption><tr><th>Question</th><th>Answer</th><th>Detail</th></tr>`
+ +R.verdicts.map(v=>`<tr><td><b>${v[0]}.</b> ${esc(v[1])}</td><td><span class="pill ${v[2]?"yes":"no"}">${v[2]?"✓ supported":"✗ not supported"}</span></td><td style="white-space:normal">${esc(v[3])}</td></tr>`).join("")+`</table></div></div>
+ <h3 style="margin-top:16px">All benchmarks, all routes together</h3><div class="card"><div class="muted">Error of every model compared with the simple guess, by how far ahead. The last two columns: how often the real number fell inside the 8-in-10 and 95-in-100 ranges, 3 months ahead.</div><div style="overflow:auto"><table><tr><th>Model</th>`
+ +R.hs.map(h=>`<th>${h} mo</th>`).join("")+`<th>In 80% range</th><th>In 95% range</th></tr>`
+ +R.bench.map(b=>`<tr><td>${b[0]==="ensemble"?"<b>":""}${esc(NM[b[0]]||b[0])}${b[0]==="ensemble"?"</b>":""}</td>`+b[1].map(x=>`<td>${b[0]==="seasonal_naive"?"base":sk(x)}</td>`).join("")+`<td>${b[2]==null?"–":Math.round(100*b[2])+"%"}</td><td>${b[3]==null?"–":Math.round(100*b[3])+"%"}</td></tr>`).join("")+`</table></div></div>
+ <div class="expert"><h3 style="margin-top:16px">All 12 tests</h3><div class="card"><div style="overflow:auto"><table><tr><th>Test</th><th>n</th><th>p</th><th>p (Holm)</th><th>Result</th></tr>`
+ +R.tests.map(t=>`<tr><td>${esc(t[0].replace(/_/g," "))}</td><td>${t[1]??"–"}</td><td>${t[2]??"–"}</td><td>${t[3]??"–"}</td><td>${t[2]==null?"not testable"+(t[5]?": "+esc(t[5]):""):t[4]?"✓ significant":"not significant"}</td></tr>`).join("")+`</table></div></div>
+ <h3 style="margin-top:16px">Early-warning ladder</h3><div class="card"><div style="overflow:auto"><table><tr><th>Step</th><th>Model</th><th>Months</th><th>NDCG@25</th><th>Average precision</th><th>Precision@10</th><th>AI answer invalid</th></tr>`
+ +R.ladder.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td>${l[2]}</td><td>${l[3]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]??""}</td></tr>`).join("")+`</table></div></div>
+ <p class="muted">Run ${esc(R.run)}; verification: ${R.checks[0]} checks run, ${R.checks[1]} failed, ${R.checks[2]} skipped.</p></div>`;}
+function proof(){$("proofc").innerHTML=`<ol style="margin:0;padding-left:20px"><li><b>The plan came first.</b> ${D.osf_url?`It is registered in public at <a href="${esc(D.osf_url)}">${esc(D.osf_url)}</a>${D.doi?` (DOI ${esc(D.doi)})`:""}, with the code and data fingerprints.`:"It will be registered in public before the locked years are opened."}</li><li><b>Every monthly issue is sealed.</b> Its files are fingerprinted with SHA-256 and published in the <code>live/</code> folder of the repository before the forecast months end. Change one number and the seal no longer matches.</li><li><b>Nothing is hidden.</b> Misses are shown next to hits in the ledger and the month-by-month grid.</li><li><b>Anyone can rerun it.</b> The code is open and the steps are in <code>REPRODUCE.md</code>.</li></ol>`;}
+function tabs(){const as=[...document.querySelectorAll("nav.tabs a")];if(!("IntersectionObserver" in window))return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)as.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-30% 0px -60% 0px"});
+ document.querySelectorAll("main section").forEach(x=>io.observe(x));}
 function all(){chart();}
 $("route").onchange=()=>{hz();all();};$("hz").onchange=all;$("q").oninput=pairs;
-$("bEasy").onclick=()=>{document.body.classList.remove("exp");$("bEasy").classList.add("on");$("bExp").classList.remove("on");all();};
-$("bExp").onclick=()=>{document.body.classList.add("exp");$("bExp").classList.add("on");$("bEasy").classList.remove("on");all();};
-banner();tiles();fill();board();pairs();foot();all();
+function view(x){document.body.classList.toggle("exp",x);$("bExp").classList.toggle("on",x);$("bEasy").classList.toggle("on",!x);$("bExp").setAttribute("aria-pressed",x);$("bEasy").setAttribute("aria-pressed",!x);all();}
+$("bEasy").onclick=()=>view(false);$("bExp").onclick=()=>view(true);
+banner();tiles();fill();now();board();ledger();results();pairs();proof();foot();all();tabs();
 </script></body></html>
