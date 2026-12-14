@@ -54,3 +54,44 @@ def test_gtests_family_and_direction():
     assert res["G1_BEATS_BENCHMARK"]["reject"] and res["G2_REGION_LEVEL"]["reject"] and res["G4_BORROWING"]["reject"]
     assert not res["G3_SIGNALS"]["reject"]          # same level: no claim
     assert 0.6 < res["G5_HONEST_RANGES"]["coverage"] < 1.0
+
+
+def _fc():
+    qs = [0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.975]
+    rows = []
+    for c in ["A", "B"]:
+        for model in ["seasonal_naive", "gr_flat"]:
+            r = {"corridor": c, "kind": "sea", "origin": pd.Timestamp("2026-10-01"), "target_month": pd.Timestamp("2027-01-01"), "model": model, "h": 3}
+            r.update({f"q{q}": 100 * (1 + q) for q in qs})
+            rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def test_seal_verify_score_and_never_reseal(tmp_path):
+    import pytest
+
+    import live_global as lg
+    d = lg.seal(_fc(), "2026-12", True, {"primary_model": "gr_flat"}, base=tmp_path)
+    assert lg.verify_issue(d) == []
+    with pytest.raises(SystemExit):
+        lg.seal(_fc(), "2026-12", True, {}, base=tmp_path)
+    t = pd.DataFrame({"corridor": ["A", "B"], "month": [pd.Timestamp("2027-01-01")] * 2, "crossings": [150.0, 900.0]})
+    assert lg.score(t, "2027-03-31", base=tmp_path).empty            # too early: vintage rule
+    s1 = lg.score(t, "2027-04-01", base=tmp_path)
+    assert len(s1) == 4 and s1[s1.corridor == "A"]["cov80"].eq(1).all() and s1[s1.corridor == "B"]["cov80"].eq(0).all()
+    t2 = t.assign(crossings=[1.0, 1.0])                              # a later revision must not change kept scores
+    s2 = lg.score(t2, "2027-06-01", base=tmp_path)
+    assert len(s2) == 4 and (s2["y"].to_numpy() == s1["y"].to_numpy()).all()
+    (d / "forecasts.csv").write_text("changed")
+    assert lg.verify_issue(d) and not lg.ledger(tmp_path)["seal_ok"].all()
+
+
+def test_real_issue_needs_registration(tmp_path):
+    import pytest
+
+    import live_global as lg
+    assert not lg.lock().get("osf_url") or lg.lock().get("code_sha256")
+    if not lg.lock().get("osf_url"):
+        with pytest.raises(SystemExit):
+            lg.guard_registered()
+    assert len(lg.fingerprint()[0]) == 64

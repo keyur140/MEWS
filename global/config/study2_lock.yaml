@@ -1,0 +1,7 @@
+# Fill in AFTER the study-2 preregistration is public on OSF. This file is not part of the study-2 fingerprint.
+osf_url: ""                 # the study-2 registration
+code_sha256: ""             # printed by `python global/live_global.py fingerprint`
+first_scored_issue: ""      # e.g. 2027-01
+last_scored_issue: ""       # e.g. 2027-12
+scored_routes: []           # fixed list named in the registration
+short_history_routes: []    # the routes of test G4
