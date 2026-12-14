@@ -1,0 +1,34 @@
+# MEWS: publish GitHub release v0.2.5 (the OSF-registered version) with the frozen data snapshot attached.
+# Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X. Conducted independently; not an official Brunel University London project.
+# Runs when this file or release-assets/ change on main, or by hand. It creates the release only if it does not exist
+# yet and never replaces an existing asset. The 76 MB snapshot zip is not stored in git: attach
+# MEWS_data_snapshot_20261125T120000Z.zip to the release by hand (its SHA-256 is in release-assets/SHA256SUMS).
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ["release-assets/**", ".github/workflows/release.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: v0.2.5
+      # the tag points at the commit of the registered release 0.2.5 (code fingerprint e4c76cb1...1659)
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create the release if missing and attach the small files
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target ff25eed608360e581fbcef1cc966ce158d0bde41 --title "MEWS 0.2.5 (OSF-preregistered, study 1)" \
+              --notes-file release-assets/RELEASE_NOTES.md
+          fi
+          have=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for f in release-assets/DATA_SNAPSHOT_LICENCES.md release-assets/SHA256SUMS; do
+            n=$(basename "$f")
+            if echo "$have" | grep -qx "$n"; then echo "keep existing $n"; else gh release upload "$TAG" "$f"; fi
+          done
