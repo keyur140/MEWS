@@ -1,0 +1,37 @@
+# MEWS: publish docs/wiki/ to the GitHub wiki. Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X.
+# The wiki pages live in the repository (docs/wiki/) so every change is reviewed and versioned;
+# this job copies them to the wiki whenever they change on main.
+name: wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/wiki/**", ".github/workflows/wiki.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Copy docs/wiki to the wiki
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" /tmp/wiki
+          rm -f /tmp/wiki/*.md
+          cp docs/wiki/*.md /tmp/wiki/
+          cd /tmp/wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "wiki already up to date"; exit 0; fi
+          git commit -m "Wiki: sync from docs/wiki at ${GITHUB_SHA::7}"
+          git push

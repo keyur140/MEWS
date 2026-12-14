@@ -20,7 +20,7 @@ import pandas as pd
 
 
 def spillover_features(panel: pd.DataFrame, graph: dict[str, set[str]], ks=(1, 3)) -> pd.DataFrame:
-    w = panel.pivot_table(index="month", columns="route", values="y", aggfunc="sum").sort_index()
+    w = panel.pivot_table(index="month", columns="route", values="y", aggfunc=lambda x: x.sum(min_count=1)).sort_index()
     w = w.asfreq("MS")
     lw = np.log1p(w)
     out = []

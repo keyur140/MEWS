@@ -1,0 +1,216 @@
+# MEWS global extension (study 2; not part of the preregistered 6-route study)
+# Author: KEYUR SHAILESHKUMAR PATEL · ORCID https://orcid.org/0009-0008-5261-043X
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; (2) KP26 Research Lab, London, UK
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Study-2 monthly routine: sealed forecasts for the global routes, and their scoring.
+
+  python global/live_global.py fingerprint
+  python global/live_global.py issue --month YYYY-MM --targets TARGETS.csv --panel PANEL.csv [--practice]
+  python global/live_global.py verify
+  python global/live_global.py score --targets TARGETS.csv --fetched YYYY-MM-DD
+  python global/live_global.py ledger
+
+A sealed issue (live/global/issues/YYYY-MM/) is never made again or changed. A practice issue
+(live/global/practice/) is never counted. Without --practice the tool refuses to run until the study-2
+registration is written into global/config/study2_lock.yaml and the code matches it.
+Scoring rule (same as study 1): a forecast for month T is scored only with data fetched on or after the
+first day of T + 3 months, and the first valid score is kept for ever.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "src"))
+LIVE = ROOT / "live" / "global"
+FP_GLOBS = ["global/config/*.yaml", "global/mews_global/*.py", "global/*.py"]
+NOT_IN_FP = {"study2_lock.yaml"}
+
+
+def _sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def fingerprint() -> tuple[str, dict[str, str]]:
+    """Study-2 code fingerprint: every study-2 code and settings file, plus the study-1 code fingerprint
+    (study 2 runs the study-1 model code, so a change there changes this too)."""
+    from mews.integrity import code_fingerprint
+    files = {p.relative_to(ROOT).as_posix(): _sha(p.read_bytes()) for g in FP_GLOBS for p in sorted(ROOT.glob(g))
+             if p.is_file() and p.name not in NOT_IN_FP}
+    files["<study-1 code fingerprint>"] = code_fingerprint()[0]
+    text = "".join(f"{h}  {n}\n" for n, h in sorted(files.items()))
+    return _sha(text.encode()), files
+
+
+def lock() -> dict:
+    return yaml.safe_load((HERE / "config" / "study2_lock.yaml").read_text(encoding="utf-8")) or {}
+
+
+def issue_dir(month: str, practice: bool, base: Path = LIVE) -> Path:
+    pd.Period(month, freq="M")
+    return base / ("practice" if practice else "issues") / month
+
+
+def seal(fc: pd.DataFrame, month: str, practice: bool, meta: dict, base: Path = LIVE) -> Path:
+    out = issue_dir(month, practice, base)
+    if out.exists():
+        raise SystemExit(f"{out} already exists: a sealed issue is never made again or changed")
+    if fc.empty or (fc["target_month"] <= fc["origin"]).any():
+        raise SystemExit("no forecasts, or a forecast is not in the future of its own data: not sealing")
+    newest = fc["origin"].max()
+    if not practice and newest < pd.Timestamp(month + "-01") - pd.DateOffset(months=6):
+        raise SystemExit(f"newest data month {newest:%Y-%m} is more than 6 months before the issue month {month}")
+    out.mkdir(parents=True)
+    fc.sort_values(["h", "corridor", "model"]).to_csv(out / "forecasts.csv", index=False, date_format="%Y-%m-%d")
+    (out / "issue_manifest.json").write_text(json.dumps({
+        "study": "MEWS study 2 (global)", "issue_month": month, "practice": practice,
+        "sealed_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "code_sha256": fingerprint()[0],
+        "newest_data_month_by_route": {c: f"{m:%Y-%m}" for c, m in fc.groupby("corridor")["origin"].max().items()},
+        "forecast_rows": int(len(fc)), **meta,
+        "note": "Aggregate monthly totals per route only." + (" PRACTICE issue: never counted." if practice else "")},
+        indent=1), encoding="utf-8")
+    names = sorted(p.name for p in out.iterdir())
+    sums = "".join(f"{_sha((out / n).read_bytes())}  {n}\n" for n in names)
+    (out / "SHA256SUMS").write_text(sums, encoding="utf-8")
+    root = _sha(sums.encode())
+    (out / "ISSUE_ROOT.txt").write_text(f"MEWS global {'PRACTICE ' if practice else ''}issue {month}\nSHA-256 of SHA256SUMS: {root}\n", encoding="utf-8")
+    print(f"sealed {out}  root {root}")
+    return out
+
+
+def verify_issue(d: Path) -> list[str]:
+    bad, sums = [], (d / "SHA256SUMS").read_text(encoding="utf-8")
+    for line in sums.splitlines():
+        h, n = line.split("  ", 1)
+        if not (d / n).exists() or _sha((d / n).read_bytes()) != h:
+            bad.append(f"{d.name}/{n}")
+    if _sha(sums.encode()) not in (d / "ISSUE_ROOT.txt").read_text():
+        bad.append(f"{d.name}/ISSUE_ROOT.txt")
+    return bad
+
+
+def all_issues(base: Path = LIVE, kinds=("issues", "practice")) -> list[Path]:
+    return sorted(p for k in kinds if (base / k).exists() for p in (base / k).iterdir() if (p / "SHA256SUMS").exists())
+
+
+def guard_registered() -> dict:
+    lk = lock()
+    if not lk.get("osf_url"):
+        raise SystemExit("blocked: study 2 is not registered yet (global/config/study2_lock.yaml has no osf_url)")
+    if lk.get("code_sha256") != fingerprint()[0]:
+        raise SystemExit("blocked: the code is not the registered study-2 code (fingerprint differs from study2_lock.yaml)")
+    return lk
+
+
+def score(targets: pd.DataFrame, fetched: str, base: Path = LIVE, quantiles=None) -> pd.DataFrame:
+    """Score every sealed forecast that is old enough; keep earlier scores unchanged (first valid score wins).
+    targets: columns corridor, month, crossings."""
+    from mews import metrics
+    fetched_d = pd.Timestamp(fetched)
+    store = base / "scores.csv"
+    old = pd.read_csv(store, parse_dates=["origin", "target_month"]) if store.exists() else pd.DataFrame()
+    done = set(zip(old["issue"], old["corridor"], old["model"], old["h"])) if not old.empty else set()
+    t = targets.dropna(subset=["crossings"]).rename(columns={"month": "target_month", "crossings": "y"})
+    rows = []
+    for d in all_issues(base):
+        if verify_issue(d):
+            raise SystemExit(f"seal check failed for {d}: not scoring anything")
+        fc = pd.read_csv(d / "forecasts.csv", parse_dates=["origin", "target_month"])
+        qcols = [c for c in fc.columns if c.startswith("q")]
+        qs = quantiles or [float(c[1:]) for c in qcols]
+        m = fc.merge(t[["corridor", "target_month", "y"]], on=["corridor", "target_month"])
+        m = m[m["target_month"] + pd.DateOffset(months=3) <= fetched_d]
+        issue = ("practice/" if d.parent.name == "practice" else "") + d.name
+        m = m[[(issue, c, mo, h) not in done for c, mo, h in zip(m["corridor"], m["model"], m["h"])]]
+        if m.empty:
+            continue
+        Q, y = m[qcols].to_numpy(float), m["y"].to_numpy(float)
+        r = m[["corridor", "model", "h", "origin", "target_month", "y"]].copy()
+        r.insert(0, "issue", issue)
+        r["median"], r["lo80"], r["hi80"] = Q[:, qs.index(0.5)], Q[:, qs.index(0.1)], Q[:, qs.index(0.9)]
+        r["wis"], r["cov80"] = metrics.wis(y, Q, qs), metrics.coverage(y, Q, qs, 0.8)
+        r["scored_with_data_fetched"] = fetched
+        rows.append(r)
+    new = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
+    allr = pd.concat([old, new], ignore_index=True) if not new.empty else old
+    if not new.empty:
+        base.mkdir(parents=True, exist_ok=True)
+        allr.to_csv(store, index=False, date_format="%Y-%m-%d")
+    print(f"{len(new)} new scores, {len(allr)} in total")
+    return allr
+
+
+def ledger(base: Path = LIVE) -> pd.DataFrame:
+    """One row per sealed issue: month, kind, seal fingerprint, routes, seal status. Feeds the public page."""
+    rows = []
+    for d in all_issues(base):
+        man = json.loads((d / "issue_manifest.json").read_text())
+        root = (d / "ISSUE_ROOT.txt").read_text().strip().split(": ")[-1]
+        rows.append({"issue": d.name, "kind": d.parent.name, "sealed_utc": man["sealed_utc"], "seal_root_sha256": root,
+                     "routes": len(man["newest_data_month_by_route"]), "forecast_rows": man["forecast_rows"],
+                     "code_sha256": man["code_sha256"], "seal_ok": not verify_issue(d)})
+    out = pd.DataFrame(rows)
+    if not out.empty:
+        base.mkdir(parents=True, exist_ok=True)
+        out.to_csv(base / "LEDGER.csv", index=False)
+    return out
+
+
+def make_issue(month: str, targets_csv: Path, panel_csv: Path, practice: bool) -> Path:
+    if issue_dir(month, practice).exists():
+        raise SystemExit("this month is already sealed")
+    lk = {} if practice else guard_registered()
+    import run_global_exploratory as rge
+    from mews_global import study2
+    cfg, st = rge.load_config_global(), study2.settings()
+    if st["primary_model"] not in study2.VARIANTS:
+        raise SystemExit("blocked: primary_model is not fixed in global/config/study2.yaml")
+    panel = pd.read_csv(panel_csv, parse_dates=["month"])
+    fc = study2.issue_forecasts(panel, cfg, st, cfg["project"]["seed"])
+    skipped = sorted(set(panel["corridor"]) - set(fc["corridor"]))
+    meta = {"primary_model": st["primary_model"], "panel_sha256": _sha(panel_csv.read_bytes()),
+            "targets_sha256": _sha(targets_csv.read_bytes()), "routes_skipped_stale_or_short": skipped,
+            "osf_url": lk.get("osf_url", "")}
+    return seal(fc, month, practice, meta)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="MEWS study-2 monthly routine")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("fingerprint")
+    a = sub.add_parser("issue")
+    a.add_argument("--month", required=True); a.add_argument("--targets", type=Path, required=True)
+    a.add_argument("--panel", type=Path, required=True); a.add_argument("--practice", action="store_true")
+    sub.add_parser("verify")
+    s = sub.add_parser("score"); s.add_argument("--targets", type=Path, required=True); s.add_argument("--fetched", required=True)
+    sub.add_parser("ledger")
+    args = ap.parse_args()
+    if args.cmd == "fingerprint":
+        print(fingerprint()[0])
+    elif args.cmd == "issue":
+        make_issue(args.month, args.targets, args.panel, args.practice)
+    elif args.cmd == "verify":
+        bad = [b for d in all_issues() for b in verify_issue(d)]
+        print(f"{len(all_issues())} sealed issues checked, {len(bad)} problems" + ("".join("\n  " + b for b in bad)))
+        return 1 if bad else 0
+    elif args.cmd == "score":
+        score(pd.read_csv(args.targets, parse_dates=["month"]), args.fetched)
+    elif args.cmd == "ledger":
+        print(ledger().to_string(index=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
