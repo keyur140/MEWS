@@ -8,7 +8,7 @@ model_regions:
   AMERICAS: [US_SOUTHWEST, MEXICO_SOUTHERN, DARIEN_GAP]
   AFRICA_ASIA: [SAHEL_AGADEZ, EASTERN_ROUTE_GULF_OF_ADEN, AFGHANISTAN_IRAN_PAKISTAN]
 
-primary_model: gr_flat           # worldwide + region average (author's choice, 2026-12-15, on data to 2026-10)
+primary_model: g_flat            # one worldwide model (author's choice by card, 2026-12-15, on data to 2026-10)
 short_history_routes: [DARIEN_GAP, UK_CHANNEL]   # test G4: monthly series start 2020 and 2018
 benchmark: seasonal_naive
 horizons: [1, 3, 6, 12]          # 24 months is published as an outlook only (not scored in the test)

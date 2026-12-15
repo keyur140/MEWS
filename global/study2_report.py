@@ -38,10 +38,11 @@ from mews_global import gtests, registry, study2  # noqa: E402
 NAVY, BLUE, GREEN, RED, AMBER, TEAL, PALE, INK, MUTED, GRID = ("#0b2545", "#2a78d6", "#1b9e5a", "#c8372d", "#eda100",
                                                                 "#2a9d8f", "#eef4fb", "#222222", "#666666", "#dddddd")
 REGION_COL = {"EUROPE": BLUE, "AMERICAS": AMBER, "AFRICA_ASIA": TEAL}
-EASY = {"seasonal_naive": "Simple guess (same month last year)", "g_flat": "Worldwide model",
+EASY = {"seasonal_naive": "Simple guess (same month last year)", "g_flat": "Worldwide model (main model)",
         "g_spill": "Worldwide + neighbour and policy signals", "reg_flat": "Regional model",
-        "reg_spill": "Regional + signals", "gr_flat": "Worldwide + region (main model)",
+        "reg_spill": "Regional + signals", "gr_flat": "Worldwide + region",
         "gr_spill": "Worldwide + region + signals", "single": "One route alone"}
+PRIMARY = study2.settings()["primary_model"]
 AUTHOR = ("KEYUR SHAILESHKUMAR PATEL · ORCID 0009-0008-5261-043X<br/>"
           "1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; "
           "2) KP26 Research Lab, London, UK<br/><i>Conducted independently; not an official Brunel University London project.</i>")
@@ -87,8 +88,8 @@ def route_label(r, routes):
 
 
 def fig_routes(sc, routes, regions, out):
-    rs = sorted(sc.corridor.unique(), key=lambda r: typical(sc, "gr_flat", routes=[r], h=3))
-    v = [-100 * typical(sc, "gr_flat", routes=[r], h=3) for r in rs]
+    rs = sorted(sc.corridor.unique(), key=lambda r: typical(sc, PRIMARY, routes=[r], h=3))
+    v = [-100 * typical(sc, PRIMARY, routes=[r], h=3) for r in rs]
     fig, ax = plt.subplots(figsize=(7.2, 3.4), dpi=160)
     ax.barh(range(len(rs)), v, color=[REGION_COL.get(regions.get(r), BLUE) for r in rs])
     for i, x in enumerate(v):
@@ -138,7 +139,7 @@ def fig_reality(fc, panel, routes, out):
     n = len(rs)
     fig, axes = plt.subplots((n + 1) // 2, 2, figsize=(7.4, 1.75 * ((n + 1) // 2)), dpi=160)
     for ax, r in zip(axes.flat, rs):
-        f = fc[(fc.model == "gr_flat") & (fc.corridor == r)].sort_values("target_month")
+        f = fc[(fc.model == PRIMARY) & (fc.corridor == r)].sort_values("target_month")
         p = panel[panel.corridor == r].dropna(subset=["crossings"]).sort_values("month")
         p = p[p.month >= f.target_month.min()]
         ax.fill_between(f.target_month, f["q0.1"], f["q0.9"], color=BLUE, alpha=0.22, lw=0, label="80% range (made 3 months before)")
@@ -216,7 +217,7 @@ def build(bt: Path, out: Path) -> Path:
 
     r1 = res["G1_BEATS_BENCHMARK"]
     n_months = int(s3.origin.nunique())
-    t_new, t_old = typical(sc, "gr_flat", h=3, since="2019-01-01"), typical(sc, "gr_flat", h=3, until="2019-01-01")
+    t_new, t_old = typical(sc, PRIMARY, h=3, since="2019-01-01"), typical(sc, PRIMARY, h=3, until="2019-01-01")
     t_all = r1["typical_ratio_minus_1"]  # the same number as the G1 test (mean over routes per month)
     cov = res["G5_HONEST_RANGES"]["coverage"]
     n_routes = len(s3.corridor.unique())

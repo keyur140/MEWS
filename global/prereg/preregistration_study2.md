@@ -26,11 +26,11 @@ One open, prospective early-warning model for irregular migration routes on thre
 - **RQ5.** Are the published 80% ranges honest (do they hold about 8 in 10 real numbers)?
 
 ### 1.3 Hypotheses
-- **G1 (main).** At the 3-month horizon the primary model `gr_flat` has a lower expected loss than the seasonal naive benchmark, averaged over the scored routes.
+- **G1 (main).** At the 3-month horizon the primary model `g_flat` (one worldwide model) has a lower expected loss than the seasonal naive benchmark, averaged over the scored routes.
 - **G2.** At 3 months, the worldwide-plus-region model (`gr_flat`) has a lower expected loss than the worldwide model alone (`g_flat`).
 - **G3.** At 3 months, the worldwide model with spillover and policy-shock signals (`g_spill`) has a lower expected loss than without them (`g_flat`).
-- **G4.** At 3 months, on the short-history routes (Darién, UK Channel), `gr_flat` has a lower expected loss than the route-alone model (`single`).
-- **G5.** At 3 months, the share of real numbers inside the 80% ranges of `gr_flat` lies between 70% and 90%.
+- **G4.** At 3 months, on the short-history routes (Darién, UK Channel), `g_flat` has a lower expected loss than the route-alone model (`single`).
+- **G5.** At 3 months, the share of real numbers inside the 80% ranges of `g_flat` lies between 70% and 90%.
 
 Loss for G1 to G4: log(1 + WIS), defined in section 5.3.
 
@@ -59,13 +59,14 @@ Parsers check every table against its printed totals and stop on a mismatch. IOM
 - **Study-2 code fingerprint:** `<<FILLED AT FREEZE: python global/live_global.py fingerprint>>`. It hashes every file in `global/config/` (except the lock file), `global/mews_global/` and `global/*.py`, plus the study-1 code fingerprint (`e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659`), because study 2 runs the study-1 model code.
 - After registration, `global/config/study2_lock.yaml` receives the OSF link, this fingerprint, the scored issues and routes. A real (non-practice) issue is refused unless the running code matches the fingerprint.
 - Each monthly issue uses a fresh snapshot (`python global/run_study2.py fetch`), itself sealed with SHA-256; its fingerprint and the panel hash are written in the issue manifest.
+- **Complete months only** (the author's rule, the same as in study 1's live routine): a month that had not ended when the data were downloaded is dropped; a month of a daily source (UK) is dropped unless the file covers its last day; a route's newest month is dropped if it is exactly 0 after 12 months all above 0 (a country has not reported yet, as seen for Frontex October 2026). Every dropped month is listed in the issue manifest. The same rule applies to the targets used for scoring.
 
 ### 3.3 Routes
 **Scored routes (10):** UK English Channel; Central, Eastern and Western Mediterranean; Western Balkans; Atlantic route to the Canary Islands; EU eastern land border; US southwest land border; Mexico (irregular presented); Panama, Darién. These are every route with an official monthly crossing series and a tested parser on the date of registration.
 **Watch-only routes:** Sahel (Agadez), Gulf of Aden / Yemen, Afghanistan-Iran-Pakistan and other tier-C routes. They have no free official monthly series and are not forecast or scored.
 
 ### 3.4 Sample size and power
-**Scored issues:** the 12 monthly issues **2027-01 to 2027-12**. Each issue gives at most one 3-month forecast per route, so each test has at most 12 time points (each the mean over routes). In the development back-test, a G1 test on 12 consecutive forecast months passed at 5% in 70% of windows (99% of windows starting 2019 or later). The other tests are weaker with 12 points (G5 passed in 7% to 24% of windows, G2 to G4 in 17% to 57%); a "not supported" result for them is therefore weak evidence of no effect, and this is stated in advance.
+**Scored issues:** the 12 monthly issues **2027-01 to 2027-12**. Each issue gives at most one 3-month forecast per route, so each test has at most 12 time points (each the mean over routes). In the development back-test, a G1 test on 12 consecutive forecast months passed at 5% in 60% of windows (91% of windows starting 2019 or later). The other tests are weaker with 12 points (G5 passed in 7% to 18% of windows, G2 to G4 in 17% to 64%); a "not supported" result for them is therefore weak evidence of no effect, and this is stated in advance.
 
 ### 3.5 Stopping rule and analysis date
 No early stopping. The registered analysis is run once, on or after the first day of the sixth month after the last scored issue (**2028-06-01**), when every 3-month target can be scored under the vintage rule (5.3). Interim looks are allowed only as labelled previews (`live_global.py test --interim`) and never change the analysis.
@@ -86,7 +87,7 @@ Study-1 features unchanged (lags, rolling means, seasonal reference, harmonics, 
 Each issue: for every route whose newest observed month is at most 6 months older than the newest month of any route, forecasts are made from that newest month at horizons 1, 3, 6 and 12 months (24 months as an outlook, not scored in the test). Models are trained on every row whose target month is already observed. Seed 20261029.
 
 ### 5.2 Models (all sealed in every issue)
-`seasonal_naive` (benchmark: same month, latest observed year); `g_flat` (study-1 ensemble of ETS, NB-GLM and pooled LightGBM trained on all routes, 3x past-maximum cap); `g_spill` (the same, LightGBM also sees the signals); `reg_flat`, `reg_spill` (trained only on the route's region; skipped below 60 training rows); **`gr_flat` (primary: equal-weight quantile average of `g_flat` and `reg_flat`)**; `gr_spill`; `single` (route alone). No range widening is applied. Settings are fixed in `global/config/study2.yaml`.
+`seasonal_naive` (benchmark: same month, latest observed year); **`g_flat` (primary)**: the study-1 ensemble of ETS, NB-GLM and pooled LightGBM trained on all routes, 3x past-maximum cap; `g_spill` (the same, LightGBM also sees the signals); `reg_flat`, `reg_spill` (trained only on the route's region; skipped below 60 training rows); `gr_flat` (equal-weight quantile average of `g_flat` and `reg_flat`); `gr_spill`; `single` (route alone). No range widening is applied. Settings are fixed in `global/config/study2.yaml`.
 
 ### 5.3 Scores and the vintage rule
 WIS over the study-1 quantiles; 80% coverage. A forecast for month T is scored only with data fetched on or after the first day of T + 3 months, and the first valid score is kept for ever (later revisions do not change it). Loss for G1 to G4: log(1 + WIS) per route and issue, averaged over the routes available in that issue; its mean difference d gives the typical error ratio exp(d), reported as "x% closer".
@@ -129,7 +130,7 @@ Code (AGPL-3.0-only), configuration, the development report and back-test tables
 
 ### 6.5 Development and disclosure
 - **Stage 1 (2014-2018 targets only, before study 1's test):** 8 routes; 3-month forecasts about 30% closer than the seasonal guess; region level and signals gave no gain; pooling hurt small routes.
-- **Stage 2 (after study 1's registered run 20261215T004757Z_confirmatory finished):** all months 2014-01 to 2026-11, 10 routes, 155 forecast months. `gr_flat` was typically 36% closer than the seasonal guess (24% in 2014-2018, 43% from 2019); G2 +1% (not supported); G3 −0.8% (Holm p = 0.033); G4 −48%; 80% coverage 81%. On these results the author chose `gr_flat` as the primary model and the structure in 5.5. Full tables: `global/results/` and the study-2 development report.
+- **Stage 2 (after study 1's registered run 20261215T004757Z_confirmatory finished):** all months 2014-01 to 2026-11, 10 routes, 155 forecast months, with the complete-months rule of 3.2. `g_flat` was typically 36% closer than the seasonal guess (<<SPLIT>>); `gr_flat` gave the same overall gain; G2 +1% (not supported, p = 0.63); G3 −0.8% (Holm p = 0.032); G4 −59%; 80% coverage 80%. On these results the author chose `g_flat` (one worldwide model, the simplest) as the primary model, and G1 alone with G2 to G5 as a Holm family (both by decision card, 15 December 2026). Full tables: `global/results/` and the study-2 development report.
 - Weather in the development snapshot was reused from the frozen snapshot `20261214T060000Z_global` (NASA POWER, to 2026-10-31) because Open-Meteo was throttling; live issues fetch weather fresh.
 - The Darién 2019 yearly total was seen on screen during data checks (no monthly values before 2020 are used).
 - A practice issue for 2026-12 is sealed and registered separately; it is never counted.
