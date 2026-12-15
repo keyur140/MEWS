@@ -229,7 +229,8 @@ Rules: [docs/LIVE_PROTOCOL.md](docs/LIVE_PROTOCOL.md).
 **Status:** the December 2026 practice issue (never counted) was sealed by the monthly routine itself on
 15 December 2026: [live/practice/2026-12](live/practice/2026-12), report
 [live/reports/practice-2026-12.md](live/reports/practice-2026-12.md), release
-[practice-2026-12](https://github.com/keyur140/MEWS/releases/tag/practice-2026-12). Counted issues start in
+[practice-2026-12](https://github.com/keyur140/MEWS/releases/tag/practice-2026-12), OSF registration
+[osf.io/hzkad](https://osf.io/hzkad/). Counted issues start in
 January 2027 (the routine runs on the 10th and the 20th of each month).
 
 **Worldwide routes (study 2):** the 10 routes of study 2 have their own page, **[keyur140.github.io/MEWS/global/](https://keyur140.github.io/MEWS/global/)**, with the same
