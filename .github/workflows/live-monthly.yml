@@ -129,6 +129,16 @@ jobs:
           run=$(ls -d runs/*_live_"$m"* | sort | tail -1)
           echo "kind=$kind" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "run=$run" >> "$GITHUB_OUTPUT"
           { echo "### Sealed $tag"; echo '```'; cat "live/$kind/$m/ISSUE_ROOT.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the seal at once (the commit time is public)
+        if: steps.issue.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          f="live/${{ steps.issue.outputs.kind }}/${{ steps.plan.outputs.month }}"
+          git add "$f"
+          git commit -m "live: seal ${{ steps.issue.outputs.tag }} ($(tail -1 "$f/ISSUE_ROOT.txt"))"
+          git pull --rebase --autostash --quiet origin "${GITHUB_REF_NAME}"
+          git push
       - name: Write the issue report (what the sealed forecasts say; outside the seal)
         if: steps.issue.outcome == 'success'
         continue-on-error: true
@@ -183,6 +193,7 @@ jobs:
           gh release upload "${{ steps.issue.outputs.tag }}" live/reports/${{ steps.issue.outputs.tag }}.md live/reports/${{ steps.issue.outputs.tag }}.pdf --clobber
       - name: Check forecasts that are old enough (vintage rule), upgrade time stamps
         if: steps.go.outputs.work == 'yes'
+        continue-on-error: true
         run: |
           RAW=$(ls -d data/raw/*T*Z | sort | tail -1); P="data/processed/$(basename "$RAW")"
           # the tables are made by the sealing run; on a retry day without a new issue, make them here (same code)
@@ -191,6 +202,7 @@ jobs:
           for f in live/issues/*/ISSUE_ROOT.txt.ots live/practice/*/ISSUE_ROOT.txt.ots; do [ -f "$f" ] && (ots upgrade "$f" || true); done
       - name: Rebuild the track-record page
         if: steps.go.outputs.work == 'yes'
+        continue-on-error: true
         run: |
           RES=$(ls -d results/confirmatory_*/ | sort | tail -1)
           NOW=$(ls -d live/issues/*/ 2>/dev/null | sort | tail -1)
@@ -206,7 +218,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live site
-          if git diff --cached --quiet; then echo "published=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --cached --quiet; then
+            # the seal may already be pushed by the step above; the page still has to be deployed then
+            if [ "${{ steps.issue.outcome }}" = success ]; then echo "published=true" >> "$GITHUB_OUTPUT"; else echo "published=false" >> "$GITHUB_OUTPUT"; fi
+            exit 0
+          fi
           git commit -m "live: ${{ steps.plan.outputs.month }} (${{ steps.plan.outputs.reason }})"
           git status --short   # shows any file the run changed but does not publish
           git pull --rebase --autostash --quiet origin "${GITHUB_REF_NAME}"
