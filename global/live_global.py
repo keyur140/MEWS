@@ -225,7 +225,9 @@ def make_issue(month: str, targets_csv: Path, panel_csv: Path, practice: bool, b
     skipped = sorted(set(panel["corridor"]) - set(fc["corridor"]))
     meta = {"primary_model": st["primary_model"], "panel_sha256": _sha(panel_csv.read_bytes()),
             "targets_sha256": _sha(targets_csv.read_bytes()), "routes_skipped_stale_or_short": skipped,
-            "osf_url": lk.get("osf_url", "")}
+            "osf_url": lk.get("osf_url", ""),
+            "dropped_incomplete_months": (json.loads((panel_csv.parent / "prepare_report.json").read_text()).get("dropped_months", [])
+                                          if (panel_csv.parent / "prepare_report.json").exists() else "not recorded")}
     return seal(fc, month, practice, meta, base)
 
 

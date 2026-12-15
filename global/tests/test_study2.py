@@ -115,3 +115,17 @@ def test_registered_table_drops_repeats_and_practice():
     assert sorted(t["issue"]) == ["2027-01", "2027-02"]
     assert (t[t.corridor == "A"]["issue"] == "2027-01").all()
     assert set(t["origin"]) == {pd.Timestamp("2027-01-01"), pd.Timestamp("2027-02-01")}
+
+
+def test_complete_months_rule():
+    import run_study2 as r2
+    ms = pd.date_range("2025-09-01", "2026-11-01", freq="MS")
+    t = pd.concat([pd.DataFrame({"corridor": "WESTERN_MED", "month": ms[:-1], "crossings": [100.0] * 13 + [0.0]}),
+                   pd.DataFrame({"corridor": "UK_CHANNEL", "month": ms, "crossings": 50.0}),
+                   pd.DataFrame({"corridor": "DARIEN_GAP", "month": ms[:-1], "crossings": [0.0] * 5 + [9.0] * 8 + [0.0]})])
+    out, dropped = r2.complete_months(t, pd.Timestamp("2026-11-12"), pd.Timestamp("2026-10-30"))
+    got = {(d["corridor"], d["month"]) for d in dropped}
+    assert ("WESTERN_MED", "2026-10") in got                         # 0 after 12 months above 0
+    assert ("UK_CHANNEL", "2026-11") in got and ("UK_CHANNEL", "2026-10") in got   # unfinished; daily file ends 30 Oct
+    assert not any(c == "DARIEN_GAP" for c, _ in got)                # earlier zeros: a real 0 is kept
+    assert out.groupby("corridor")["month"].max()["UK_CHANNEL"] == pd.Timestamp("2026-09-01")

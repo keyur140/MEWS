@@ -44,6 +44,54 @@ def load_config_study2() -> dict:
     return cfg
 
 
+def uk_last_day(folder: Path) -> pd.Timestamp | None:
+    """Last day covered by the UK daily small-boat file (None if not found)."""
+    from mews.data import harmonise as mh
+    last = None
+    for f in sorted(folder.glob("*")) if folder.exists() else []:
+        if f.suffix.lower() not in (".ods", ".xlsx", ".csv"):
+            continue
+        try:
+            sheets = mh._read_any(f)
+        except Exception:  # noqa: BLE001
+            continue
+        for sname, raw in sheets.items():
+            df = mh._header_at(raw, r"^date$") if sname != "csv" else raw
+            if df is None:
+                continue
+            col = next((c for c in df.columns if str(c).lower() == "date"), None)
+            if col is None:
+                continue
+            d = pd.to_datetime(df[col], errors="coerce", dayfirst=True).max()
+            if pd.notna(d) and (last is None or d > last):
+                last = d
+    return last
+
+
+def complete_months(t: pd.DataFrame, taken: pd.Timestamp, uk_last: pd.Timestamp | None) -> tuple[pd.DataFrame, list[dict]]:
+    """Complete months only (author's rule, 2026-12-15, same as study 1's live routine):
+    1. a month that had not ended when the snapshot was taken is dropped;
+    2. a month of a daily source (UK) is dropped unless the file covers its last day;
+    3. a route's newest month is dropped if it is exactly 0 after 12 months all above 0 (a country not reported yet).
+    Every dropped month is returned so that it can be listed in the issue."""
+    t = t.copy()
+    dropped = []
+
+    def drop(mask, why):
+        nonlocal t
+        for _, r in t[mask].iterrows():
+            dropped.append({"corridor": r["corridor"], "month": f"{r['month']:%Y-%m}", "value": r["crossings"], "why": why})
+        t = t[~mask]
+    drop(t["month"] >= taken.to_period("M").to_timestamp(), "month not finished when the data were downloaded")
+    if uk_last is not None:
+        drop((t["corridor"] == "UK_CHANNEL") & (t["month"] + pd.offsets.MonthEnd(0) > uk_last.normalize()),
+             f"daily file ends {uk_last:%Y-%m-%d}, before the month's last day")
+    for c, g in t.dropna(subset=["crossings"]).sort_values("month").groupby("corridor"):
+        if len(g) >= 13 and g["crossings"].iloc[-1] == 0 and (g["crossings"].iloc[-13:-1] > 0).all():
+            drop((t["corridor"] == c) & (t["month"] == g["month"].iloc[-1]), "0 after 12 months above 0 (not reported yet)")
+    return t.reset_index(drop=True), dropped
+
+
 def harmonise_study2(snapshot: Path, cfg: dict, out_dir: Path, last_year: int | None = None) -> dict:
     """Study-1 harmonisation, then the Mexico and Darién series appended to targets.csv."""
     from mews.data import harmonise as mh
@@ -59,14 +107,12 @@ def harmonise_study2(snapshot: Path, cfg: dict, out_dir: Path, last_year: int | 
         if not s.empty:
             s.insert(0, "corridor", route)
             t = pd.concat([t[t["corridor"] != route], s], ignore_index=True)
-    # Only complete months: a month that had not ended when the snapshot was taken is dropped (for example
-    # the UK publishes daily small-boat counts, so the current month would otherwise enter as a part month).
     taken = pd.Timestamp(re.match(r"(\d{8})", snapshot.name).group(1))
-    part = t["month"] >= taken.to_period("M").to_timestamp()
-    if part.any():
-        rep.setdefault("issues", []).append({"source": "targets", "severity": "info",
-                                             "message": f"{int(part.sum())} rows for the unfinished month {taken:%Y-%m} dropped"})
-    t[~part].to_csv(out_dir / "targets.csv", index=False)
+    t, dropped = complete_months(t, taken, uk_last_day(snapshot / "uk_small_boats"))
+    for d in dropped:
+        rep.setdefault("issues", []).append({"source": "targets", "severity": "info", "message": f"dropped {d['corridor']} {d['month']}: {d['why']}"})
+    rep["dropped_months"] = dropped
+    t.to_csv(out_dir / "targets.csv", index=False)
     return rep
 
 
