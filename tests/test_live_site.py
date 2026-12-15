@@ -77,3 +77,35 @@ def test_site_builds_and_never_shows_locked_outcomes(tmp_path):
     assert "/*__DATA__*/null" not in html and "Route A" in html
     with pytest.raises(SystemExit):
         build_site.build([_run(tmp_path / "x", y_after_lock=True)], tmp_path / "site2")
+
+
+def test_first_counted_live_month_is_the_month_after_the_registered_test():
+    assert live_issue.first_live_month("20261215T004757Z_confirmatory") == "2027-01"
+    assert live_issue.first_live_month("20270331T235959Z_confirmatory") == "2027-04"
+    assert live_issue.first_live_month("") is None and live_issue.first_live_month(None) is None
+
+
+def test_seal_accepts_routes_with_different_newest_months(tmp_path):
+    run = _run(tmp_path, stage="confirmatory", last="2027-02-01")
+    f = run / "tables" / "forecasts_latest.csv"
+    fc = pd.read_csv(f)
+    late = fc.assign(corridor="B", origin="2026-12-01", target_month=["2027-01-01", "2027-03-01"])  # B's data end two months earlier
+    pd.concat([fc, late]).to_csv(f, index=False)
+    d = live_issue.seal(run, "2027-03", practice=True, base=tmp_path / "live")
+    man = json.loads((d / "issue_manifest.json").read_text())
+    assert man["newest_data_month"] == "2027-02" and man["newest_data_month_by_route"] == {"A": "2027-02", "B": "2026-12"}
+    bad = pd.concat([fc, fc.assign(corridor="C", target_month="2027-01-01")])  # a "forecast" for a month before its own data end
+    bad.to_csv(f, index=False)
+    with pytest.raises(SystemExit):
+        live_issue.seal(run, "2027-04", practice=True, base=tmp_path / "live")
+
+
+def test_monthly_plan_practice_then_counted(tmp_path):
+    base = tmp_path / "live"
+    assert live_issue.plan("2026-11", base, first="2027-01")[0] == "none"
+    assert live_issue.plan("2026-12", base, first="2027-01")[0] == "practice"
+    (base / "practice" / "2026-12").mkdir(parents=True)
+    assert live_issue.plan("2026-12", base, first="2027-01")[0] == "none"  # a sealed month is never made again
+    assert live_issue.plan("2027-01", base, first="2027-01")[0] == "live"
+    (base / "issues" / "2027-01").mkdir(parents=True)
+    assert live_issue.plan("2027-01", base, first="2027-01")[0] == "none"

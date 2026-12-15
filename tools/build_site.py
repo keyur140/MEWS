@@ -21,9 +21,13 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from readme_results import verdict_detail  # noqa: E402  (same wording as the README, read from the run files)
 
 MAIN, BENCH = "ensemble", "seasonal_naive"
 
@@ -89,10 +93,7 @@ def load_results(run: Path) -> dict | None:
     ht = json.loads(f.read_text())
     verdicts = []
     for h, v in ht["verdicts"].items():
-        ps = [t.get("p_holm") for k, t in ht["tests"].items() if k.startswith(h + "_") and t.get("p_holm") is not None]
-        det = (f"{v['significant_corridors']} of {v['of']} routes significant" if "significant_corridors" in v
-               else (f"smallest corrected p = {min(ps):.3f}" if ps else "not testable"))
-        verdicts.append([h, HTXT.get(h, v["statement"]), bool(v["supported"]), det])
+        verdicts.append([h, HTXT.get(h, v["statement"]), bool(v["supported"]), verdict_detail(h, v, ht["tests"])])
     tests = [[k, t.get("n", t.get("n_obs")), _r(t.get("p"), 4) if t.get("p") is not None else None,
               _r(t.get("p_holm"), 4) if t.get("p_holm") is not None else None, bool(t.get("reject")), t.get("note", "")]
              for k, t in ht["tests"].items()]
@@ -141,8 +142,29 @@ def load_ledger(live: Path) -> list:
     return sorted(out, key=lambda x: x["month"], reverse=True)
 
 
+def apply_now_issue(data: dict, issue: Path) -> None:
+    """Show a sealed issue's forecasts under 'Now' (the public, sealed numbers), instead of the run's own latest table."""
+    man = json.loads((issue / "issue_manifest.json").read_text())
+    fc = pd.read_csv(issue / "forecasts.csv", parse_dates=["origin", "target_month"])
+    for c, r in data["routes"].items():
+        lt = fc[fc["corridor"] == c].sort_values("h")
+        if len(lt):
+            r["outlook"] = [[int(x["h"]), x["target_month"].strftime("%Y-%m"), _r(x["q0.1"], 0), _r(x["q0.5"], 0), _r(x["q0.9"], 0)]
+                            for _, x in lt.iterrows()]
+            r["outlook_made"] = lt["origin"].max().strftime("%Y-%m")
+    pf = issue / "forecasts_country_pairs.csv"
+    if pf.exists():
+        od = pd.read_csv(pf, parse_dates=["origin", "target_month"])
+        data["pairs"] = [[x["origin_iso3"], x["destination"], int(x["h"]), x["target_month"].strftime("%Y-%m"), _r(x["q0.1"], 0),
+                          _r(x["q0.5"], 0), _r(x["q0.9"], 0), _r(x["skill"], 2)] for _, x in od.sort_values("q0.5", ascending=False).iterrows()]
+        data["pairs_made"] = od["origin"].max().strftime("%Y-%m") if len(od) else None
+    root = (issue / "ISSUE_ROOT.txt").read_text().split("SHA-256 of SHA256SUMS:")[-1].strip()
+    data["now_issue"] = {"month": issue.name, "practice": bool(man.get("practice")), "root": root,
+                         "sealed": man["sealed_utc"][:16].replace("T", " "), "data_to": man.get("newest_data_month")}
+
+
 def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = None, results_run: Path | None = None,
-          doi: str = "", report_url: str = "") -> dict:
+          doi: str = "", report_url: str = "", now_issue: Path | None = None) -> dict:
     data = {"routes": {}, "runs": [], "pairs": [], "pairs_made": None}
     for i, run in enumerate(runs):
         d = load_run(run)
@@ -154,10 +176,17 @@ def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = No
         if i == 0:
             data["pairs"], data["pairs_made"] = d["pairs"], d["pairs_made"]
     stage = data["runs"][0]["stage"]
-    data["status"] = "live" if "_live_" in data["runs"][0]["run"] else {"exploratory": "practice", "confirmatory": "registered"}.get(stage, stage)
+    data["status"] = {"exploratory": "practice", "confirmatory": "registered"}.get(stage, stage)
+    if "_live_" in data["runs"][0]["run"] and now_issue is None:
+        data["status"] = "live"  # a live run without a named issue: counted issues only (practice issues pass --now-issue)
     data["osf_url"] = osf_url
     data["doi"], data["report_url"] = doi, report_url
     data["ledger"] = load_ledger(live) if live else []
+    data["now_issue"] = None
+    if now_issue is not None:
+        apply_now_issue(data, now_issue)
+        if not data["now_issue"]["practice"]:
+            data["status"] = "live"
     data["results"] = next((r for r in (load_results(x) for x in ([results_run] if results_run else runs)) if r), None)
     data["built_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     out.mkdir(parents=True, exist_ok=True)
@@ -180,8 +209,9 @@ def main() -> int:
     ap.add_argument("--report-url", default="", help="link to the easy-language PDF of the registered results")
     ap.add_argument("--live", type=Path, default=Path(__file__).resolve().parent.parent / "live", help="folder with the sealed issues")
     ap.add_argument("--results-run", type=Path, help="the registered (confirmatory) run, when the page is built from a live run")
+    ap.add_argument("--now-issue", type=Path, help="sealed issue folder whose forecasts are shown under 'Now' (default: none)")
     a = ap.parse_args()
-    d = build(a.runs, a.out, a.osf_url, a.live, a.results_run, a.doi, a.report_url)
+    d = build(a.runs, a.out, a.osf_url, a.live, a.results_run, a.doi, a.report_url, a.now_issue)
     n = sum(len(t) for r in d["routes"].values() for t in r["track"].values())
     print(f"site written to {a.out}: {len(d['routes'])} routes, {n} checked forecasts, {len(d['pairs'])} country pairs; "
           f"status {d['status']}; {len(d['ledger'])} sealed issues; registered results {'yes' if d['results'] else 'no'}; data sha256 {d['site_data_sha256']}")

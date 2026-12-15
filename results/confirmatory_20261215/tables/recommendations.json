@@ -1,0 +1,296 @@
+[
+  {
+    "iso3": "IRN",
+    "pressure_index": 2.3413299124077414,
+    "rising": [
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 12.53,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 12.53,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "SLV",
+    "pressure_index": 0.22323628245028865,
+    "rising": [
+      "conflict"
+    ],
+    "options": [
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.59,
+        "option": "Expand refugee resettlement places and humanitarian visas",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.59,
+        "option": "Fund protection and aid in neighbouring host countries",
+        "evidence": "to_review",
+        "refs": []
+      },
+      {
+        "driver": "conflict",
+        "driver_label": "Armed conflict and violence",
+        "z": 2.59,
+        "option": "Faster, fair asylum decisions with clear outcomes",
+        "evidence": "to_review",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "iso3": "BGD",
+    "pressure_index": 0.11540347369727719,
+    "rising": [
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.33,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 1.33,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "HTI",
+    "pressure_index": -0.04387762182427082,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "ERI",
+    "pressure_index": -0.06061361075715924,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "ALB",
+    "pressure_index": -0.17319008386045703,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "CUB",
+    "pressure_index": -0.29510842881204485,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "HND",
+    "pressure_index": -0.31150411095409125,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "VNM",
+    "pressure_index": -0.3765802336960708,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "GTM",
+    "pressure_index": -0.39752892659937844,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "VEN",
+    "pressure_index": -0.40028686758234533,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "MAR",
+    "pressure_index": -0.42389551278607784,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "TUR",
+    "pressure_index": -0.4286849280310072,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "EGY",
+    "pressure_index": -0.4415133108054385,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "ECU",
+    "pressure_index": -0.4578946841430371,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "NIC",
+    "pressure_index": -0.524279209408432,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "SEN",
+    "pressure_index": -0.5622573066354107,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "TUN",
+    "pressure_index": -0.6328460949679491,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "DZA",
+    "pressure_index": -0.6953611313852558,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "AFG",
+    "pressure_index": -0.7082193408022756,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "SYR",
+    "pressure_index": -0.7276643321012388,
+    "rising": [
+      "gdp_pc_growth"
+    ],
+    "options": [
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 2.48,
+        "option": "Legal work and seasonal labour pathways matched to labour shortages",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens & Gough (2018), Can regular migration channels reduce irregular migration? Center for Global Development"
+        ]
+      },
+      {
+        "driver": "gdp_pc_growth",
+        "driver_label": "Weak economy, low income growth, unemployment",
+        "z": 2.48,
+        "option": "Job and skills programmes in origin countries (expect short-run rise in mobility as incomes grow)",
+        "evidence": "moderate",
+        "refs": [
+          "Clemens (2014), Does development reduce migration? IZA Discussion Paper 8592"
+        ]
+      }
+    ]
+  },
+  {
+    "iso3": "CIV",
+    "pressure_index": -0.8689420616059443,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "COL",
+    "pressure_index": -0.9466090377228691,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "PAK",
+    "pressure_index": -1.0109989190742044,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "IRQ",
+    "pressure_index": -1.049734595231301,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "PSE",
+    "pressure_index": -1.0669927942414241,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "MEX",
+    "pressure_index": -1.222481332468899,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "SOM",
+    "pressure_index": -1.347364277448442,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "GIN",
+    "pressure_index": -1.36726534701001,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "MLI",
+    "pressure_index": -1.5034679897243601,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "SDN",
+    "pressure_index": -1.7167306019274782,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "NGA",
+    "pressure_index": -1.8409036386208306,
+    "rising": [],
+    "options": []
+  },
+  {
+    "iso3": "IND",
+    "pressure_index": -2.1193493279765283,
+    "rising": [],
+    "options": []
+  }
+]

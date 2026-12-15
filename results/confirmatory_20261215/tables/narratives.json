@@ -1,0 +1,188 @@
+[
+  {
+    "id": "overall",
+    "text": "In the confirmatory stage, 2 out of 5 hypotheses were supported after 3 months. There were 12 tests in the family, 11 early warning flags, and 6 routes that performed better than seasonal predictions.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 6,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "stage": "confirmatory",
+      "horizon_months": 3,
+      "hypotheses_total": 5,
+      "hypotheses_supported": 2,
+      "tests_in_family": 12,
+      "early_warning_flags": 11,
+      "routes": 6,
+      "routes_better_than_seasonal": 6
+    }
+  },
+  {
+    "id": "UK_CHANNEL",
+    "text": "The median forecast for January 2027 on the English Channel route is 2255, with an 80% prediction interval ranging from 1082 to 4807.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 5,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "route": "UK: English Channel",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2027-01",
+      "median_forecast": 2255,
+      "low_80": 1082,
+      "high_80": 4807,
+      "error_change_vs_seasonal_pct": -66.1,
+      "coverage80_pct": 85,
+      "n_forecasts": 94,
+      "forecastable_horizon_months": 24
+    }
+  },
+  {
+    "id": "CENTRAL_MED",
+    "text": "The median forecast for the number of arrivals in the Central Mediterranean route in November 2026 is 2108, with an 80% prediction interval ranging from 1148 to 5791.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 5,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "route": "EU: Central Mediterranean",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2026-11",
+      "median_forecast": 2108,
+      "low_80": 1148,
+      "high_80": 5791,
+      "error_change_vs_seasonal_pct": -46.0,
+      "coverage80_pct": 96,
+      "n_forecasts": 92,
+      "forecastable_horizon_months": 6
+    }
+  },
+  {
+    "id": "EASTERN_MED",
+    "text": "The median forecast for the Eastern Mediterranean route in November 2026 is 4866, with an 80% prediction interval ranging from 2416 to 9792.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 5,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "route": "EU: Eastern Mediterranean",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2026-11",
+      "median_forecast": 4866,
+      "low_80": 2416,
+      "high_80": 9792,
+      "error_change_vs_seasonal_pct": -56.5,
+      "coverage80_pct": 95,
+      "n_forecasts": 92,
+      "forecastable_horizon_months": 6
+    }
+  },
+  {
+    "id": "WESTERN_MED",
+    "text": "The median forecast for the route EU: Western Mediterranean in November 2026 is 1907, with an 80% prediction interval ranging from 896 to 4092.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 5,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "route": "EU: Western Mediterranean",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2026-11",
+      "median_forecast": 1907,
+      "low_80": 896,
+      "high_80": 4092,
+      "error_change_vs_seasonal_pct": -28.7,
+      "coverage80_pct": 92,
+      "n_forecasts": 92,
+      "forecastable_horizon_months": 1
+    }
+  },
+  {
+    "id": "WESTERN_BALKANS",
+    "text": "The median forecast for the Western Balkans route in November 2026 is 861, with an 80% prediction interval ranging from 440 to 2002. The error change versus the seasonal percentage is -58.1, and the coverage at 80% is 90% based on 92 forecasts over a 6-month horizon.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 10,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "route": "EU: Western Balkans",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2026-11",
+      "median_forecast": 861,
+      "low_80": 440,
+      "high_80": 2002,
+      "error_change_vs_seasonal_pct": -58.1,
+      "coverage80_pct": 90,
+      "n_forecasts": 92,
+      "forecastable_horizon_months": 6
+    }
+  },
+  {
+    "id": "US_SOUTHWEST",
+    "text": "The median forecast for the number of crossings at the US southwest land border in November 2026 is 8,102, with an 80% prediction interval ranging from 4,315 to 15,550.",
+    "source": "ai:QWEN",
+    "check": {
+      "ok": true,
+      "numbers_checked": 5,
+      "unmatched_numbers": [],
+      "unknown_dates": [],
+      "unknown_months": [],
+      "unknown_names": []
+    },
+    "attempts": 1,
+    "facts": {
+      "route": "US: southwest land border",
+      "horizon_months": 3,
+      "interval_level_pct": 80,
+      "target_month": "2026-11",
+      "median_forecast": 8102,
+      "low_80": 4315,
+      "high_80": 15550,
+      "error_change_vs_seasonal_pct": -57.5,
+      "coverage80_pct": 79,
+      "n_forecasts": 92,
+      "forecastable_horizon_months": 6
+    }
+  }
+]

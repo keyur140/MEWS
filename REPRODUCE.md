@@ -73,6 +73,7 @@ The `--snapshot` path must be absolute.
 | What | Value |
 |---|---|
 | Data snapshot 20261125T120000Z | `e792ee5d9d012f7fc4d6854cff8e34d205436bafb9a310d46b710d2b02a96cf1` |
+| **Registered (confirmatory) run 20261215T004757Z_confirmatory** (release 0.2.5 code, both AI models, Ollama 0.40.22; output fingerprint) | `31203694078f61b0cd1eb58fc4f78e4f57d8f735e65b126866e21ade3a28b1d7` |
 | **Final exploratory run 20261214T144439Z_exploratory** (release 0.2.5 code, both AI models; output fingerprint) | `78e011ecf50832b56ac761e9786f6495cbe60ab5249b38820a995e3e7a94f91d` |
 | Code and configuration fingerprint, release 0.2.5 | `e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659` |
 | Earlier exploratory run 20261125T145720Z_exploratory (output fingerprint) | `0dd9a2f8bd37c38c887259245d137c6e8ae1edf63e12a90e90be95a401ae1ca7` |
@@ -96,14 +97,31 @@ run ids differ, so compare the tables and `verification.json`, not the run folde
 
 - A fresh `python -m mews fetch` downloads today's files, which publishers may have revised; use the
   published snapshot to reproduce the published numbers.
-- Everything from 2019 onward stays locked until the preregistration is on OSF.
+- Everything from 2019 onward stayed locked until the preregistration was on OSF (14 December 2026); the
+  registered run then used it once (15 December 2026).
 
-## 6. Track-record page and live routine
+## 6. Reproduce the registered results
 
 ```bash
-python tools/build_site.py --out site runs/<main run> [runs/<global run>]   # the public page, one self-contained file
-python tools/readme_results.py runs/<main run> --global-run runs/<global run> --guard global/results/guard_summary.csv
-python tools/live_issue.py ready     # may the live stage start? (no, until registered and the registered test is run)
-python tools/live_issue.py verify    # re-check every sealed monthly issue
+python -m mews run --stage confirmatory --snapshot "$PWD/data/raw/20261125T120000Z"   # needs both AI models (section 2)
+python -m mews verify-run runs/<run id>
+python tools/collect_results.py runs/<run id> results/<name>
+python tools/confirmatory_report.py runs/<run id> --out results/<name>/report --ollama-version 0.40.22
+python tools/readme_results.py --confirmatory results/<name>
+```
+
+Start 3 of the registered run took 78 minutes on 4 CPUs, reusing the AI answers cached by the two stopped starts;
+with no cache, the AI step alone takes several hours on a CPU. Its forecast and score tables must match `results/confirmatory_20261215/` byte for byte (check with
+`sha256sum` against `results/confirmatory_20261215/COPIED_FROM_RUN.txt`).
+
+## 7. Track-record page and live routine
+
+```bash
+python tools/build_site.py --out site results/confirmatory_20261215 --results-run results/confirmatory_20261215 \
+  --now-issue live/practice/2026-12 --osf-url https://osf.io/24w5n --doi 10.17605/OSF.IO/24W5N   # the public page
+python tools/live_issue.py plan --month 2027-01   # what the monthly routine does that month (practice, live or none)
+python tools/live_issue.py verify                 # re-check every sealed monthly issue
+python tools/issue_report.py live/issues/2027-01 --pdf            # plain-language report of one issue
+python tools/osf_register_issue.py live/issues/2027-01 --draft-only  # its OSF registration (needs OSF_TOKEN)
 ```
 Rules: `docs/LIVE_PROTOCOL.md`.

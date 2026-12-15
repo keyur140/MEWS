@@ -20,8 +20,8 @@
 | Frozen data snapshot | `20261125T120000Z`, fingerprint `e792ee5d9d012f7fc4d6854cff8e34d205436bafb9a310d46b710d2b02a96cf1` (2019 onward downloaded only; never analysed) |
 | Local AI model files | Qwen2.5 7B `sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e`; Llama 3.1 8B `sha256:46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e` |
 | Lock file | `config/prereg_lock.yaml`: OSF link, both fingerprints and both AI model digests (filled after registration; outside the code fingerprint, which is unchanged) |
-| Confirmatory run | CONFIRMATORY_RUN_PLACEHOLDER |
-| Raw data snapshot | not archived on OSF (some sources limit redistribution); attach `MEWS_data_snapshot_20261125T120000Z.zip` to the GitHub release v0.2.5 with `DATA_SNAPSHOT_LICENCES.md` |
+| Confirmatory run | `20261215T004757Z_confirmatory`, run once on 15 Dec 2026 (00:47 to 02:05 UTC) with the registered code, snapshot and both AI models; output fingerprint `31203694078f61b0cd1eb58fc4f78e4f57d8f735e65b126866e21ade3a28b1d7`; 14 integrity checks: 13 passed, 0 failed, 1 not applicable. The cloud machine was paused twice, so it was started three times; the forecast and score tables were identical in all three starts (`docs/deviations.md`). Results: [results/confirmatory_20261215](results/confirmatory_20261215) |
+| Raw data snapshot | not in this registration (OSF registrations cannot take files after submission). The author chose to publish it with the results: `MEWS_data_snapshot_20261125T120000Z.zip` (SHA-256 `2b050e71bda308ed0550ecc7406a1ac4cb40bcc7c24e755abad9b5847dad8172`) goes into the OSF results registration, with `DATA_SNAPSHOT_LICENCES.md`, and from there to the GitHub release v0.2.5 |
 | Licence | code AGPL-3.0-only or commercial; documents and data outputs CC BY 4.0 |
 
 ## What happens next
@@ -30,8 +30,28 @@
 2. Done: wrote the registration link, both fingerprints and the AI model digests into `config/prereg_lock.yaml`.
 3. Done: **registered test**, one run on the locked years, `python -m mews run --stage confirmatory`; its run id is
    `confirmatory_run` in `config/prereg_lock.yaml`.
-4. **Live stage:** sealed monthly forecasts and the public track record (`docs/LIVE_PROTOCOL.md`); the monthly
-   workflow starts by itself once steps 1 to 3 are done.
+4. **Live stage:** sealed monthly forecasts and the public track record (`docs/LIVE_PROTOCOL.md`). Counted issues
+   start in January 2027, the month after the registered test; the monthly workflow checks this by itself
+   (`python tools/live_issue.py ready --month YYYY-MM`). December 2026 gets a practice issue only, which is never counted.
+
+## Registered results (15 December 2026)
+
+> **In easy words:** two of the five registered questions were supported. Three months ahead, the main model beat
+> the simple "same month last year" guess on every route, with strong evidence on five of the six (H1, supported).
+> Months with more crossings had more recorded dead and missing (H4, supported). One shared model for all routes
+> (H2), sea weather (H3) and the two local AI models (H5) did not help. Full numbers: the README and
+> [the colour report](results/confirmatory_20261215/report/MEWS_registered_results_report.pdf).
+
+| Question | Registered result |
+|---|---|
+| H1 beats the benchmark 3 months ahead on at least 4 of 6 routes | **supported**: 5 of 6 routes significant (not the Western Mediterranean) |
+| H2 one pooled model spots surge months better | not supported |
+| H3 sea weather helps sea routes, not land routes | not supported (no gain on sea routes) |
+| H4 more crossings, more recorded deaths | **supported**: elasticity 0.34 (95% CI 0.20 to 0.47) |
+| H5 local AI with names hidden improves the early-warning list | not supported (neither Qwen nor Llama) |
+
+The 12 tests were corrected together (Holm, 5%). Every number is in `results/confirmatory_20261215/tables/hypothesis_tests.json`.
+The results deposit on OSF (full run, reports, data snapshot) is listed here once it is public.
 
 Any change after registration is recorded in `docs/deviations.md`.
 

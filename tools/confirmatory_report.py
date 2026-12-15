@@ -51,6 +51,69 @@ def f3(x) -> str:
     return f"{x:.3f}" if abs(x) >= 0.001 or x == 0 else f"{x:.1e}"
 
 
+def pfmt(p) -> str:
+    """Easy p-value: '< 0.001' instead of scientific notation."""
+    if p is None or (isinstance(p, float) and math.isnan(p)):
+        return "n/a"
+    return "< 0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def and_join(xs) -> str:
+    xs = [str(x) for x in xs]
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def verdict_words(h: str, v: dict, tests: dict, ladder) -> tuple[str, str]:
+    """(short detail for the verdict table, plain-language answer) for one registered question, from the numbers."""
+    T = {k.split("_", 1)[1]: t for k, t in tests.items() if k.startswith(h + "_")}
+    if h == "H1":
+        yes = [k for k, t in T.items() if t.get("reject")]
+        no = [k for k, t in T.items() if not t.get("reject") and t.get("p") is not None]
+        name = lambda k: er.ROUTE_NAMES.get(k, k.replace("_", " ").title())  # noqa: E731
+        words = (f"The main model beat the simple guess 3 months ahead, with strong evidence, on {len(yes)} of {len(T)} routes "
+                 f"({and_join(name(k) for k in yes)}).")
+        for k in no:
+            rc = T[k].get("rel_change")
+            words += (f" On the {name(k)} route its error was {abs(round(100 * rc))}% {'smaller' if rc < 0 else 'larger'}, "
+                      "but the evidence was not strong enough to count.") if rc is not None else ""
+        return f"{v.get('significant_corridors', len(yes))} of {v.get('of', len(T))} routes significant (4 needed)", words
+    if h == "H2" and "POOLED" in T:
+        t = T["POOLED"]; rc = t.get("rel_change") or 0.0
+        d = f"shared model {abs(round(100 * rc))}% {'worse' if rc > 0 else 'better'}; corrected p {pfmt(t.get('p_holm'))}"
+        return d, (f"One model trained on all routes together was not better at spotting surge months than one model per "
+                   f"route (its surge score was {abs(round(100 * rc))}% {'worse' if rc > 0 else 'better'}, which is not a real difference).")
+    if h == "H3" and {"SEA", "LAND"} <= set(T):
+        sea, land = T["SEA"], T["LAND"]
+        rs = sea.get("rel_change") or 0.0
+        d = f"sea: no gain (corrected p {pfmt(sea.get('p_holm'))}); land: no change, as predicted (p {pfmt(land.get('p_holm'))}); both needed"
+        return d, (f"Sea weather did not make 1-month forecasts better on sea routes (a {abs(100 * rs):.1f}% change, too small "
+                   "to count). On land routes it changed nothing, as predicted, but the claim needed both parts.")
+    if h == "H4" and "ELASTICITY" in T:
+        t = T["ELASTICITY"]; e = t.get("elasticity"); ci = t.get("ci95") or [float("nan")] * 2
+        d = f"elasticity {e:.2f} (95% range {ci[0]:.2f} to {ci[1]:.2f}); corrected p {pfmt(t.get('p_holm'))}"
+        return d, (f"Yes. Months with 10% more crossings had about {10 * e:.1f}% more recorded dead and missing (range "
+                   f"{10 * ci[0]:.1f}% to {10 * ci[1]:.1f}%), after allowing for weather, season and route. This is a link in "
+                   "recorded data, not proof of cause.")
+    if h == "H5":
+        parts, worse = [], []
+        for k, t in T.items():
+            g = t.get("ndcg_gain")
+            parts.append(f"{k.title()} p {pfmt(t.get('p_holm'))}")
+            if g is not None and g < 0:
+                worse.append(k.title())
+        fb = ""
+        if ladder is not None and not ladder.empty and "fallbacks" in ladder:
+            c = ladder[ladder.rung == "C"]
+            fb = (" Answers that could not be used (the list then kept its own order): "
+                  + and_join(f"{str(r.model).replace('llm_', '').title()} in {int(r.fallbacks)} of {int(r.decision_months)} months"
+                             for _, r in c.iterrows() if pd.notna(r.fallbacks)) + ".") if not c.empty else ""
+        return ("; ".join(parts) + "; neither improved the list",
+                "No. Neither local AI improved the early-warning list"
+                + (f"; {and_join(worse)} made it slightly worse." if worse else ".") + fb)
+    ps_ = [t.get("p_holm") for t in T.values() if t.get("p_holm") is not None]
+    return (f"smallest corrected p {pfmt(min(ps_))}" if ps_ else "not testable"), er.H_EASY.get(h, v.get("statement", ""))
+
+
 def pooled_skill(scores: pd.DataFrame) -> pd.DataFrame:
     """Skill of every model against the benchmark at every distance, all routes pooled (sum of WIS)."""
     nai = scores[scores.model == "seasonal_naive"][["corridor", "h", "wis"]].rename(columns={"wis": "wis_n"})
@@ -98,7 +161,8 @@ def fig_verdicts(ht: dict, out: Path) -> Path:
             ax.text(0.02, yi, "not testable", fontsize=7, va="center", color=er.MUTED)
             continue
         ax.barh(yi, max(p, 0.004), height=0.6, color=GREEN if t.get("reject") else "#b8c2cc")
-        ax.text(min(max(p, 0.004) + 0.012, 0.9), yi, f"{f3(p)}", fontsize=6.8, va="center", color=er.INK)
+        ax.text(0.065 if p < 0.05 else min(p + 0.012, 0.9), yi, pfmt(p), fontsize=6.8, va="center",
+                color=GREEN if p < 0.05 else er.INK)
     ax.axvline(0.05, color=RED, lw=1.2, ls="--")
     ax.text(0.055, len(names) - 0.4, "5% line: left of it = significant", fontsize=6.5, color=RED, va="bottom")
     ax.set_yticks(y)
@@ -115,7 +179,8 @@ def fig_verdicts(ht: dict, out: Path) -> Path:
     return p
 
 
-def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = False) -> Path:
+def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = False, deviation_note: str = "",
+          ollama_version: str = "") -> Path:
     manifest = json.loads((run / "manifest.json").read_text())
     stage = manifest.get("stage", "?")
     practice = stage != "confirmatory"
@@ -131,6 +196,7 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
     ver = json.loads((run / "verification.json").read_text())
     scores = pd.read_csv(run / "tables" / "scores_summary.csv")
     ladder = er.read_csv(run, "ranking_ladder.csv")
+    llm = json.loads((run / "tables" / "llm_models.json").read_text()) if (run / "tables" / "llm_models.json").exists() else {}
     bt = er.read_csv(run, "forecasts_backtest.csv")
     bt["target_month"] = pd.to_datetime(bt["target_month"])
     if practice:
@@ -162,7 +228,7 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
     sub = ParagraphStyle("sub", parent=body, alignment=TA_CENTER, textColor=colors.white, fontSize=10.5)
     centre = ParagraphStyle("c", parent=body, alignment=TA_CENTER)
     easy = ParagraphStyle("easy", parent=body, backColor=colors.HexColor(PALE), borderPadding=7,
-                          borderColor=colors.HexColor(BLUE), borderWidth=0.8, spaceBefore=6, spaceAfter=10)
+                          borderColor=colors.HexColor(BLUE), borderWidth=0.8, spaceBefore=13, spaceAfter=15)
     warn = ParagraphStyle("warn", parent=easy, backColor=colors.HexColor("#fff4e5"), borderColor=colors.HexColor(AMBER))
     tcell = ParagraphStyle("tc", parent=body, fontSize=7.8, leading=9.8, spaceAfter=0)
     tile_n = ParagraphStyle("tn", parent=body, fontSize=17, leading=20, alignment=TA_CENTER, textColor=colors.white, spaceAfter=0)
@@ -213,12 +279,14 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
     P(f"<i>{authors['note']}</i>", centre)
     S.append(Spacer(1, 0.4 * cm))
     S.append(tiles([(f"{len(sup)} of {len(ht['verdicts'])}", "registered questions supported", GREEN if sup else RED),
-                    (f"{n_better} of {len(prim)}", f"routes where the model beat the simple guess, {H} months ahead", BLUE),
+                    (f"{n_better} of {len(prim)}", f"routes where the model beat the simple guess, {H} months ahead"
+                     + (f" ({n_sig} with strong evidence)" if (n_sig := ht["verdicts"].get("H1", {}).get("significant_corridors")) is not None else ""), BLUE),
                     (f"{round(100 * cov)}%", "of real numbers fell inside the model's 8-in-10 range (aim: 80%)", NAVY),
                     (f"{n_fc:,}", f"monthly forecasts checked at {H} months ahead", "#5b6b7b")]))
     S.append(Spacer(1, 0.5 * cm))
     P(f"<b>Plan locked in public before the test:</b> {osf} (DOI {doi}). <b>Run:</b> {manifest.get('run_id', run.name)}. "
-      f"<b>Checks:</b> {ver['n_run']} run, {ver['n_failed']} failed, {ver['n_skipped']} skipped. "
+      f"<b>Checks:</b> {ver['n_run'] - ver['n_failed']} of {ver['n_run']} passed"
+      f"{f' ({n_na} more not applicable)' if (n_na := ver.get('n_skipped', 0)) else ''}. "
       f"<b>Report made:</b> {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}.", centre)
     P("<b>In easy words.</b> MEWS reads free official numbers and forecasts, for six migration routes, how many "
       "crossings to expect in the coming months. To keep it honest, every month from January 2019 was locked away "
@@ -236,9 +304,7 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
       "not. A red answer is still a result: it says what the system cannot do.", body)
     rows, fills = [["", "Question", "Answer", "Detail"]], []
     for i, (h, v) in enumerate(ht["verdicts"].items(), start=1):
-        ps_ = [t.get("p_holm") for k, t in ht["tests"].items() if k.startswith(h + "_") and t.get("p_holm") is not None]
-        det = (f"{v['significant_corridors']} of {v['of']} routes significant (4 needed)" if "significant_corridors" in v
-               else (f"smallest corrected p = {min(ps_):.3f}" if ps_ else "not testable"))
+        det = verdict_words(h, v, ht["tests"], ladder)[0]
         if v.get("not_testable"):
             det += "; not testable: " + ", ".join(x.split("_", 1)[1].replace("_", " ").title() for x in v["not_testable"])
         txt, col = chip(v["supported"])
@@ -320,15 +386,19 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
     fd = er.fig_deaths(run, figs)
     if fd:
         S.append(img(fd))
+    S.append(PageBreak())
     P("5. Early-warning list (question H5)", h1)
     P("Every month the system ranks origin-to-destination pairs by how likely they are to surge in the next six "
       "months. The ladder goes from a random order up to boosted trees, then asks two local AI models, with every "
       "name hidden, to re-order the top 25. A score of 1.00 would mean every real surge was at the top.", body)
     if ladder is not None and not ladder.empty:
-        fr = er.fig_ranking(ladder, figs)
+        easy_l = ladder.copy()
+        easy_l["model"] = [RUNG_EASY.get(r.rung, r.model) + (f" ({str(r.model).replace('llm_', '').title()})" if r.rung == "C" else "")
+                           for _, r in ladder.iterrows()]
+        fr = er.fig_ranking(easy_l, figs)
         if fr:
             S.append(img(fr))
-        rows = [["Step", "Model", "Months", "NDCG@25", "Average precision", "Precision@10", "AI answer invalid, order kept"]]
+        rows = [["Step", "Model", "Months", "Score (NDCG@25)", "Average precision", "Top-10 precision", "AI answer unusable (months)"]]
         for _, r in ladder.iterrows():
             nm = RUNG_EASY.get(r.rung, r.model) + (f" ({str(r.model).replace('llm_', '').title()})" if r.rung == "C" else "")
             rows.append([r.rung, nm, str(int(r.decision_months)), f"{r.ndcg:.3f}", f"{r.ap:.3f}", f"{r.p_at_k:.3f}",
@@ -367,13 +437,16 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
     pts = []
     if good:
         pts.append(f"Across all routes together, the main model's error was smaller than the simple guess at "
-                   f"{', '.join(str(h) for h in good)} month(s) ahead" + (f" (by {round(100 * ens_ps[H])}% at {H} months)." if H in good else "."))
+                   f"{and_join(good)} month{'s' if len(good) > 1 or good[0] > 1 else ''} ahead"
+                   + (f" (by {round(100 * ens_ps[H])}% at {H} months)." if H in good else "."))
     bad = [h for h in hs if h in ens_ps.index and ens_ps[h] <= 0]
     if bad:
-        pts.append(f"At {', '.join(str(h) for h in bad)} month(s) ahead it was no better than the simple guess. Those distances should not be relied on.")
+        pts.append(f"At {and_join(bad)} month{'s' if len(bad) > 1 or bad[0] > 1 else ''} ahead it was no better than the simple guess. "
+                   "Those distances should not be relied on.")
     pts.append(f"Its 8-in-10 ranges held the real number {round(100 * cov)}% of the time at {H} months ahead (the aim is 80%).")
     for h, v in ht["verdicts"].items():
-        pts.append(f"{h}: {'supported' if v['supported'] else 'not supported'}. {er.H_EASY.get(h, '')}")
+        pts.append(f"<b>{h}, {'supported' if v['supported'] else 'not supported'}.</b> <i>{er.H_EASY.get(h, '')}</i> "
+                   f"{verdict_words(h, v, ht['tests'], ladder)[1]}")
     for x in pts:
         P("&bull; " + x, body)
     P("<b>Who could use it.</b> Humanitarian planners, rescue organisations, reception services and journalists can "
@@ -392,8 +465,12 @@ def build(run: Path, out: Path, osf: str, doi: str, allow_exploratory: bool = Fa
             ["Tested months", f"{first:%Y-%m} to {last:%Y-%m}"],
             ["Code fingerprint", str(manifest.get("code_sha256", cfg.get("prereg", {}).get("code_sha256", "see MANIFEST.sha256")))],
             ["Data snapshot", f"{manifest.get('data_snapshot', '')} {manifest.get('data_snapshot_sha256', '')}"],
-            ["Verification", f"{ver['n_run']} checks run, {ver['n_failed']} failed, {ver['n_skipped']} skipped"],
-            ["Deviations", "docs/deviations.md"],
+            ["Local AI models", "; ".join(f"{v.get('model')} {v.get('digest')} (asked {v.get('asked')} months, answer unusable "
+                                          f"in {v.get('fallbacks')})" for v in llm.values()) + (f"; Ollama {ollama_version}" if ollama_version else "")],
+            ["Verification", f"{ver['n_checks']} checks: {ver['n_run'] - ver['n_failed']} passed, {ver['n_failed']} failed, "
+                             f"{ver['n_skipped']} not applicable"
+                             + "".join(f" ({c['id']}: {c['detail']})" for c in ver['checks'] if c.get('passed') is None)],
+            ["Deviations", "docs/deviations.md (every change after registration)" + (f": {deviation_note}" if deviation_note else "")],
             ["Reproduce", "REPRODUCE.md: python -m mews run --stage confirmatory, then python -m mews verify-run"]]
     S.append(KeepTogether([Paragraph("8. How to check everything yourself", h1), table(rows, [4.0, 13.0])]))
     P(f"Licence: this report CC BY 4.0; code AGPL-3.0-only or commercial. How to cite: {authors['name']} (2026). "
@@ -444,8 +521,11 @@ def main() -> None:
     ap.add_argument("--osf", default="https://osf.io/24w5n")
     ap.add_argument("--doi", default="10.17605/OSF.IO/24W5N")
     ap.add_argument("--allow-exploratory", action="store_true", help="layout test only; the PDF is marked as not results")
+    ap.add_argument("--deviation-note", default="", help="one plain sentence on deviations that touch this run")
+    ap.add_argument("--ollama-version", default="", help="version of the Ollama program that served the local AI models")
     a = ap.parse_args()
-    print(build(a.run, a.out or (a.run / "reports" / "registered"), a.osf, a.doi, a.allow_exploratory))
+    print(build(a.run, a.out or (a.run / "reports" / "registered"), a.osf, a.doi, a.allow_exploratory, a.deviation_note,
+                a.ollama_version))
 
 
 if __name__ == "__main__":

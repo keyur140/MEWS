@@ -1,0 +1,329 @@
+{
+  "mcs": {
+    "CENTRAL_MED": {
+      "mcs": [
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf"
+      ],
+      "eliminated": [
+        {
+          "model": "ets",
+          "p": 0.0
+        },
+        {
+          "model": "seasonal_naive",
+          "p": 0.004
+        },
+        {
+          "model": "ensemble_no_weather",
+          "p": 0.029
+        },
+        {
+          "model": "climatology",
+          "p": 0.041
+        },
+        {
+          "model": "ensemble",
+          "p": 0.004
+        }
+      ],
+      "alpha": 0.1,
+      "n": 89
+    },
+    "EASTERN_MED": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf"
+      ],
+      "eliminated": [
+        {
+          "model": "seasonal_naive",
+          "p": 0.029
+        }
+      ],
+      "alpha": 0.1,
+      "n": 89
+    },
+    "UK_CHANNEL": {
+      "mcs": [
+        "ensemble",
+        "ensemble_no_weather",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf"
+      ],
+      "eliminated": [
+        {
+          "model": "seasonal_naive",
+          "p": 0.0
+        },
+        {
+          "model": "ets",
+          "p": 0.009
+        },
+        {
+          "model": "climatology",
+          "p": 0.063
+        }
+      ],
+      "alpha": 0.1,
+      "n": 67
+    },
+    "US_SOUTHWEST": {
+      "mcs": [
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "nb_glm",
+        "qrf"
+      ],
+      "eliminated": [
+        {
+          "model": "climatology",
+          "p": 0.014
+        },
+        {
+          "model": "seasonal_naive",
+          "p": 0.075
+        },
+        {
+          "model": "lgbm_quantile_single",
+          "p": 0.061
+        },
+        {
+          "model": "lgbm_quantile",
+          "p": 0.068
+        }
+      ],
+      "alpha": 0.1,
+      "n": 89
+    },
+    "WESTERN_BALKANS": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [],
+      "alpha": 0.1,
+      "n": 89
+    },
+    "WESTERN_MED": {
+      "mcs": [
+        "climatology",
+        "ensemble",
+        "ensemble_no_weather",
+        "ets",
+        "lgbm_quantile",
+        "lgbm_quantile_single",
+        "nb_glm",
+        "qrf",
+        "seasonal_naive"
+      ],
+      "eliminated": [],
+      "alpha": 0.1,
+      "n": 89
+    }
+  },
+  "robustness": {
+    "without_covid_months": {
+      "verdicts": {
+        "H1": true,
+        "H2": false,
+        "H3": false,
+        "H4": true,
+        "H5": false
+      },
+      "p_holm": {
+        "H1_UK_CHANNEL": 0.00019034426318009765,
+        "H1_CENTRAL_MED": 0.00020101855633581226,
+        "H1_EASTERN_MED": 0.00018161445953039697,
+        "H1_WESTERN_MED": 0.7117537608373793,
+        "H1_WESTERN_BALKANS": 0.03234890899717758,
+        "H1_US_SOUTHWEST": 0.06586543120356508,
+        "H2_POOLED": 1.0,
+        "H3_SEA": 1.0,
+        "H3_LAND": 0.008795047298603462,
+        "H4_ELASTICITY": 0.03482587064676617,
+        "H5_QWEN": 1.0,
+        "H5_LLAMA": 1.0
+      }
+    },
+    "drop_first_12_eval_months": {
+      "verdicts": {
+        "H1": true,
+        "H2": false,
+        "H3": false,
+        "H4": true,
+        "H5": false
+      },
+      "p_holm": {
+        "H1_UK_CHANNEL": 0.00020100329573022462,
+        "H1_CENTRAL_MED": 0.0023880707196366324,
+        "H1_EASTERN_MED": 0.03484746424965794,
+        "H1_WESTERN_MED": 1.0,
+        "H1_WESTERN_BALKANS": 0.02682477885398935,
+        "H1_US_SOUTHWEST": 0.03484746424965794,
+        "H2_POOLED": 1.0,
+        "H3_SEA": 1.0,
+        "H3_LAND": 0.0015665773891297666,
+        "H4_ELASTICITY": 0.03484746424965794,
+        "H5_QWEN": 1.0,
+        "H5_LLAMA": 1.0
+      }
+    },
+    "absolute_error_loss": {
+      "verdicts": {
+        "H1": false,
+        "H2": false,
+        "H3": false,
+        "H4": false,
+        "H5": false
+      },
+      "p_holm": {
+        "H1_UK_CHANNEL": 0.013478965519317019,
+        "H1_CENTRAL_MED": 0.2062547133683633,
+        "H1_EASTERN_MED": 0.22224348609287714,
+        "H1_WESTERN_MED": 0.3953517001205001,
+        "H1_WESTERN_BALKANS": 0.1319522828757888,
+        "H1_US_SOUTHWEST": 0.16155102165285218,
+        "H2_POOLED": 1.0,
+        "H3_SEA": 1.0,
+        "H3_LAND": 0.09191530378267712,
+        "H4_ELASTICITY": 0.05472636815920398,
+        "H5_QWEN": 1.0,
+        "H5_LLAMA": 1.0
+      }
+    }
+  },
+  "seed_stability": [
+    {
+      "corridor": "CENTRAL_MED",
+      "mean": 1365.6009110030996,
+      "std": 0.38464478944484537,
+      "min": 1365.328926064135,
+      "max": 1365.872895942064,
+      "cv_pct": 0.02816670568579991
+    },
+    {
+      "corridor": "EASTERN_MED",
+      "mean": 1062.4328275854195,
+      "std": 5.361470685350887,
+      "min": 1058.641695306675,
+      "max": 1066.223959864164,
+      "cv_pct": 0.504640909631515
+    },
+    {
+      "corridor": "UK_CHANNEL",
+      "mean": 534.9702022122674,
+      "std": 1.276981739069596,
+      "min": 534.0672397651199,
+      "max": 535.8731646594149,
+      "cv_pct": 0.2387014704349665
+    },
+    {
+      "corridor": "US_SOUTHWEST",
+      "mean": 28266.737600184264,
+      "std": 538.1045558658423,
+      "min": 27886.24021974415,
+      "max": 28647.234980624376,
+      "cv_pct": 1.9036670006882381
+    },
+    {
+      "corridor": "WESTERN_BALKANS",
+      "mean": 1226.2458918659684,
+      "std": 30.718470507887897,
+      "min": 1204.5246530621619,
+      "max": 1247.9671306697749,
+      "cv_pct": 2.505082439961846
+    },
+    {
+      "corridor": "WESTERN_MED",
+      "mean": 462.90972096525354,
+      "std": 0.08480023733496857,
+      "min": 462.8497581423877,
+      "max": 462.9696837881193,
+      "cv_pct": 0.01831895799425948
+    }
+  ],
+  "pit": [
+    {
+      "model": "climatology",
+      "n": 554,
+      "share_below_0.1": 0.07942238267148015,
+      "share_above_0.9": 0.2509025270758123,
+      "chi2_descriptive": 211.6317689530686
+    },
+    {
+      "model": "ensemble",
+      "n": 554,
+      "share_below_0.1": 0.06498194945848375,
+      "share_above_0.9": 0.039711191335740074,
+      "chi2_descriptive": 81.81227436823104
+    },
+    {
+      "model": "ensemble_no_weather",
+      "n": 554,
+      "share_below_0.1": 0.0631768953068592,
+      "share_above_0.9": 0.04332129963898917,
+      "chi2_descriptive": 102.71480144404332
+    },
+    {
+      "model": "ets",
+      "n": 527,
+      "share_below_0.1": 0.0777988614800759,
+      "share_above_0.9": 0.06451612903225806,
+      "chi2_descriptive": 103.30360531309296
+    },
+    {
+      "model": "lgbm_quantile",
+      "n": 554,
+      "share_below_0.1": 0.0812274368231047,
+      "share_above_0.9": 0.11010830324909747,
+      "chi2_descriptive": 32.281588447653434
+    },
+    {
+      "model": "lgbm_quantile_single",
+      "n": 533,
+      "share_below_0.1": 0.0825515947467167,
+      "share_above_0.9": 0.1726078799249531,
+      "chi2_descriptive": 50.35834896810507
+    },
+    {
+      "model": "nb_glm",
+      "n": 554,
+      "share_below_0.1": 0.06498194945848375,
+      "share_above_0.9": 0.09927797833935018,
+      "chi2_descriptive": 24.339350180505416
+    },
+    {
+      "model": "qrf",
+      "n": 554,
+      "share_below_0.1": 0.06498194945848375,
+      "share_above_0.9": 0.09566787003610108,
+      "chi2_descriptive": 46.794223826714806
+    },
+    {
+      "model": "seasonal_naive",
+      "n": 554,
+      "share_below_0.1": 0.1552346570397112,
+      "share_above_0.9": 0.0740072202166065,
+      "chi2_descriptive": 61.70397111913357
+    }
+  ]
+}
