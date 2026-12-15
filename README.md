@@ -157,6 +157,8 @@ individual people. See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 Every number above is read from the run files by `tools/readme_results.py`; nothing is typed by hand. Full tables: [results/confirmatory_20261215](results/confirmatory_20261215). Practice results on 2014 to 2018 are kept below for comparison.
 <!-- CONFIRMATORY:END -->
 
+> **Check made after the run (issue 29):** the UK file in the frozen data stops on 30 October 2026, so the last UK month of the registered data had 30 of its 31 days (2,673 people; 2,932 with the last day). Re-scored with the full month, all 12 test decisions and all five answers stay the same: [sensitivity check](results/confirmatory_20261215/sensitivity_uk_oct2026.md), [deviations](docs/deviations.md).
+
 ## Results so far (practice years 2014 to 2018, not findings)
 
 <!-- RESULTS:START -->
