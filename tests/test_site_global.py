@@ -55,3 +55,14 @@ def test_page_shows_the_sealed_issue_unchanged(tmp_path):
     assert stored["months"][0] == stored["first"] and len(stored["months"]) == 12 and stored["final"] == "2028-06-01"
     assert stored["scores"] == [] and d["osf_url"].startswith("https://osf.io/")
     assert not lg.verify_issue(live / "practice" / "2026-12")          # building the page changed nothing in the issue
+
+
+def test_osf_summary_of_a_study2_issue_is_read_from_the_sealed_files(tmp_path):
+    import osf_register_issue as o
+    d = lg.seal(_fc(), "2026-12", True, {"primary_model": "g_flat", "newest_data_month_by_route": {"UK_CHANNEL": "2026-11", "DARIEN_GAP": "2026-10"},
+                                         "routes_missing": ["MEXICO_SOUTHERN"], "snapshot": "SNAP", "snapshot_sha256": "abc123"}, base=tmp_path)
+    s, root = o.summary_study2(d, "2026-12", True)
+    assert root == (d / "ISSUE_ROOT.txt").read_text().strip().split(": ")[-1] and root in s
+    assert "10.17605/OSF.IO/4TH9D" in s and "data up to 2026-11" in s and "MEXICO_SOUTHERN" in s and "abc123" in s and "never counted" in s
+    assert not any(c in s for c in "<>&")                              # OSF would store these characters differently
+    assert o.title_for("2026-12", True, True) != o.title_for("2026-12", True) and "10 routes" in o.title_for("2027-01", False, True)

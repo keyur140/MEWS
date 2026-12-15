@@ -10,7 +10,9 @@
 #      down for a few days does not cost a route its month; from the 21st it seals what there is and lists the
 #      missing routes. A sealed month is never made again;
 #   5. scores every sealed forecast that is old enough (vintage rule: data fetched on or after T + 3 months);
-#   6. updates the ledger, rebuilds the public page of the worldwide routes (site/global/) and commits the small
+#   6. registers every sealed issue on OSF as its own public registration (the author's choice, 15 December 2026;
+#      tools/osf_register_issue.py --study2; needs the repository secret OSF_TOKEN, otherwise it only warns);
+#   7. updates the ledger, rebuilds the public page of the worldwide routes (site/global/) and commits the small
 #      public record; the page is then deployed with the rest of site/.
 name: live-global-monthly
 
@@ -116,6 +118,24 @@ jobs:
         run: |
           python global/live_global.py score --targets work/global/targets.csv --fetched "$(date -u +%Y-%m-%d)"
           python global/live_global.py ledger
+      - name: Register every sealed issue on OSF (each as its own public registration; needs the secret OSF_TOKEN)
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        env:
+          OSF_TOKEN: ${{ secrets.OSF_TOKEN }}
+        run: |
+          todo=""
+          for d in live/global/issues/* live/global/practice/*; do
+            [ -f "$d/SHA256SUMS" ] || continue
+            if [ -f "${d}_osf_registration.json" ] && grep -q '"registration"' "${d}_osf_registration.json"; then continue; fi
+            todo="$todo $d"
+          done
+          if [ -z "$todo" ]; then echo "Every sealed issue has its OSF registration."; exit 0; fi
+          if [ -z "$OSF_TOKEN" ]; then echo "::warning::Repository secret OSF_TOKEN is not set. Not registered on OSF yet:$todo"; exit 0; fi
+          for d in $todo; do
+            p=""; case "$d" in live/global/practice/*) p="--practice";; esac
+            # the tool asks OSF first whether this issue (same title and seal) is already registered, so it never registers twice
+            python tools/osf_register_issue.py "$d" --study2 $p || echo "::warning::OSF registration of $d failed; the next run this month tries again"
+          done
       - name: Build the public page of the worldwide routes (site/global)
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
         run: python tools/build_site_global.py --recent work/global/targets.csv

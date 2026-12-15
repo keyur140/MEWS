@@ -31,7 +31,10 @@ workflows and the documents.
   Expert views; Now cards with the official numbers and the sealed forecast, track record, ledger, the 12 issues of the
   test, proof). Built only from the sealed public files, rebuilt and deployed by the monthly routine, linked from the
   main page. Test added.
-- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 75 tests. Issues 31 to 35 added.
+- **OSF record of every study-2 issue** (the author's choice): the monthly routine registers each sealed issue on OSF
+  as its own public registration (`tools/osf_register_issue.py --study2`), starting with the December practice issue.
+- `docs/LIVE_PROTOCOL.md`, `REPRODUCE.md`, `docs/deviations.md` and the wiki quick start now cover study 2.
+- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 76 tests. Issues 31 to 35 added.
 
 ## Registered results and live routine (2026-12-15), code still 0.2.5
 

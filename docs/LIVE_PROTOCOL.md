@@ -142,3 +142,32 @@ not fit a free runner. Live issues keep the order of the boosting step and say s
 
 **One-time setup (the author):** repository Settings, Pages, Source "GitHub Actions". To check everything
 without making an issue: Actions tab, "live-monthly", "Run workflow" with "dry run" ticked (the default).
+
+## Study 2: the worldwide routes (registered 15 December 2026, https://osf.io/4th9d)
+
+> **In easy words:** the 10 worldwide routes have their own registered plan and their own monthly routine. It works
+> like the routine above: download, seal, publish at once, check 3 months later. Its 12 issues of 2027 are the
+> registered test of study 2; after that the monthly issues simply continue.
+
+The rules are in the registered plan, `global/prereg/preregistration_study2.md` (sections 3.2, 5.1, 5.3, 5.4 and 5.6).
+In short:
+
+| Rule | Study 2 |
+|---|---|
+| Routine | `.github/workflows/live-global-monthly.yml`, on the 11th, 16th, 21st and 26th at 06:00 UTC (one day after the study-1 routine) |
+| May it run? | only if `global/config/study2_lock.yaml` holds the OSF link and the running code has the registered fingerprint `7e849673...ab4a` (`python global/live_global.py ready`) |
+| Which month | an issue is sealed only inside its own month (UTC) and only once; a missed month stays missed and is reported |
+| All routes or some | on the 11th and 16th an issue is sealed only if all 10 scored routes have a fresh forecast; from the 21st it is sealed with the routes available, and the missing ones are listed |
+| Complete months only | the same rule as above (unfinished month, UK daily file, newest months shown as 0); months left out are listed in the issue |
+| What is sealed | `live/global/issues/YYYY-MM/`: forecasts of all eight models at 1, 3, 6, 12 and 24 months, the manifest (data snapshot and its fingerprint, code fingerprint, routes expected and missing, months left out), `SHA256SUMS` and `ISSUE_ROOT.txt`; committed at once |
+| OSF record | each sealed issue is also registered on OSF as its own public registration, linked to the study-2 registration (the author's choice, 15 December 2026; `tools/osf_register_issue.py --study2`; needs the repository secret `OSF_TOKEN`; the record is `live/global/<kind>/YYYY-MM_osf_registration.json`). If OSF reports an archiving error for one, delete that record file and the next run registers it again |
+| Practice | a month before the first scored issue (December 2026) goes to `live/global/practice/` and is never counted |
+| Scoring | a forecast for month T is scored only with data fetched on or after the first day of T + 3 months; the first score is kept (`live/global/scores.csv`) |
+| The test | `python global/live_global.py test`: issues 2027-01 to 2027-12, 3 months ahead, run once on or after 2028-06-01 (`--interim` gives a labelled preview) |
+| Public page | https://keyur140.github.io/MEWS/global/ (`tools/build_site_global.py`), rebuilt and deployed by the routine; linked from the main page |
+| Ledger | `live/global/LEDGER.csv`: every issue with its seal, and whether the seal still checks |
+
+Commands by hand: `python global/run_study2.py fetch`, `python global/run_study2.py prepare data/raw/SNAPSHOT work/global`,
+`python global/live_global.py issue --month YYYY-MM --targets work/global/targets.csv --panel work/global/panel.csv`,
+`python global/live_global.py verify`, `python global/live_global.py score --targets work/global/targets.csv --fetched YYYY-MM-DD`,
+`python global/live_global.py ledger`, `python tools/build_site_global.py --recent work/global/targets.csv`.

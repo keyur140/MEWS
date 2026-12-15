@@ -47,7 +47,7 @@ timeline
 | See this month's forecasts and every past check | **[LIVE PAGE](https://keyur140.github.io/MEWS/)** · [[Live page and ledger|Live-page]] |
 | See what the practice runs showed | [[Results so far|Results-so-far]] |
 | Understand the registered study | [[Study 1: six routes, registered|Study-1]] |
-| Follow the worldwide version | [[Study 2: one worldwide model, 10 routes|Study-2-global]] |
+| Follow the worldwide version | **[Worldwide live page](https://keyur140.github.io/MEWS/global/)** · [[Study 2: one worldwide model, 10 routes|Study-2-global]] |
 | Know why it matters | [[Impact|Impact]] |
 | Run it myself | [[Quick start|Quick-start]] |
 | Cite it | [[How to cite|How-to-cite]] |
