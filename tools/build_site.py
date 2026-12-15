@@ -160,7 +160,9 @@ def apply_now_issue(data: dict, issue: Path) -> None:
         data["pairs_made"] = od["origin"].max().strftime("%Y-%m") if len(od) else None
     root = (issue / "ISSUE_ROOT.txt").read_text().split("SHA-256 of SHA256SUMS:")[-1].strip()
     data["now_issue"] = {"month": issue.name, "practice": bool(man.get("practice")), "root": root,
-                         "sealed": man["sealed_utc"][:16].replace("T", " "), "data_to": man.get("newest_data_month")}
+                         "sealed": man["sealed_utc"][:16].replace("T", " "), "data_to": man.get("newest_data_month"),
+                         "left_out": [[x["route"], x["month"], "in progress" if "daily file" in x["reason"] else "shown as 0, not reported yet"]
+                                      for x in man.get("months_left_out") or []]}
 
 
 def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = None, results_run: Path | None = None,

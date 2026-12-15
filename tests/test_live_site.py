@@ -109,3 +109,55 @@ def test_monthly_plan_practice_then_counted(tmp_path):
     assert live_issue.plan("2027-01", base, first="2027-01")[0] == "live"
     (base / "issues" / "2027-01").mkdir(parents=True)
     assert live_issue.plan("2027-01", base, first="2027-01")[0] == "none"
+
+
+def _uk_daily(folder: Path, last_day: str, daily: bool = True) -> None:
+    folder.mkdir(parents=True)
+    d = pd.date_range("2026-01-01", last_day, freq="D" if daily else "MS")
+    pd.DataFrame({"Date": d.strftime("%Y-%m-%d"), "Migrants arrived": 10}).to_csv(folder / "small_boats.csv", index=False)
+
+
+def test_complete_months_only(tmp_path):
+    """Issue 30, the author's rule: a route's newest month is left out while it is not complete yet."""
+    snap = tmp_path / "snap"
+    _uk_daily(snap / "uk_small_boats", "2026-12-10")
+    m = lambda a, b: pd.date_range(a, b, freq="MS")  # noqa: E731
+    t = pd.concat([
+        pd.DataFrame({"corridor": "UK_CHANNEL", "month": m("2026-01-01", "2026-12-01"), "crossings": 300.0}),
+        pd.DataFrame({"corridor": "WESTERN_MED", "month": m("2025-09-01", "2026-10-01"), "crossings": [500.0] * 12 + [0.0, 0.0]}),
+        pd.DataFrame({"corridor": "EASTERN_MED", "month": m("2025-10-01", "2026-10-01"), "crossings": [500.0, 0.0] + [500.0] * 10 + [0.0]}),
+        pd.DataFrame({"corridor": "WESTERN_BALKANS", "month": m("2026-04-01", "2026-10-01"), "crossings": [50.0] * 6 + [0.0]}),
+    ], ignore_index=True)
+    out, left = live_issue.complete_months(t, snap)
+    assert [(x["route"], x["month"]) for x in left] == [("UK_CHANNEL", "2026-12"), ("WESTERN_MED", "2026-09"), ("WESTERN_MED", "2026-10")]
+    assert "10 of 31 days" in left[0]["reason"] and left[0]["value_as_published"] == 300
+    newest = out.groupby("corridor")["month"].max().dt.strftime("%Y-%m").to_dict()
+    assert newest == {"UK_CHANNEL": "2026-11", "WESTERN_MED": "2026-08", "EASTERN_MED": "2026-10", "WESTERN_BALKANS": "2026-10"}
+    # a zero with another zero among the 12 months before, or with less than 12 months before, is kept as published
+    assert out[(out["corridor"] == "EASTERN_MED") & (out["month"] == "2026-10-01")]["crossings"].iloc[0] == 0
+    # a daily file that reaches the last day of the month keeps that month; a monthly file is not a daily source
+    snap2, snap3 = tmp_path / "snap2", tmp_path / "snap3"
+    _uk_daily(snap2 / "uk_small_boats", "2026-11-30")
+    _uk_daily(snap3 / "uk_small_boats", "2026-12-01", daily=False)
+    uk = t[t["corridor"] == "UK_CHANNEL"]
+    assert live_issue.complete_months(uk[uk["month"] <= "2026-11-01"], snap2)[1] == []
+    assert live_issue.complete_months(uk, snap3)[1] == [] and live_issue.complete_months(uk, None)[1] == []
+
+
+def test_seal_lists_left_out_months_and_scoring_waits_for_complete_months(tmp_path):
+    run = _run(tmp_path, stage="confirmatory", last="2027-02-01")
+    lo = [{"route": "A", "month": "2027-03", "value_as_published": 0, "reason": "shown as 0 ..."}]
+    d = live_issue.seal(run, "2027-03", base=tmp_path / "live", left_out=lo)
+    man = json.loads((d / "issue_manifest.json").read_text())
+    assert man["months_left_out"] == lo and man["complete_months_rule"].startswith("complete months only")
+    d2 = live_issue.seal(run, "2027-04", practice=True, base=tmp_path / "live")
+    assert json.loads((d2 / "issue_manifest.json").read_text())["complete_months_rule"].startswith("not applied")
+    t = tmp_path / "targets.csv"
+    months = pd.date_range("2026-03-01", "2027-03-01", freq="MS")
+    pd.DataFrame({"corridor": "A", "month": months, "crossings": [120.0] * 12 + [0.0]}).to_csv(t, index=False)
+    r = live_issue.score(t, "2027-06-01", base=tmp_path / "live")
+    assert r.empty or not (r["target_month"].astype(str).str.startswith("2027-03")).any()  # March shows 0: not reported yet
+    pd.DataFrame({"corridor": "A", "month": list(months) + [pd.Timestamp("2027-04-01")],
+                  "crossings": [120.0] * 12 + [150.0, 160.0]}).to_csv(t, index=False)
+    r = live_issue.score(t, "2027-07-01", base=tmp_path / "live")
+    assert (r["target_month"].astype(str).str.startswith("2027-03") & (r["y"] == 150.0)).any()

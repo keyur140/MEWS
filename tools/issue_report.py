@@ -89,6 +89,17 @@ def markdown(folder: Path, d: dict) -> str:
         fl = ew[ew["flag"].astype(str).str.lower() == "true"]
         L.append(f"- Early-warning list: **{fl['corridor'].nunique()}** of {ew['corridor'].nunique()} origin-to-destination pairs "
                  "flagged as a possible surge (above that pair's own surge line) in the next 6 to 24 months.")
+    lo = man.get("months_left_out") or []
+    if lo:
+        L += ["", "## Months left out because they were not complete yet", "",
+              "The rule of complete months (chosen by the author before the first counted issue): a route's newest month is "
+              "left out while it is still in progress, or while it shows 0 after 12 months above 0 (not reported yet). That "
+              "route's forecasts then start from its newest complete month.", "",
+              "| Route | Month | Number as published | Why it was left out |", "|---|---|---|---|"]
+        for x in lo:
+            v = x.get("value_as_published")
+            L.append(f"| {ROUTES.get(x['route'], x['route'])} | {pd.Timestamp(x['month'] + '-01'):%B %Y} | "
+                     f"{'' if v is None else n0(v)} | {x['reason']} |")
     L += ["", "## Seal", "", "| Item | Value |", "|---|---|",
           f"| SHA-256 of SHA256SUMS (the seal) | `{d['root']}` |",
           f"| Code fingerprint (the registered code) | `{man['code_sha256']}` |",
@@ -207,6 +218,14 @@ def pdf(folder: Path, d: dict, md_text: str, out: Path, run: Path | None) -> Pat
     if practice:
         S.append(Paragraph("<b>Practice issue.</b> This rehearses the monthly routine from start to end and is never counted. "
                            "Counted issues start in January 2027, the month after the registered test.", warn))
+    lo = man.get("months_left_out") or []
+    if lo:
+        items = "; ".join(f"{ROUTES.get(x['route'], x['route'])} {pd.Timestamp(x['month'] + '-01'):%B %Y} "
+                          f"({'still in progress in the daily file' if 'daily file' in x['reason'] else 'shown as 0, not reported yet'})"
+                          for x in lo)
+        S.append(Paragraph(f"<b>Months left out because they were not complete yet:</b> {items}. Those routes' forecasts start "
+                           "from their newest complete month (the rule of complete months, chosen by the author before the first "
+                           "counted issue).", warn))
     S.append(Image(str(fan), width=16 * cm, height=16 * cm * 6.4 / 7.4))
     S.append(Paragraph("Dark line: the sealed middle forecast; shaded: its 8-in-10 range (the 95-in-100 range is in the table)"
                        + ("; orange: the real numbers of the last three years (context only, from the run's panel)." if hist is not None else "."), small))

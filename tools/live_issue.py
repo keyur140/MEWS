@@ -22,6 +22,13 @@
       Says whether the live stage may start (exit code 0) or why not (exit code 3). With --month, also whether that
       month may get a counted issue. Used by the monthly workflow.
 
+Complete months only (issue 30; the author's rule, chosen on 15 December 2026 before the first counted issue): a
+route's newest month is left out of an issue if it is not complete yet, that is (1) still in progress, or not covered
+to its last day, in a source made of daily rows (UK small boats), or (2) shown as exactly 0 while each of the 12
+months before it is above 0 (a month the country has not reported yet). Every left-out month is listed in the issue
+(issue_manifest.json, "months_left_out") and in its report. The same rule is applied to the numbers used for scoring.
+The registered code itself is unchanged: the rule trims the input table before the registered pipeline reads it.
+
 Refuses to make a counted issue before the study is registered on OSF, the registered (confirmatory)
 run exists, and the code fingerprint equals the registered one. Counted issues start the month after the
 registered test (docs/LIVE_PROTOCOL.md, order of the study, step 4); an earlier month can only be a practice issue.
@@ -56,7 +63,93 @@ def issue_dir(month: str, practice: bool, base: Path = LIVE) -> Path:
     return base / ("practice" if practice else "issues") / month
 
 
-def seal(run: Path, month: str, practice: bool = False, base: Path = LIVE) -> Path:
+DAILY_SOURCES = {"UK_CHANNEL": "uk_small_boats"}  # routes whose monthly totals are sums of daily rows (raw snapshot folder)
+ZERO_LOOKBACK = 12  # months before a newest zero that must all be above 0 for the zero to count as "not reported yet"
+RULE = "complete months only (issue 30; docs/LIVE_PROTOCOL.md)"
+
+
+def daily_last_day(folder: Path) -> pd.Timestamp | None:
+    """Newest date of the daily table that the harmoniser uses for a source: the same choice as the registered
+    parse_uk (the readable table with the most rows that have a date and an arrivals number). None when the folder
+    is missing or its table is not daily (one row per month), so the rule does not apply."""
+    from mews.data.harmonise import _header_at, _read_any  # registered readers, used unchanged
+    if not folder.exists():
+        return None
+    best = None
+    for f in sorted(folder.glob("*")):
+        if f.suffix.lower() not in (".ods", ".xlsx", ".csv"):
+            continue
+        try:
+            sheets = _read_any(f)
+        except Exception:  # noqa: BLE001  (the harmoniser reports unreadable files itself)
+            continue
+        for sname, raw in sheets.items():
+            df = _header_at(raw, r"^date$") if sname != "csv" else raw
+            if df is None:
+                continue
+            cols = {c.lower(): c for c in df.columns}
+            dcol = cols.get("date")
+            vcol = next((cols[c] for c in cols if re.search(r"migrants|people|arriv", c)), None)
+            if not dcol or not vcol:
+                continue
+            d = pd.to_datetime(df[dcol], errors="coerce")
+            v = pd.to_numeric(df[vcol], errors="coerce")
+            d = d[d.notna() & v.notna()]
+            if len(d) and (best is None or len(d) > best[0]):
+                best = (len(d), d)
+    if best is None:
+        return None
+    d = best[1]
+    if d.dt.to_period("M").value_counts().median() <= 1:  # one row per month: not a daily table
+        return None
+    return d.max().normalize()
+
+
+def complete_months(targets: pd.DataFrame, snapshot: Path | None) -> tuple[pd.DataFrame, list[dict]]:
+    """Leave out each route's newest months that are not complete yet (see the module notes). Returns the trimmed
+    table and one record per left-out month."""
+    t = targets.copy()
+    t["month"] = pd.to_datetime(t["month"])
+    left: list[dict] = []
+    drop = pd.Series(False, index=t.index)
+    for route, folder in DAILY_SOURCES.items():  # (1) month in progress in a daily source
+        last = daily_last_day(snapshot / folder) if snapshot is not None else None
+        if last is None:
+            continue
+        sel = (t["corridor"] == route) & (t["month"] + pd.offsets.MonthEnd(0) > last)
+        for i in t.index[sel]:
+            m = t.at[i, "month"]
+            covered = max(0, (last - m).days + 1)
+            left.append({"route": route, "month": f"{m:%Y-%m}", "value_as_published": _num(t.at[i, "crossings"]),
+                         "reason": f"not complete in the daily file, which ends on {last:%Y-%m-%d} ({covered} of {m.days_in_month} days)"})
+        drop |= sel
+    t = t[~drop]
+    keep = []
+    for route, g in t.groupby("corridor", sort=True):  # (2) newest months shown as 0 after 12 months above 0
+        s = g.dropna(subset=["crossings"]).sort_values("month")
+        zeros = []
+        for _, r in s[::-1].iterrows():
+            if r["crossings"] != 0:
+                break
+            zeros.append(r["month"])
+        if zeros:
+            first = min(zeros)
+            before = s[(s["month"] < first) & (s["month"] >= first - pd.DateOffset(months=ZERO_LOOKBACK))]
+            if len(before) == ZERO_LOOKBACK and (before["crossings"] > 0).all():
+                for m in sorted(zeros):
+                    left.append({"route": route, "month": f"{m:%Y-%m}", "value_as_published": 0,
+                                 "reason": f"shown as 0 while each of the {ZERO_LOOKBACK} months before is above 0: not reported yet"})
+                g = g[~g["month"].isin(zeros)]
+        keep.append(g)
+    out = pd.concat(keep).sort_index() if keep else t
+    return out, sorted(left, key=lambda x: (x["route"], x["month"]))
+
+
+def _num(x):
+    return None if pd.isna(x) else (int(x) if float(x).is_integer() else float(x))
+
+
+def seal(run: Path, month: str, practice: bool = False, base: Path = LIVE, left_out: list[dict] | None = None) -> Path:
     out = issue_dir(month, practice, base)
     if out.exists():
         raise SystemExit(f"{out} already exists: a sealed issue is never made again or changed")
@@ -77,6 +170,8 @@ def seal(run: Path, month: str, practice: bool = False, base: Path = LIVE) -> Pa
         "code_sha256": man["code_sha256"], "data_snapshot_sha256": man.get("data_snapshot_sha256"),
         "newest_data_month": f"{last:%Y-%m}", "forecast_rows": int(len(fc)),
         "newest_data_month_by_route": {c: f"{t:%Y-%m}" for c, t in fc.groupby("corridor")["origin"].max().items()},
+        "complete_months_rule": RULE if left_out is not None else "not applied (sealed from an existing run)",
+        "months_left_out": left_out if left_out is not None else [],
         "note": "Aggregate monthly totals per route or country pair only. PRACTICE issues are never counted." if practice
                 else "Aggregate monthly totals per route or country pair only."}, indent=1), encoding="utf-8")
     names = sorted(p.name for p in out.iterdir())
@@ -104,10 +199,17 @@ def all_issues(base: Path = LIVE) -> list[Path]:
     return sorted(p for k in ("issues", "practice") if (base / k).exists() for p in (base / k).iterdir() if (p / "SHA256SUMS").exists())
 
 
-def score(targets_csv: Path, fetched: str, base: Path = LIVE) -> pd.DataFrame:
+def score(targets_csv: Path, fetched: str, base: Path = LIVE, snapshot: Path | None = None) -> pd.DataFrame:
     """Vintage rule: target month T is scored only with data fetched on or after the first day of T + 3 months.
-    The first valid score of a forecast is kept and never replaced."""
+    The first valid score of a forecast is kept and never replaced. Months that are not complete yet (the rule of
+    complete months) are not used; they are scored at a later run once complete."""
     t = pd.read_csv(targets_csv, parse_dates=["month"])
+    if snapshot is None:
+        guess = ROOT / "data" / "raw" / targets_csv.resolve().parent.name
+        snapshot = guess if guess.exists() else None
+    t, left = complete_months(t, snapshot)
+    for x in left:
+        print(f"not scored yet (not complete): {x['route']} {x['month']}: {x['reason']}")
     actual = t.set_index(["corridor", "month"])["crossings"]
     fetched_d = pd.Timestamp(fetched)
     out_dir = base / "scores"
@@ -238,8 +340,23 @@ def make_issue(month: str, snapshot: Path | None, practice: bool, use_llm: bool)
     pipeline.check_stage = check_live
     _Run = pipeline.Run
     pipeline.Run = lambda stage, cfg, snap, synthetic, label="": _Run(stage, cfg, snap, synthetic, "_".join(x for x in ("live", month, label) if x))
-    run = pipeline.run(stage="confirmatory", snapshot=snapshot.resolve() if snapshot else None, use_llm=None if use_llm else False)
-    return seal(Path(run), month, practice)
+    snap = snapshot.resolve() if snapshot else pipeline.latest_snapshot()
+    if snap is None:
+        raise SystemExit("no data snapshot: run `python -m mews fetch` first")
+    left_out: list[dict] = []
+    _load = pipeline.load_processed
+
+    def load_complete(proc):  # complete months only: trim the input table before the registered code reads it
+        tables = _load(proc)
+        if "targets" in tables:
+            tables["targets"], lo = complete_months(tables["targets"], snap)
+            left_out[:] = lo
+            for x in lo:
+                print(f"left out (not complete yet): {x['route']} {x['month']}: {x['reason']}")
+        return tables
+    pipeline.load_processed = load_complete
+    run = pipeline.run(stage="confirmatory", snapshot=snap, use_llm=None if use_llm else False)
+    return seal(Path(run), month, practice, left_out=left_out)
 
 
 def main() -> int:
