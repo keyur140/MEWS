@@ -27,7 +27,7 @@ and every forecast checked in public.</p>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
 <a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
 <a href="https://osf.io/4th9d"><img alt="Study 2 OSF preregistration: osf.io/4th9d" src="https://img.shields.io/badge/study%202%20OSF%20preregistered-osf.io%2F4th9d-2a9d8f"></a>
-<img alt="Tests: 76 passing" src="https://img.shields.io/badge/tests-76%20passing-0ca30c">
+<img alt="Tests: 77 passing" src="https://img.shields.io/badge/tests-77%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>
@@ -113,7 +113,7 @@ individual people. See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 | EU: Western Balkans | 74% better | 58% better | 47% better | 17% better | 40% better | 90% |
 | EU: Western Mediterranean | 48% better | 29% better | 11% better | 30% worse | 18% worse | 92% |
 
-**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better):
+**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better) Every model on every route and every horizon, for both studies: **[BENCHMARKS.md](BENCHMARKS.md)**.
 
 | Model | 1 mo | 3 mo | 6 mo | 12 mo | 24 mo | Inside 8-in-10 range (3 mo) | Inside 95-in-100 range (3 mo) | Surge Brier (3 mo) |
 |---|---|---|---|---|---|---|---|---|
@@ -487,7 +487,7 @@ The practice numbers are **not findings**. The author has seen those years; only
 
 ![Worldwide model against each route's own model](global/results/dev_all_years_20261215/figures/worldwide_vs_own_model.png)
 
-Full tables, the colour report (PDF) and every figure: [global/results/dev_all_years_20261215](global/results/dev_all_years_20261215).
+Full tables, the colour report (PDF) and every figure: [global/results/dev_all_years_20261215](global/results/dev_all_years_20261215). All eight models on every route and horizon: [BENCHMARKS.md](BENCHMARKS.md#study-2-development-back-test-2014-to-2026-not-findings-forecasts-on-10-routes).
 
 ### Honest limits, said before the test
 
