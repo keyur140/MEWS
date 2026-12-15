@@ -1,0 +1,36 @@
+{
+ "issue_month": "2026-12",
+ "practice": true,
+ "sealed_utc": "2026-12-15T09:49:44.800660+00:00",
+ "run_id": "20261215T091849Z_confirmatory_live_2026-12",
+ "stage": "confirmatory",
+ "synthetic_data": false,
+ "code_sha256": "e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659",
+ "data_snapshot_sha256": "f420a5261de09aec28112fe54bfec9674daff514a21aa79d46179f55e3ded4de",
+ "newest_data_month": "2026-11",
+ "forecast_rows": 30,
+ "newest_data_month_by_route": {
+  "CENTRAL_MED": "2026-10",
+  "EASTERN_MED": "2026-10",
+  "UK_CHANNEL": "2026-11",
+  "US_SOUTHWEST": "2026-11",
+  "WESTERN_BALKANS": "2026-10",
+  "WESTERN_MED": "2026-09"
+ },
+ "complete_months_rule": "complete months only (issue 30; docs/LIVE_PROTOCOL.md)",
+ "months_left_out": [
+  {
+   "route": "UK_CHANNEL",
+   "month": "2026-12",
+   "value_as_published": 1653,
+   "reason": "not complete in the daily file, which ends on 2026-12-10 (10 of 31 days)"
+  },
+  {
+   "route": "WESTERN_MED",
+   "month": "2026-10",
+   "value_as_published": 0,
+   "reason": "shown as 0 while each of the 12 months before is above 0: not reported yet"
+  }
+ ],
+ "note": "Aggregate monthly totals per route or country pair only. PRACTICE issues are never counted."
+}
