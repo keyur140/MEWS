@@ -2,7 +2,7 @@
 
 **Author:** KEYUR SHAILESHKUMAR PATEL · ORCID https://orcid.org/0009-0008-5261-043X · KP26 Research Lab, London, UK  
 **Issue:** 2026-12, PRACTICE issue (never counted) · newest data month 2026-11 · sealed 2026-12-15 09:49 UTC  
-**Preregistration:** https://doi.org/10.17605/OSF.IO/24W5N
+**Preregistration:** https://doi.org/10.17605/OSF.IO/24W5N · **This issue on OSF:** https://osf.io/hzkad/
 
 *Made by `tools/issue_report.py` from the sealed files. Every number below comes from this issue's files; nothing is typed by hand.*
 
@@ -38,7 +38,7 @@ The rule of complete months (chosen by the author before the first counted issue
 | Data snapshot fingerprint | `f420a5261de09aec28112fe54bfec9674daff514a21aa79d46179f55e3ded4de` |
 | Run | `20261215T091849Z_confirmatory_live_2026-12` |
 | GitHub release | [practice-2026-12](https://github.com/keyur140/MEWS/releases/tag/practice-2026-12) |
-| OSF registration | listed here once registered |
+| OSF registration | https://osf.io/hzkad/ |
 
 Check it yourself: download the release zip, unzip it and run `sha256sum -c SHA256SUMS` inside the folder, or run `python tools/live_issue.py verify` in the repository.
 

@@ -27,7 +27,7 @@ and every forecast checked in public.</p>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
 <a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
 <a href="https://osf.io/4th9d"><img alt="Study 2 OSF preregistration: osf.io/4th9d" src="https://img.shields.io/badge/study%202%20OSF%20preregistered-osf.io%2F4th9d-2a9d8f"></a>
-<img alt="Tests: 77 passing" src="https://img.shields.io/badge/tests-77%20passing-0ca30c">
+<img alt="Tests: 78 passing" src="https://img.shields.io/badge/tests-78%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>

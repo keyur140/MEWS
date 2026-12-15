@@ -11,7 +11,10 @@ Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.o
   `tools/benchmarks_table.py` from the result tables; a test fails if it is out of date.
 - `live-monthly.yml`: the Pages deploy is retried once (GitHub answered "Fetching artifact metadata failed" in the
   December run; the issue itself was sealed, released and committed).
-- Study-1 code fingerprint unchanged (`e4c76cb1...1659`). 77 tests.
+- The ledger on the page links each issue's OSF registration; `tools/build_site.py --refresh-ledger` re-reads the
+  sealed issues into the existing page without touching anything else. The practice report carries its OSF link.
+- `release-study1-results.yml`: the release is tagged on the tip of main (no `--target`).
+- Study-1 code fingerprint unchanged (`e4c76cb1...1659`). 78 tests.
 
 ## Study 2 registered (2026-12-15), study-1 code still 0.2.5
 
