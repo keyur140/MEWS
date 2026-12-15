@@ -42,7 +42,7 @@ GitHub Release, not into the repository.
 
 | Check | Result |
 |---|---|
-| Tests | 74 of 74 pass (study 1, tools and study 2), including a test that the frozen study-2 code is unchanged |
+| Tests | 75 of 75 pass (study 1, tools and study 2), including a test that the frozen study-2 code is unchanged |
 | Study-2 code fingerprint | `7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a` (`global/prereg/FINGERPRINT_study2.txt`) |
 | Study-1 code fingerprint | unchanged, `e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659` |
 | Development snapshot `20261215T023722Z_study2` | sealed, `ddfbe7d888398cdcfeed2b91ac752dc3f4ae53a76899f932c6f5fe20e7624ce8` |
