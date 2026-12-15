@@ -24,6 +24,11 @@ These are development results on data the author has seen, not findings.
 | G4 | Worldwide model beats each route's own model (all 10 routes) | 4% closer (Holm p 0.49); against real own-route models only: 8% further (p 0.89) | no |
 | G5 | 80% ranges hold more than 70% of real numbers (aim: 80% or more) | 79.5% inside (Holm p 0.002); aim just missed | yes |
 
+Note on `meta_all_h3.json`: the 3-month back-test was started before the author chose the main model, so its copy of the
+settings still names `gr_flat` as `primary_model`. That setting is not used when forecasts are made (every back-test
+computes all eight models); the tests in `report_manifest.json` were computed afterwards with the registered settings
+(`g_flat`, G4 on all 10 routes, G5 one-sided above 70%).
+
 Files: `summary_all_h*.csv` (every model, route and horizon), `report_manifest.json` (every number in the report), `figures/`,
 `MEWS_study2_development_report.pdf` (made by `tools/study2_dev_report.py`).
 Command: `python global/run_study2.py backtest data/raw/20261215T023722Z_study2 OUT --all-years --study1-run 20261215T004757Z_confirmatory --horizons H`.

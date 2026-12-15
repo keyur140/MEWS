@@ -4,8 +4,12 @@ KP26 Research Lab · Author: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043
 MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; KP26 Research Lab, London, UK
 *Conducted independently; not an official Brunel University London project.* · Licence: AGPL-3.0-only (code), CC BY 4.0 (text)
 
-Status: development, 2026-12-14. Not preregistered yet. Nothing here changes the preregistered
-6-route study (study 1): this folder is outside the study-1 code fingerprint.
+Status: design note of 2026-12-14, kept as the record of the wider idea. **The registered plan is
+[prereg/preregistration_study2.md](prereg/preregistration_study2.md) (frozen 2026-12-15); where the two differ, the plan
+wins.** The main differences: 10 routes are scored (the others are watch only); the models are the study-1 ensemble
+trained worldwide, by region and by route (no new hierarchical model); no range widening is applied (section 5,
+"Honest ranges", was not adopted); all 17 policy-shock dates were checked on 2026-12-14 and are frozen.
+Nothing here changes the preregistered 6-route study (study 1): this folder is outside the study-1 code fingerprint.
 
 ## 1. Purpose
 A humanitarian early-warning system for dangerous irregular journeys worldwide: where crossings and

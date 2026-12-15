@@ -8,7 +8,7 @@
 
 **Use of AI assistance:** The research idea, questions, hypotheses and every design choice are the author's. An AI assistant (Claude, by Anthropic) was used under the author's direction to help write and test code and draft documents; the author reviewed all outputs and takes full responsibility. Separately, MEWS tests two free local AI models (Qwen2.5 7B and Llama 3.1 8B) as one of its parts (hypothesis H5).
 
-![Version](https://img.shields.io/badge/version-0.2.5-2a78d6) ![Code licence](https://img.shields.io/badge/code-AGPL--3.0%20%2B%20commercial-0ca30c) ![Docs licence](https://img.shields.io/badge/docs-CC%20BY%204.0-0ca30c) [![Study 1 preregistration](https://img.shields.io/badge/study%201%20OSF-10.17605%2FOSF.IO%2F24W5N-2a9d8f)](https://doi.org/10.17605/OSF.IO/24W5N) ![Study 2](https://img.shields.io/badge/study%202%20global-in%20development-eb6834) ![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39)
+![Version](https://img.shields.io/badge/version-0.2.5-2a78d6) ![Code licence](https://img.shields.io/badge/code-AGPL--3.0%20%2B%20commercial-0ca30c) ![Docs licence](https://img.shields.io/badge/docs-CC%20BY%204.0-0ca30c) [![Study 1 preregistration](https://img.shields.io/badge/study%201%20OSF-10.17605%2FOSF.IO%2F24W5N-2a9d8f)](https://doi.org/10.17605/OSF.IO/24W5N) ![Study 2](https://img.shields.io/badge/study%202-10%20routes%20worldwide%2C%20frozen%2015%20Dec%202026-eb6834) ![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39)
 
 
 ```mermaid
@@ -26,8 +26,10 @@ timeline
     title Study timeline
     Oct to Nov 2026 : Software built : Practice runs on 2014 to 2018 (2019 onward locked)
     Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration of study 1 (14 Dec)
-    After registration : Registered test on the locked years 2019 onward, run once
-    Then every month : Sealed monthly forecasts : Public track record : Study 2 (18 routes worldwide) registered with its own live test
+    15 Dec 2026 : Registered test on the locked years 2019 onward, run once : H1 and H4 supported, H2, H3 and H5 not : Results registered on OSF (osf.io/qrdeg)
+    15 Dec 2026 : Study 2 (10 routes worldwide) plan and code frozen for its own OSF registration
+    From Jan 2027, every month : Sealed monthly forecasts : Public track record : Study 2 test on the 12 issues of 2027
+    June 2028 : Study 2 registered test, run once
 ```
 
 
@@ -45,7 +47,7 @@ timeline
 | See this month's forecasts and every past check | **[LIVE PAGE](https://keyur140.github.io/MEWS/)** · [[Live page and ledger|Live-page]] |
 | See what the practice runs showed | [[Results so far|Results-so-far]] |
 | Understand the registered study | [[Study 1: six routes, registered|Study-1]] |
-| Follow the worldwide version | [[Study 2: global, 18 routes|Study-2-global]] |
+| Follow the worldwide version | [[Study 2: one worldwide model, 10 routes|Study-2-global]] |
 | Know why it matters | [[Impact|Impact]] |
 | Run it myself | [[Quick start|Quick-start]] |
 | Cite it | [[How to cite|How-to-cite]] |

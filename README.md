@@ -26,7 +26,8 @@ and every forecast checked in public.</p>
 <a href="#registered-results-confirmatory-test-2019-onward"><img alt="Registered results: H1 and H4 supported, 2 of 5" src="https://img.shields.io/badge/registered%20results-H1%20%2B%20H4%20supported%20(2%20of%205)-1b9e5a"></a>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
 <a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
-<img alt="Tests: 67 passing" src="https://img.shields.io/badge/tests-67%20passing-0ca30c">
+<a href="#study-2-one-worldwide-model-tested-on-the-future"><img alt="Study 2: 10 routes worldwide, plan frozen 15 Dec 2026" src="https://img.shields.io/badge/study%202-10%20routes%20worldwide%2C%20frozen%2015%20Dec%202026-eb6834"></a>
+<img alt="Tests: 74 passing" src="https://img.shields.io/badge/tests-74%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>
@@ -49,8 +50,10 @@ timeline
     Oct to Nov 2026 : Software built : Practice runs on 2014 to 2018 (2019 onward locked)
     Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration (14 Dec)
     15 Dec 2026 : Registered test on the locked years 2019 onward, run once : H1 and H4 supported, H2, H3 and H5 not : Results registered on OSF (osf.io/qrdeg)
+    15 Dec 2026 : Study 2 (10 routes worldwide) plan and code frozen for its own OSF registration
     Dec 2026 : Practice live issue (never counted)
-    From Jan 2027, every month : Sealed monthly forecasts : Public track record
+    From Jan 2027, every month : Sealed monthly forecasts : Public track record : Study 2 test on the 12 issues of 2027
+    June 2028 : Study 2 registered test, run once
 ```
 
 > **Enterprise and commercial users:** MEWS is free for research, teaching and other open use under
@@ -380,6 +383,7 @@ paper/      paper draft and generated results
 docs/       data cards, model cards, deviations log, impact PDF
 tests/      unit tests, including a test that no future data can leak into a forecast
 tools/      helpers (paper results, impact PDF, authorship stamp)
+global/     study 2: worldwide model, its plan (global/prereg), settings, tests, results and sealed issues
 data/       raw snapshots (frozen, hashed), manual drops, processed tables
 runs/       one folder per run
 ```
@@ -416,12 +420,84 @@ BibTeX:
 
 Machine-readable citation: [CITATION.cff](CITATION.cff). Add the Zenodo DOI here once you archive a release.
 
-## Global extension (in development, study 2)
+## Study 2: one worldwide model, tested on the future
 
-`global/` holds the planned worldwide version: 18 routes with data tiers, a backup chain for every data
-source, dated policy shocks and spillover features. It is not part of the preregistered 6-route study
-and sits outside its code fingerprint. Design: [global/DESIGN.md](global/DESIGN.md). Check it with
-`PYTHONPATH=global python -m mews_global validate` and `python -m pytest global/tests`.
+> **In easy words:** study 1 looked back at years that had been locked away. Study 2 looks **forward**. From January 2027
+> one model forecasts 10 routes on three continents every month. Each forecast is sealed with SHA-256 and published
+> before the real numbers exist, then checked in public when they come out. Nobody, the author included, can have
+> seen the answers.
+
+**Status (15 December 2026):** the plan and the code are frozen and the plan is being registered on OSF as its own registration, separate from study 1. The link is added here, in [OSF_REGISTRATION.md](OSF_REGISTRATION.md) and in `global/config/study2_lock.yaml` as soon as OSF issues it. <!-- STUDY2:STATUS -->
+
+| What | Value |
+|---|---|
+| Plan | [global/prereg/preregistration_study2.md](global/prereg/preregistration_study2.md), version 1.0, methods only |
+| Scored routes (10) | UK English Channel · Central, Eastern and Western Mediterranean · Western Balkans · Atlantic route to the Canary Islands · EU eastern land border · US southwest land border · Mexico · Panama, Darién |
+| Watch only | routes without a free official monthly series (for example Sahel, Gulf of Aden, Afghanistan to Iran and Pakistan): shown, never forecast or scored |
+| The test | the 12 sealed monthly issues **2027-01 to 2027-12**, 3 months ahead; run once, on or after 1 June 2028 |
+| Main model | `g_flat`: one worldwide model trained on every route (the author's choice) |
+| Code fingerprint | `7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a` (`python global/live_global.py fingerprint`; per-file list in [FINGERPRINT_study2.txt](global/prereg/FINGERPRINT_study2.txt)) |
+| Monthly routine | [live-global-monthly.yml](.github/workflows/live-global-monthly.yml): runs on the 11th, 16th, 21st and 26th; refuses to seal a real issue unless the code matches the registered fingerprint |
+| After 2027 | the monthly sealed forecasts continue without a break (descriptive, never part of the test) |
+
+### The five registered questions (3 months ahead)
+
+G1 is the main question and is tested alone at 5%. G2 to G5 are one family, corrected together (Holm, 5%).
+
+| | Question | On practice data (2014 to 2026, seen by the author) |
+|---|---|---|
+| **G1 (main)** | Does the worldwide model beat the simple "same month last year" guess? | 36% closer (18% in 2014 to 2018, 46% from 2019) |
+| G2 | Does adding a region level (Europe, the Americas, Africa-Asia) help? | no: 1% further |
+| G3 | Do signals from neighbouring routes and 17 dated policy shocks help? | a tiny gain: 0.8% closer |
+| G4 | Does one worldwide model beat a separate model for each route, on all 10 routes? | no: 4% closer when the months without a real own-route model are counted, 8% **further** against real own-route models |
+| G5 | Do the 80% ranges hold more than 70% of the real numbers? (aim: 80% or more) | 79.5% inside; the 80% aim just missed |
+
+The practice numbers are **not findings**. The author has seen those years; only the sealed 2027 forecasts count.
+
+### Practice results at every horizon
+
+![Practice results by horizon](global/results/dev_all_years_20261215/figures/horizons.png)
+
+| Months ahead | Worldwide model against the simple guess | Each route's own model | Real numbers inside the 80% range |
+|---|---|---|---|
+| 1 | 61% closer | 54% closer | 80% |
+| **3 (registered)** | **38% closer** | 34% closer | 80% |
+| 6 | 20% closer | 15% closer | 84% |
+| 12 | 10% further | 18% further | 80% |
+
+(Typical error over all route-months. The G1 test first averages the routes inside each month, which gives 36% at 3 months.)
+
+![Practice results by route, 3 months ahead](global/results/dev_all_years_20261215/figures/routes_3m.png)
+
+![Worldwide model against each route's own model](global/results/dev_all_years_20261215/figures/worldwide_vs_own_model.png)
+
+Full tables, the colour report (PDF) and every figure: [global/results/dev_all_years_20261215](global/results/dev_all_years_20261215).
+
+### Honest limits, said before the test
+
+- At 12 months the model was **worse** than the simple guess on practice data. The test uses 3 months.
+- G2 and G4 were not supported on practice data and are registered anyway, as honest tests.
+- 12 monthly issues are a small sample. On practice data a 12-month window gave G1 a clear result in about 60% of
+  windows (91% of windows from 2019). A "not supported" result for G2 to G5 will be weak evidence of no effect.
+- Complete months only: a route's newest month is left out while it is unfinished or not yet reported, and every
+  month left out is listed in the issue.
+- The 17 policy-shock dates are frozen for the 12 scored issues. The main model does not use them.
+
+### Run it
+
+```bash
+pip install -r requirements.txt -r global/requirements-study2.txt
+python -m pytest global/tests                       # includes a test that the frozen code is unchanged
+python global/live_global.py fingerprint            # must print the fingerprint above
+python global/run_study2.py fetch                   # fresh official data, sealed with SHA-256
+python global/run_study2.py prepare data/raw/SNAPSHOT OUT
+python global/live_global.py issue --practice --month YYYY-MM --targets OUT/targets.csv --panel OUT/panel.csv
+python global/live_global.py verify                 # every seal re-computed
+python global/live_global.py test --interim         # labelled preview; the registered test runs once in June 2028
+```
+
+`global/` also holds the wider design (18 routes with data tiers, a backup chain for every data source):
+[global/DESIGN.md](global/DESIGN.md). Study 2 sits outside the study-1 code fingerprint, which is unchanged.
 
 ## Licences
 

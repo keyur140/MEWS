@@ -48,6 +48,22 @@ Honest reading: on the practice years, supported: H2, H4; not supported: H1, H3,
 
 Honest-range rule of the global version (ranges widened using only outcomes already known), 3 months ahead: Western Balkans coverage 47% to 82%; Eastern Med coverage 68% to 83%.
 
+## Study 2 practice results, all years (10 routes, 2014 to 2026)
+
+Practice results on data the author has seen, **not findings**; made after study 1's registered test had finished.
+Only the sealed 2027 forecasts count for study 2: [[Study 2|Study-2-global]].
+
+![Practice results by horizon](https://raw.githubusercontent.com/keyur140/MEWS/main/global/results/dev_all_years_20261215/figures/horizons.png)
+
+| Months ahead | Worldwide model against the simple guess | Each route's own model | Real numbers inside the 80% range |
+|---|---|---|---|
+| 1 | 61% closer | 54% closer | 80% |
+| **3 (registered)** | **38% closer** | 34% closer | 80% |
+| 6 | 20% closer | 15% closer | 84% |
+| 12 | 10% further | 18% further | 80% |
+
+Tables, figures and the colour report: [global/results/dev_all_years_20261215](https://github.com/keyur140/MEWS/tree/main/global/results/dev_all_years_20261215).
+
 ## Study 2 development run (8 routes, 2014-2018, December 2026)
 
 Exploratory, not registered. A typical 3-month forecast was about 30% closer than the simple benchmark (better on all 8 routes); at 12 months the model was worse than the benchmark. Adding a region level changed little at 3 months; spillover and policy-shock signals gave no gain; for the three smaller added routes a model trained on the route alone was usually closer than the pooled model; 77 to 80% of outcomes fell inside the 80% ranges. Details: [global/results/dev_2014_2018](https://github.com/keyur140/MEWS/tree/main/global/results/dev_2014_2018).

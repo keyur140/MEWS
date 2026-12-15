@@ -30,5 +30,5 @@
 ## Tools
 
 - Study 1: `python tools/live_issue.py issue|score|verify|ready`
-- Study 2: `python global/live_global.py issue|score|verify|ledger|fingerprint`
+- Study 2: `python global/live_global.py issue|score|verify|ledger|fingerprint|ready|test`
 - Page: `python tools/build_site.py --out site RUN_DIR ...` (published by GitHub Actions)

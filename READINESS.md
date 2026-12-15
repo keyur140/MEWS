@@ -38,12 +38,24 @@ Repository: https://github.com/keyur140/MEWS. One-time setup by the author: Sett
 "GitHub Actions", so the track-record page is published. Data snapshots and full run folders go to OSF or a
 GitHub Release, not into the repository.
 
-## Global study 2: NOT ready to register, by design
+## Study 2 (worldwide, 10 routes): READY to register (checked 2026-12-15)
 
-Development work (`global/`). Fixed: ranges that were too narrow (issue 21). Honest limits that remain (issue
-22): forecasts beyond 12 months, very small routes, weaker worldwide pooling. Still needed: the 17 policy-shock
-dates checked, manual report files for tier B and C routes, a free NASA FIRMS key, and the regional model. It
-gets its own registration after study 1's registered test.
+| Check | Result |
+|---|---|
+| Tests | 74 of 74 pass (study 1, tools and study 2), including a test that the frozen study-2 code is unchanged |
+| Study-2 code fingerprint | `7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a` (`global/prereg/FINGERPRINT_study2.txt`) |
+| Study-1 code fingerprint | unchanged, `e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659` |
+| Development snapshot `20261215T023722Z_study2` | sealed, `ddfbe7d888398cdcfeed2b91ac752dc3f4ae53a76899f932c6f5fe20e7624ce8` |
+| Plan | `global/prereg/preregistration_study2.md` version 1.0; every statement checked against the frozen code and settings |
+| Author's choices | main model, test families, G4 on all 10 routes, G5 rule, frozen policy dates, complete months only: all made by the author on 15 December 2026 and written in the plan |
+| Practice issue, dry run | all 10 routes sealed (400 forecast rows), no route missing, every seal verified, months left out listed |
+| Policy dates | all 17 checked against sources (14 confirmed, 3 approximate), frozen for the 12 scored issues |
+| Practice results | `global/results/dev_all_years_20261215/` (all four horizons, corrected data) |
+| `global/config/study2_lock.yaml` | empty on purpose until OSF gives the link; no real issue can be sealed before that |
+| Study-1 hold-out | not touched before study 1's registered test |
+
+What the registration says plainly: on practice data G1, G3 and G5 were supported and G2 and G4 were not; at 12
+months the model was worse than the simple benchmark; 12 monthly issues are a small sample (issues 31 to 33).
 
 ## Before any paid licence
 
