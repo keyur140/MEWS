@@ -137,8 +137,11 @@ def load_ledger(live: Path) -> list:
             rows = [[r["corridor"], int(r["h"]), r["target_month"].strftime("%Y-%m"), _r(r["q0.1"], 0), _r(r["q0.5"], 0),
                      _r(r["q0.9"], 0), _r(got.get((r["corridor"], r["target_month"]), float("nan")), 0)]
                     for _, r in fc.sort_values(["corridor", "h"]).iterrows()]
+            rec = live / kind / f"{d.name}_osf_registration.json"
+            osf = (json.loads(rec.read_text()).get("url") or "") if rec.exists() else ""
             out.append({"month": d.name, "practice": kind == "practice", "sealed": man["sealed_utc"][:16].replace("T", " "),
-                        "root": root, "data_to": man.get("newest_data_month"), "run": man.get("run_id"), "rows": rows})
+                        "root": root, "data_to": man.get("newest_data_month"), "run": man.get("run_id"), "rows": rows,
+                        "osf": osf})
     return sorted(out, key=lambda x: x["month"], reverse=True)
 
 
@@ -203,9 +206,26 @@ def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = No
     return data
 
 
+def refresh(out: Path, live: Path) -> dict:
+    """Re-render the page from its own data file with a fresh ledger (for example after an issue got its OSF link).
+
+    Nothing else changes: forecasts, track record and results stay exactly as the last full build wrote them."""
+    data = json.loads((out / "data" / "site_data.json").read_text(encoding="utf-8"))
+    data["ledger"] = load_ledger(live)
+    data["built_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    js = json.dumps(data, separators=(",", ":"), sort_keys=True)
+    (out / "data" / "site_data.json").write_text(js, encoding="utf-8")
+    tpl = (Path(__file__).parent / "site_template.html").read_text(encoding="utf-8")
+    (out / "index.html").write_text(tpl.replace("/*__DATA__*/null", js), encoding="utf-8")
+    data["site_data_sha256"] = hashlib.sha256(js.encode()).hexdigest()
+    return data
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("runs", nargs="+", type=Path)
+    ap.add_argument("runs", nargs="*", type=Path)
+    ap.add_argument("--refresh-ledger", action="store_true",
+                    help="only re-read the sealed issues (and their OSF links) into the existing page; no run needed")
     ap.add_argument("--out", type=Path, default=Path("site"))
     ap.add_argument("--osf-url", default="")
     ap.add_argument("--doi", default="")
@@ -216,6 +236,12 @@ def main() -> int:
     ap.add_argument("--results-osf", default="", help="URL of the OSF registration that holds the registered results")
     ap.add_argument("--results-doi", default="", help="DOI of that registration")
     a = ap.parse_args()
+    if a.refresh_ledger:
+        d = refresh(a.out, a.live)
+        print(f"ledger refreshed in {a.out}: {len(d['ledger'])} sealed issues; data sha256 {d['site_data_sha256']}")
+        return 0
+    if not a.runs:
+        ap.error("give at least one run folder (or --refresh-ledger)")
     d = build(a.runs, a.out, a.osf_url, a.live, a.results_run, a.doi, a.report_url, a.now_issue, a.results_osf, a.results_doi)
     n = sum(len(t) for r in d["routes"].values() for t in r["track"].values())
     print(f"site written to {a.out}: {len(d['routes'])} routes, {n} checked forecasts, {len(d['pairs'])} country pairs; "

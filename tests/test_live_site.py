@@ -161,3 +161,19 @@ def test_seal_lists_left_out_months_and_scoring_waits_for_complete_months(tmp_pa
                   "crossings": [120.0] * 12 + [150.0, 160.0]}).to_csv(t, index=False)
     r = live_issue.score(t, "2027-07-01", base=tmp_path / "live")
     assert (r["target_month"].astype(str).str.startswith("2027-03") & (r["y"] == 150.0)).any()
+
+
+def test_ledger_shows_the_osf_link_of_an_issue_and_refresh_changes_nothing_else(tmp_path):
+    """The real December 2026 practice issue: its OSF record gives the ledger a link; a refresh touches only the ledger."""
+    import shutil
+    root = Path(__file__).resolve().parent.parent
+    led = build_site.load_ledger(root / "live")
+    dec = next(x for x in led if x["month"] == "2026-12" and x["practice"])
+    assert dec["osf"] == json.loads((root / "live/practice/2026-12_osf_registration.json").read_text())["url"]
+    site = tmp_path / "site"
+    shutil.copytree(root / "site", site)
+    before = json.loads((site / "data/site_data.json").read_text())
+    build_site.refresh(site, root / "live")
+    after = json.loads((site / "data/site_data.json").read_text())
+    assert {k for k in before if before[k] != after[k]} <= {"ledger", "built_utc"}
+    assert dec["osf"] in (site / "index.html").read_text()
