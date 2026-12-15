@@ -1,0 +1,107 @@
+{
+ "backtest": {
+  "snapshot": "20261215T023722Z_study2",
+  "all_years": true,
+  "study1_registered_run": "20261215T004757Z_confirmatory",
+  "hidden_from": null,
+  "eval_from": "2014-01-01",
+  "eval_to": "2026-11-01",
+  "settings": {
+   "model_regions": {
+    "EUROPE": [
+     "UK_CHANNEL",
+     "CENTRAL_MED",
+     "EASTERN_MED",
+     "WESTERN_MED",
+     "WEST_AFRICAN_ATLANTIC",
+     "WESTERN_BALKANS",
+     "EASTERN_LAND_BORDER"
+    ],
+    "AMERICAS": [
+     "US_SOUTHWEST",
+     "MEXICO_SOUTHERN",
+     "DARIEN_GAP"
+    ],
+    "AFRICA_ASIA": [
+     "SAHEL_AGADEZ",
+     "EASTERN_ROUTE_GULF_OF_ADEN",
+     "AFGHANISTAN_IRAN_PAKISTAN"
+    ]
+   },
+   "primary_model": "TO_BE_FIXED",
+   "benchmark": "seasonal_naive",
+   "horizons": [
+    3
+   ],
+   "outlook_horizons": [
+    24
+   ],
+   "primary_horizon": 3,
+   "min_rows_group": 60,
+   "shock_half_life_months": 6
+  },
+  "routes": [
+   "CENTRAL_MED",
+   "DARIEN_GAP",
+   "EASTERN_LAND_BORDER",
+   "EASTERN_MED",
+   "MEXICO_SOUTHERN",
+   "UK_CHANNEL",
+   "US_SOUTHWEST",
+   "WESTERN_BALKANS",
+   "WESTERN_MED",
+   "WEST_AFRICAN_ATLANTIC"
+  ]
+ },
+ "tests": {
+  "G1_BEATS_BENCHMARK": {
+   "n": 155,
+   "p": 2.3625628925636337e-09,
+   "p_holm": 2.3625628925636337e-09,
+   "reject": true,
+   "typical_ratio_minus_1": -0.3559372549973182,
+   "coverage": null,
+   "family": "main (alone)"
+  },
+  "G2_REGION_LEVEL": {
+   "n": 155,
+   "p": 0.6208536810112011,
+   "p_holm": 0.6208536810112011,
+   "reject": false,
+   "typical_ratio_minus_1": 0.01096183329508027,
+   "coverage": null,
+   "family": "secondary (Holm, G2 to G5)"
+  },
+  "G3_SIGNALS": {
+   "n": 155,
+   "p": 0.016315998078763945,
+   "p_holm": 0.03263199615752789,
+   "reject": true,
+   "typical_ratio_minus_1": -0.008389432330957125,
+   "coverage": null,
+   "family": "secondary (Holm, G2 to G5)"
+  },
+  "G4_BORROWING": {
+   "n": 95,
+   "p": 1.8153963343590934e-05,
+   "p_holm": 5.9707054940980574e-05,
+   "reject": true,
+   "typical_ratio_minus_1": -0.48200267690562404,
+   "coverage": null,
+   "family": "secondary (Holm, G2 to G5)"
+  },
+  "G5_HONEST_RANGES": {
+   "n": 155,
+   "p": 1.4926763735245143e-05,
+   "p_holm": 5.9707054940980574e-05,
+   "reject": true,
+   "typical_ratio_minus_1": null,
+   "coverage": 0.8073118279569892,
+   "family": "secondary (Holm, G2 to G5)"
+  }
+ },
+ "primary_model": "gr_flat",
+ "typical_all": -0.3559372549973182,
+ "typical_2014_2018": -0.2365713539396086,
+ "typical_2019_on": -0.4280653510783984
+}

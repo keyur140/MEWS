@@ -129,7 +129,7 @@ Code (AGPL-3.0-only), configuration, the development report and back-test tables
 
 ### 6.5 Development and disclosure
 - **Stage 1 (2014-2018 targets only, before study 1's test):** 8 routes; 3-month forecasts about 30% closer than the seasonal guess; region level and signals gave no gain; pooling hurt small routes.
-- **Stage 2 (after study 1's registered run 20261215T004757Z_confirmatory finished):** all months 2014-01 to 2026-11, 10 routes, 155 forecast months. `gr_flat` was typically 36% closer than the seasonal guess (24% in 2014-2018, 42% from 2019); G2 +1% (not supported); G3 −0.8% (Holm p = 0.033); G4 −48%; 80% coverage 81%. On these results the author chose `gr_flat` as the primary model and the structure in 5.5. Full tables: `global/results/` and the study-2 development report.
+- **Stage 2 (after study 1's registered run 20261215T004757Z_confirmatory finished):** all months 2014-01 to 2026-11, 10 routes, 155 forecast months. `gr_flat` was typically 36% closer than the seasonal guess (24% in 2014-2018, 43% from 2019); G2 +1% (not supported); G3 −0.8% (Holm p = 0.033); G4 −48%; 80% coverage 81%. On these results the author chose `gr_flat` as the primary model and the structure in 5.5. Full tables: `global/results/` and the study-2 development report.
 - Weather in the development snapshot was reused from the frozen snapshot `20261214T060000Z_global` (NASA POWER, to 2026-10-31) because Open-Meteo was throttling; live issues fetch weather fresh.
 - The Darién 2019 yearly total was seen on screen during data checks (no monthly values before 2020 are used).
 - A practice issue for 2026-12 is sealed and registered separately; it is never counted.

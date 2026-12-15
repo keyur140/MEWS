@@ -92,7 +92,8 @@ def fig_routes(sc, routes, regions, out):
     fig, ax = plt.subplots(figsize=(7.2, 3.4), dpi=160)
     ax.barh(range(len(rs)), v, color=[REGION_COL.get(regions.get(r), BLUE) for r in rs])
     for i, x in enumerate(v):
-        ax.text(x + (1 if x >= 0 else -1), i, f"{x:.0f}%", va="center", ha="left" if x >= 0 else "right", fontsize=7)
+        ax.text(max(x, 0) + 1, i, f"{x:.0f}%" if x >= 0 else f"{-x:.0f}% worse", va="center", ha="left", fontsize=7,
+                color=INK if x >= 0 else RED)
     ax.set_yticks(range(len(rs)))
     ax.set_yticklabels([route_label(r, routes) for r in rs], fontsize=7)
     ax.axvline(0, color=INK, lw=0.8)
@@ -102,7 +103,7 @@ def fig_routes(sc, routes, regions, out):
     ax.grid(axis="x", color=GRID, lw=0.6)
     for reg, c in REGION_COL.items():
         ax.bar(0, 0, color=c, label=reg.replace("_", "-").title())
-    ax.legend(fontsize=6.5, frameon=False, loc="lower right")
+    ax.legend(fontsize=6.5, frameon=False, loc="upper right", title="model region", title_fontsize=6.5)
     fig.tight_layout()
     p = out / "routes_3m.png"
     fig.savefig(p)
@@ -215,7 +216,8 @@ def build(bt: Path, out: Path) -> Path:
 
     r1 = res["G1_BEATS_BENCHMARK"]
     n_months = int(s3.origin.nunique())
-    t_all, t_new, t_old = typical(sc, "gr_flat", h=3), typical(sc, "gr_flat", h=3, since="2019-01-01"), typical(sc, "gr_flat", h=3, until="2019-01-01")
+    t_new, t_old = typical(sc, "gr_flat", h=3, since="2019-01-01"), typical(sc, "gr_flat", h=3, until="2019-01-01")
+    t_all = r1["typical_ratio_minus_1"]  # the same number as the G1 test (mean over routes per month)
     cov = res["G5_HONEST_RANGES"]["coverage"]
     n_routes = len(s3.corridor.unique())
     TV = ParagraphStyle("tv", parent=B, fontSize=18, leading=21, alignment=1, textColor=colors.white, fontName="Helvetica-Bold")
