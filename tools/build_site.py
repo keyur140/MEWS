@@ -160,11 +160,13 @@ def apply_now_issue(data: dict, issue: Path) -> None:
         data["pairs_made"] = od["origin"].max().strftime("%Y-%m") if len(od) else None
     root = (issue / "ISSUE_ROOT.txt").read_text().split("SHA-256 of SHA256SUMS:")[-1].strip()
     data["now_issue"] = {"month": issue.name, "practice": bool(man.get("practice")), "root": root,
-                         "sealed": man["sealed_utc"][:16].replace("T", " "), "data_to": man.get("newest_data_month")}
+                         "sealed": man["sealed_utc"][:16].replace("T", " "), "data_to": man.get("newest_data_month"),
+                         "left_out": [[x["route"], x["month"], "in progress" if "daily file" in x["reason"] else "shown as 0, not reported yet"]
+                                      for x in man.get("months_left_out") or []]}
 
 
 def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = None, results_run: Path | None = None,
-          doi: str = "", report_url: str = "", now_issue: Path | None = None) -> dict:
+          doi: str = "", report_url: str = "", now_issue: Path | None = None, results_osf: str = "", results_doi: str = "") -> dict:
     data = {"routes": {}, "runs": [], "pairs": [], "pairs_made": None}
     for i, run in enumerate(runs):
         d = load_run(run)
@@ -181,6 +183,7 @@ def build(runs: list[Path], out: Path, osf_url: str = "", live: Path | None = No
         data["status"] = "live"  # a live run without a named issue: counted issues only (practice issues pass --now-issue)
     data["osf_url"] = osf_url
     data["doi"], data["report_url"] = doi, report_url
+    data["results_osf"], data["results_doi"] = results_osf, results_doi
     data["ledger"] = load_ledger(live) if live else []
     data["now_issue"] = None
     if now_issue is not None:
@@ -210,8 +213,10 @@ def main() -> int:
     ap.add_argument("--live", type=Path, default=Path(__file__).resolve().parent.parent / "live", help="folder with the sealed issues")
     ap.add_argument("--results-run", type=Path, help="the registered (confirmatory) run, when the page is built from a live run")
     ap.add_argument("--now-issue", type=Path, help="sealed issue folder whose forecasts are shown under 'Now' (default: none)")
+    ap.add_argument("--results-osf", default="", help="URL of the OSF registration that holds the registered results")
+    ap.add_argument("--results-doi", default="", help="DOI of that registration")
     a = ap.parse_args()
-    d = build(a.runs, a.out, a.osf_url, a.live, a.results_run, a.doi, a.report_url, a.now_issue)
+    d = build(a.runs, a.out, a.osf_url, a.live, a.results_run, a.doi, a.report_url, a.now_issue, a.results_osf, a.results_doi)
     n = sum(len(t) for r in d["routes"].values() for t in r["track"].values())
     print(f"site written to {a.out}: {len(d['routes'])} routes, {n} checked forecasts, {len(d['pairs'])} country pairs; "
           f"status {d['status']}; {len(d['ledger'])} sealed issues; registered results {'yes' if d['results'] else 'no'}; data sha256 {d['site_data_sha256']}")

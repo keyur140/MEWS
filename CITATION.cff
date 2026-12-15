@@ -9,6 +9,9 @@ identifiers:
   - type: doi
     value: "10.17605/OSF.IO/24W5N"
     description: "OSF preregistration of MEWS study 1 (registered 2026-12-14, https://osf.io/24w5n)"
+  - type: doi
+    value: "10.17605/OSF.IO/QRDEG"
+    description: "OSF registration of the registered results of MEWS study 1 (2026-12-15, https://osf.io/qrdeg)"
 authors:
   - given-names: "KEYUR SHAILESHKUMAR"
     family-names: "PATEL"

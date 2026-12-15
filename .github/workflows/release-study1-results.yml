@@ -1,0 +1,74 @@
+# MEWS: mirror the OSF results registration of study 1 as GitHub releases.
+# Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X. Conducted independently; not an official Brunel University London project.
+#
+# Results registration: https://osf.io/qrdeg (DOI 10.17605/OSF.IO/QRDEG, public 15 December 2026).
+# Every file below is downloaded from that public OSF registration and must match the SHA-256 that OSF reports for it
+# (pinned here); a file that does not match stops the job. Nothing is taken from anyone's own computer.
+#   1. attaches the frozen data snapshot of the registered test (and its licence note) to release v0.2.5, the
+#      registered code, if it is not there yet;
+#   2. creates the release "study1-results" on the commit that published the results and the check made after the run
+#      (merge of pull request 5), with every deposited file, unless it exists already.
+# It runs when this file or the release notes change on main, or by hand (Actions > release-study1-results > Run
+# workflow). It never replaces an existing release or asset. Pattern of the lab's EARLY-ACT KP26 release workflow.
+name: release-study1-results
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/release-study1-results.yml", "release-assets/STUDY1_RESULTS_NOTES.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-study1-results
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: study1-results
+      TARGET: b13885174923d9173ddbe59f51d450c441940d31   # merge of pull request 5: results + the check made after the run
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download every deposited file from OSF and check its SHA-256
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          : > SHA256SUMS.osf
+          while read -r sha id name; do
+            [ -n "$name" ] || continue
+            curl -fsSL --retry 5 --retry-delay 15 -o "assets/$name" "https://osf.io/download/$id/"
+            echo "$sha  $name" >> SHA256SUMS.osf
+          done <<'LIST'
+          434930784a1700de1accda1b4cfd090c5a8553a12cfda0154b57222985774efc 6b20fa227c71356c8754bac3 MEWS_registered_results_report.pdf
+          620913392436bc4fb30e27efc28a5455c9510be0fd167ffbb2b681beb6df0e8d 6b20fa227c71356c8754bac4 MEWS_technical_report_20261215T004757Z_confirmatory.pdf
+          b65c9860cdafa7fabf45b9b013fa75d7ea2f8a38192122d64982586e77e570c6 6b20fa227c71356c8754bac5 run_20261215T004757Z_confirmatory.zip
+          ec02eaa1916ba24079f7019444c7c211ae09c6c02a59e5c7468ecdacfc77364e 6b20fa227c71356c8754bac9 hypothesis_tests.json
+          b4c1dfa5b520e29e71cb6547088983a82b3073a9e30ce33fd9b8e324c88d7055 6b20fa227c71356c8754bac6 verify-run_20261215T004757Z_confirmatory_20261215T020636Z.json
+          c6a0231253961b1b97cc973a9191425351b568e57b6b03744996729a0f26f289 6b20fa237c71356c8754bacf sensitivity_uk_oct2026.md
+          6e9013b06ff164103c7e5f9d70240d2192ed33ea0790ce9ca4bb16cc42bdc83f 6b20fa237c71356c8754bace sensitivity_uk_oct2026.json
+          8faeef41b43fdd04294ee36c6dd9b893140b45b94a4b66effc908c93a71b3a47 6b20fa237c71356c8754bad1 deviations.md
+          a005c80b93f0cc6294baa337d767406b244247c89c9918ee1c5a0131e3cfee00 6b20fa227c71356c8754baca run_20261214T155205Z_confirmatory_start1_stopped.zip
+          36e5ec6f849ca204d9cc5205d9f9b61176bcd190557962437f79fe8bfe7eb456 6b20fa227c71356c8754bac8 run_20261214T194135Z_confirmatory_start2_stopped.zip
+          2b050e71bda308ed0550ecc7406a1ac4cb40bcc7c24e755abad9b5847dad8172 6b20fa227c71356c8754bacb MEWS_data_snapshot_20261125T120000Z.zip
+          3b191c7c036b3535e551464ad202364d2e7c505ba9448c6a8cdec667f2ffbd10 6b20fa227c71356c8754bac7 DATA_SNAPSHOT_LICENCES.md
+          7e732de20fccbe34430cdb79712d3f603566631a9b4c8f090116d6f384fbde7a 6b20fa237c71356c8754bacd MEWS-repo-4a1f53d.zip
+          ae925e60b61e0155fc74631920f70cdfdef1a0039ce6abec1ded420fdc331de0 6b20fa237c71356c8754bacc README_DEPOSIT.md
+          8632b453d1ae27a7ef42614606eb2db8946ac75ffbeb9f1f8414039072c8ca37 6b20fa237c71356c8754bad0 SHA256SUMS
+          LIST
+          (cd assets && sha256sum -c ../SHA256SUMS.osf)
+          (cd assets && sha256sum -c SHA256SUMS)   # the deposit's own list of SHA-256 sums
+          ls -la assets
+      - name: Attach the frozen data snapshot to v0.2.5 (the registered code)
+        run: |
+          set -euo pipefail
+          have=$(gh release view v0.2.5 --json assets --jq '.assets[].name')
+          for n in MEWS_data_snapshot_20261125T120000Z.zip DATA_SNAPSHOT_LICENCES.md; do
+            if echo "$have" | grep -qx "$n"; then echo "keep existing $n"; else gh release upload v0.2.5 "assets/$n"; fi
+          done
+      - name: Create the study 1 results release
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already exists; nothing to do"; exit 0; fi
+          gh release create "$TAG" assets/* --target "$TARGET" --latest=false \
+            --title "MEWS study 1: registered results (15 December 2026)" --notes-file release-assets/STUDY1_RESULTS_NOTES.md

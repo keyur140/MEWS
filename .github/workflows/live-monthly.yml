@@ -44,6 +44,8 @@ env:
   PYTHONHASHSEED: "0"
   OSF_URL: https://osf.io/24w5n
   DOI: 10.17605/OSF.IO/24W5N
+  RESULTS_OSF_URL: https://osf.io/qrdeg
+  RESULTS_DOI: 10.17605/OSF.IO/QRDEG
 
 jobs:
   live:
@@ -210,7 +212,7 @@ jobs:
           RUN="${{ steps.issue.outputs.run }}"; [ -n "$RUN" ] || RUN="$RES"
           python tools/build_site.py --out site "$RUN" --osf-url "$OSF_URL" --doi "$DOI" --results-run "$RES" \
             --report-url "https://github.com/${{ github.repository }}/blob/main/${RES}report/MEWS_registered_results_report.pdf" \
-            ${NOW:+--now-issue "$NOW"}
+            --results-osf "$RESULTS_OSF_URL" --results-doi "$RESULTS_DOI" ${NOW:+--now-issue "$NOW"}
       - name: Commit the public record
         id: commit
         if: steps.go.outputs.work == 'yes'

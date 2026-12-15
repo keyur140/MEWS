@@ -34,13 +34,38 @@ snapshot and writes `live/issues/YYYY-MM/`:
 | `forecasts.csv` | every route, 1, 3, 6, 12 and 24 months ahead: middle forecast and ranges |
 | `forecasts_country_pairs.csv` | asylum applications by origin and destination country, 6, 12 and 24 months ahead |
 | `early_warning.csv` | which country pairs are flagged as a possible surge |
-| `issue_manifest.json` | issue month, run, code fingerprint, data fingerprint, newest data month |
+| `issue_manifest.json` | issue month, run, code fingerprint, data fingerprint, newest data month of each route, the months left out as not complete yet |
 | `SHA256SUMS`, `ISSUE_ROOT.txt` | the seal: SHA-256 of every file, and one fingerprint of the whole issue |
 
 Next to the sealed folder, outside the seal: `ISSUE_ROOT.txt.ots` (OpenTimestamps proof of the seal),
 `YYYY-MM_osf_registration.json` (its OSF registration) and the plain-language report `live/reports/live-YYYY-MM.md`
 and `.pdf` (`tools/issue_report.py`). A practice issue (`live/practice/YYYY-MM/`, tag `practice-YYYY-MM`) is allowed
 only in the month of the registered test; it rehearses the whole routine and is never counted.
+
+### Complete months only (the author's rule, 15 December 2026, issue 30)
+
+> **In easy words:** on the day of the monthly download the newest month of a route can be unfinished: the UK
+> publishes day by day, so the current month is only partly counted, and a country can show a month as 0 before it
+> has reported. Forecasts made from such a month would be far too low. So a month that is not complete yet is left
+> out, and that route's forecasts start from its newest complete month.
+
+Before the registered code reads the data, `tools/live_issue.py` leaves out a route's newest month when
+
+1. the route's numbers are sums of daily rows (UK small boats) and the daily file does not reach the last day of
+   that month (a month in progress, or a file that stops before the month's end); or
+2. the newest month (or a run of newest months) is exactly 0 while each of the 12 months before it is above 0
+   (a month not reported yet; in the download of 15 December 2026, Frontex showed the Western Mediterranean route's
+   October 2026 as 0 before Spain had reported).
+
+Nothing else is changed: a zero with another zero among the 12 months before it is kept as published, and so is
+any month that is not among a route's newest. Every left-out month is listed in `issue_manifest.json`
+(`months_left_out`, with the number as published and the reason), in the issue report and on the page. The same
+rule is applied to the numbers used for checking (below), so a forecast is never checked against a month that is
+not complete; it is checked at a later run instead. The registered code and its fingerprint are unchanged.
+
+The rule was chosen by the author on 15 December 2026, after the December rehearsal showed both problems and before
+the first counted issue (January 2027); it is listed in `docs/deviations.md`. Checked on the frozen snapshot of the
+registered test, it would have left out exactly one month: UK October 2026, whose file stops on 30 October (issue 29).
 
 The command refuses to run when: the study is not registered, the registered test has not been run, the
 code is not the registered code, the newest data are more than 6 months old, or the month is already
@@ -69,6 +94,7 @@ The monthly workflow does all five by itself (below).
 
 - A forecast for month T is checked only with data fetched on or after the first day of T + 3 months.
 - Every seal is re-checked first; a changed issue is not scored.
+- A month that is not complete yet (rule above) is not used; the forecast is checked at a later run.
 - The first valid check of a forecast is kept and never replaced.
 - Results go to `live/scores/` and the summary to `live/LIVE_RESULTS.md`: forecasts checked, share inside
   the 8-in-10 range, and error compared with the simple benchmark (the same month one year earlier).

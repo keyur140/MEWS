@@ -118,7 +118,8 @@ with no cache, the AI step alone takes several hours on a CPU. Its forecast and 
 
 ```bash
 python tools/build_site.py --out site results/confirmatory_20261215 --results-run results/confirmatory_20261215 \
-  --now-issue live/practice/2026-12 --osf-url https://osf.io/24w5n --doi 10.17605/OSF.IO/24W5N   # the public page
+  --now-issue live/practice/2026-12 --osf-url https://osf.io/24w5n --doi 10.17605/OSF.IO/24W5N \
+  --results-osf https://osf.io/qrdeg --results-doi 10.17605/OSF.IO/QRDEG   # the public page
 python tools/live_issue.py plan --month 2027-01   # what the monthly routine does that month (practice, live or none)
 python tools/live_issue.py verify                 # re-check every sealed monthly issue
 python tools/issue_report.py live/issues/2027-01 --pdf            # plain-language report of one issue
