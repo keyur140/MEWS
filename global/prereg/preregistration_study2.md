@@ -94,7 +94,7 @@ WIS over the study-1 quantiles; 80% coverage. A forecast for month T is scored o
 
 ### 5.4 Statistical tests
 Analysis table (`live_global.test_table`): real issues 2027-01 to 2027-12, horizon 3, scored routes. If a route's newest month did not move between two issues, the repeated forecast is kept only in the earlier issue. Time points are issue months.
-- **G1 to G4:** one-sided Diebold-Mariano test with the Harvey-Leybourne-Newbold correction on the per-issue loss difference (model minus comparison), Student-t with n − 1 degrees of freedom, long-run variance with lags up to h − 1 = 2.
+- **G1 to G4:** one-sided Diebold-Mariano test with the Harvey-Leybourne-Newbold correction on the per-issue loss difference (model minus comparison), Student-t with n − 1 degrees of freedom, long-run variance with lags up to h − 1 = 2 (Bartlett weights if the estimate is negative, as in study 1).
 - **G5:** two one-sided tests that the mean per-issue coverage is above 70% and below 90%, same variance; p = the larger of the two.
 - Effect sizes with 95% moving-block bootstrap intervals (6-month blocks, 2,000 resamples).
 Code: `global/mews_global/gtests.py`, run by `python global/live_global.py test`.
