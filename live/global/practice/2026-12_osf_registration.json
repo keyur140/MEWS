@@ -1,0 +1,32 @@
+{
+ "issue": "2026-12",
+ "practice": true,
+ "draft": "6b219b295dfd68a90d687a67",
+ "draft_url": "https://osf.io/registries/drafts/6b219b295dfd68a90d687a67/",
+ "title": "MEWS worldwide practice issue (never counted) 2026-12: sealed forecasts of irregular border crossings on 10 routes (study 2)",
+ "files": [
+  {
+   "name": "ISSUE_ROOT.txt",
+   "folder": "/",
+   "sha256": "0722e0463a41487b6a31e506e4e16219580a017625aeee00b39829fffa59a996"
+  },
+  {
+   "name": "SHA256SUMS",
+   "folder": "/",
+   "sha256": "b8a38d7afe7f8501f4136b21f677714bc3c14f6ac5d490853c6f442b262d4e3e"
+  },
+  {
+   "name": "forecasts.csv",
+   "folder": "/",
+   "sha256": "b796ed6ad269a5f9ae29e36121521b3e1ac3e06d9a57971446efe61bf614f519"
+  },
+  {
+   "name": "issue_manifest.json",
+   "folder": "/",
+   "sha256": "5fe5ddf9e5a04d7ddf5d1cc080a48b7c568f81a6af15eab1325bb3944114ae61"
+  }
+ ],
+ "registration": "728kb",
+ "url": "https://osf.io/728kb/",
+ "submitted_utc": "2026-12-15T19:56:34.545541"
+}

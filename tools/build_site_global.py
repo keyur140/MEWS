@@ -63,7 +63,9 @@ def load_issues(live: Path) -> list:
             fc = pd.read_csv(d / "forecasts.csv", parse_dates=["origin", "target_month"])
             rows = [[r["corridor"], r["model"], int(r["h"]), r["origin"].strftime("%Y-%m"), r["target_month"].strftime("%Y-%m"),
                      _n(r["q0.1"]), _n(r["q0.5"]), _n(r["q0.9"])] for _, r in fc.sort_values(["corridor", "model", "h"]).iterrows()]
-            out.append({"month": d.name, "practice": kind == "practice", "sealed": man["sealed_utc"][:16].replace("T", " "),
+            rec = d.parent / f"{d.name}_osf_registration.json"
+            osf = (json.loads(rec.read_text(encoding="utf-8")).get("url") or "") if rec.exists() else ""
+            out.append({"month": d.name, "practice": kind == "practice", "osf": osf.rstrip("/"), "sealed": man["sealed_utc"][:16].replace("T", " "),
                         "root": root, "code": man.get("code_sha256"), "primary": man.get("primary_model", "g_flat"),
                         "snapshot": man.get("snapshot"), "snapshot_sha": man.get("snapshot_sha256"),
                         "data_to": man.get("newest_data_month_by_route", {}), "expected": man.get("routes_expected", []),

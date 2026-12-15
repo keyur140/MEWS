@@ -91,6 +91,12 @@ jobs:
           SNAP=$(ls -d data/raw/*_study2 | sort | tail -1)
           python global/run_study2.py prepare "$SNAP" work/global
           echo "snap=$SNAP" >> "$GITHUB_OUTPUT"
+          # Keep the small public record of this download: the hash list of every raw file (its SHA-256 is the snapshot
+          # fingerprint written into the issue), the download logs, which weather source answered, and the prepare report.
+          REC="live/global/snapshots/$(basename "$SNAP")"
+          mkdir -p "$REC"
+          cp "$SNAP/SHA256SUMS" "$REC/"
+          for f in "$SNAP"/fetch_log*.json "$SNAP"/weather/weather_source.json work/global/prepare_report.json; do [ -f "$f" ] && cp "$f" "$REC/" || true; done
       - name: Seal this month's forecasts
         id: issue
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true && steps.plan.outputs.sealed == 'false'

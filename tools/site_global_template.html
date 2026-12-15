@@ -210,6 +210,7 @@ function ledger(){
  $("led").innerHTML=D.issues.map((i,k)=>{const rs=i.rows.filter(r=>r[1]===i.primary&&r[2]===3);
   return `<details class="iss"${k===0?" open":""}><summary><b>${ym(i.month)}</b> ${i.practice?'<span class="pill na">practice, never counted</span>':(i.month>=D.first&&i.month<=D.last?'<span class="pill yes">counted in the test</span>':'<span class="pill na">after the test, descriptive</span>')} · sealed ${esc(i.sealed)} UTC · ${Object.keys(i.data_to).length} routes${i.missing.length?` · <span class="pill no">${i.missing.length} missing</span>`:""}</summary><div>
   <div class="muted">Seal (SHA-256 of the issue's file list): <code>${esc(i.root)}</code></div>
+  ${i.osf?`<div class="muted">Independent public copy on OSF, registered when sealed: <a href="${esc(i.osf)}">${esc(i.osf.replace("https://",""))}</a></div>`:""}
   <div class="muted expert">Code fingerprint: <code>${esc(i.code||"")}</code><br>Data snapshot: <code>${esc(i.snapshot||"")}</code> <code>${esc(i.snapshot_sha||"")}</code></div>
   ${i.missing.length?`<div class="muted">No fresh forecast: ${i.missing.map(c=>esc((D.routes[c]||{label:c}).label)).join(", ")}${i.partial?" (sealed from the 21st with the routes available)":""}.</div>`:""}
   ${i.left_out.length?`<div class="muted">Months left out because not complete: ${i.left_out.map(x=>esc((D.routes[x[0]]||{label:x[0]}).label)+" "+ym(x[1])+" ("+esc(WHY(x[2]))+")").join("; ")}.</div>`:""}
@@ -235,7 +236,7 @@ function proof(){
  $("proofc").innerHTML=`<div>Nothing on this page has to be believed. Every step can be repeated by anyone:</div><ol class="steps">
  <li><b>The plan was public first.</b> ${D.osf_url?`Registration: <a href="${esc(D.osf_url)}">${esc(D.osf_url)}</a>${D.doi?` (DOI ${esc(D.doi)})`:""}.`:"Registration pending."} Plan: <a href="${REPO}/blob/main/global/prereg/preregistration_study2.md">preregistration_study2.md</a>.</li>
  <li><b>The code cannot change quietly.</b> Registered code fingerprint: <code>${esc(D.code_sha256)}</code>. A real issue is refused unless the running code gives this value (<code>python global/live_global.py fingerprint</code>).</li>
- <li><b>Each issue is sealed.</b> The seal in the ledger is the SHA-256 of the issue's file list; the commit time on GitHub shows when it was published. Re-compute every seal with <code>python global/live_global.py verify</code>.</li>
+ <li><b>Each issue is sealed.</b> The seal in the ledger is the SHA-256 of the issue's file list; the commit time on GitHub shows when it was published, and each issue is also registered on OSF as its own public record (link in the ledger). Re-compute every seal with <code>python global/live_global.py verify</code>.</li>
  <li><b>Scores use first official numbers.</b> A forecast for a month is scored only with data downloaded 3 months later, and that first score is kept (<a href="${REPO}/tree/main/live/global">live/global</a>).</li>
  <li><b>Problems are written down.</b> <a href="${REPO}/blob/main/ISSUES.md">Issues log</a> and <a href="${REPO}/blob/main/docs/deviations.md">deviations</a>.</li></ol>
  <div class="muted" style="margin-top:8px">Humanitarian early warning, not surveillance: monthly totals per route only, from free official sources. A forecast means "get ready", not "it will happen".</div>`;
