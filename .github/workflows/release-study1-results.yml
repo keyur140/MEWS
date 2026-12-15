@@ -6,7 +6,7 @@
 # (pinned here); a file that does not match stops the job. Nothing is taken from anyone's own computer.
 #   1. attaches the frozen data snapshot of the registered test (and its licence note) to release v0.2.5, the
 #      registered code, if it is not there yet;
-#   2. creates the release "study1-results" (on the main commit of this run, which holds the results published at the
+#   2. creates the release "study1-results" (on the tip of main when it runs, which holds the results published at the
 #      merge of pull request 5) with every deposited file; a file already there is kept.
 # It runs when this file or the release notes change on main, or by hand (Actions > release-study1-results > Run
 # workflow). It never replaces an existing release or asset. Pattern of the lab's EARLY-ACT KP26 release workflow.
@@ -71,10 +71,12 @@ jobs:
           set -euo pipefail
           # The first run (15 Dec 2026) was refused (HTTP 403 for the workflow's token) when it made a new tag on the older
           # commit $RESULTS_COMMIT, most likely because its workflow files differ from main's. The tag is therefore made on
-          # this run's own main commit, which holds the same results.
+          # this run's own main commit. The second run (15 Dec 2026, 16:30 UTC) was refused the same way with
+          # --target $GITHUB_SHA: main had moved on (new workflow files) while the run sat in GitHub's queue. So no
+          # --target: GitHub tags the tip of main at that moment, exactly as the monthly routine does for its issues.
           # Made like v0.2.5: the release first, then each file, so a run that stops half-way is completed by the next one.
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --latest=false \
+            gh release create "$TAG" --latest=false \
               --title "MEWS study 1: registered results (15 December 2026)" --notes-file release-assets/STUDY1_RESULTS_NOTES.md
           fi
           have=$(gh release view "$TAG" --json assets --jq '.assets[].name')
