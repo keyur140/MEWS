@@ -2,6 +2,28 @@
 
 Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
 
+## Registered results and live routine (2026-12-15), code still 0.2.5
+
+The registered code is unchanged (fingerprint `e4c76cb1...1659`); everything below is in `tools/`, the workflows,
+the documents and the results.
+
+- **Registered test done:** run `20261215T004757Z_confirmatory` on the frozen snapshot with both local AI models
+  (Ollama 0.40.22); 14 integrity checks, 13 passed, 0 failed, 1 not applicable. H1 and H4 supported; H2, H3 and H5
+  not. Results in `results/confirmatory_20261215/` (tables, figures, run reports, `COPIED_FROM_RUN.txt`), a colour
+  easy-language report (`report/MEWS_registered_results_report.pdf`), the README and the live page. The run was
+  started three times because the cloud machine paused twice (issue 26, `docs/deviations.md`).
+- `config/prereg_lock.yaml`: `confirmatory_run` and its output fingerprint.
+- New tools: `tools/collect_results.py` (copies the public files of a run; source-data tables stay in the run zip),
+  `tools/confirmatory_report.py` (colour report), `tools/issue_report.py` (plain-language report of each sealed
+  issue), `tools/osf_register_issue.py` (each sealed issue as its own OSF registration, never twice).
+- Live routine (`.github/workflows/live-monthly.yml`) brought up to the lab's EARLY-ACT routine: restores issues
+  from releases, `tools/live_issue.py plan` (practice issue in December 2026, counted issues from January 2027,
+  issue 27), OpenTimestamps, a release and an OSF registration per issue, a report per issue, scoring on retry days.
+- Sealing check fixed for routes with different newest months (issue 28).
+- Live page: registered results with specific details, the sealed issue under "Now" (`--now-issue`), mobile layout
+  of the answers; six registered routes only until study 2 is registered.
+- 3 new tests (first live month, routes with different newest months, monthly plan); 65 in all with the global tests. Issues 26 to 28 added.
+
 ## 0.2.5 (2026-12-14)
 
 The version prepared for OSF registration. No change to the method, the models or any test.

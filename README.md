@@ -23,8 +23,9 @@ and every forecast checked in public.</p>
 <a href="LICENSE"><img alt="Code licence: AGPL-3.0" src="https://img.shields.io/badge/code-AGPL--3.0%20%2B%20commercial-0ca30c"></a>
 <a href="LICENSE-DATA.md"><img alt="Docs licence: CC BY 4.0" src="https://img.shields.io/badge/docs-CC%20BY%204.0-0ca30c"></a>
 <a href="https://osf.io/24w5n"><img alt="OSF preregistration: osf.io/24w5n" src="https://img.shields.io/badge/OSF%20preregistered-osf.io%2F24w5n-2a9d8f"></a>
-<img alt="Results: practice years only" src="https://img.shields.io/badge/results-practice%20years%202014--2018%20only-eb6834">
-<img alt="Tests: 57 passing" src="https://img.shields.io/badge/tests-57%20passing-0ca30c">
+<a href="#registered-results-confirmatory-test-2019-onward"><img alt="Registered results: H1 and H4 supported, 2 of 5" src="https://img.shields.io/badge/registered%20results-H1%20%2B%20H4%20supported%20(2%20of%205)-1b9e5a"></a>
+<a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
+<img alt="Tests: 65 passing" src="https://img.shields.io/badge/tests-65%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>
@@ -46,8 +47,9 @@ timeline
     title Study timeline
     Oct to Nov 2026 : Software built : Practice runs on 2014 to 2018 (2019 onward locked)
     Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration (14 Dec)
-    After registration : Registered test on the locked years 2019 onward, run once
-    Then every month : Sealed monthly forecasts : Public track record
+    15 Dec 2026 : Registered test on the locked years 2019 onward, run once : H1 and H4 supported, H2, H3 and H5 not
+    Dec 2026 : Practice live issue (never counted)
+    From Jan 2027, every month : Sealed monthly forecasts : Public track record
 ```
 
 > **Enterprise and commercial users:** MEWS is free for research, teaching and other open use under
@@ -71,8 +73,89 @@ individual people. See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 
 - **The problem:** crossings and deaths on irregular routes rise and fall sharply, and help is usually organised after a surge is already visible.
 - **What MEWS does:** every month it reads free official numbers and says, for each route, how many crossings to expect in the coming months, as a middle number and a range.
-- **How it stays honest:** the years from 2019 were locked away while it was built. The plan is registered before the locked years are opened. After that, each month's forecasts are sealed before the real numbers exist, and every one is checked in public, misses included.
+- **How it stays honest:** the years from 2019 were locked away while it was built. The plan was registered on OSF on 14 December 2026, and only then were the locked years opened, once, for the registered test (15 December 2026; results below). From January 2027 each month's forecasts are sealed before the real numbers exist, and every one is checked in public, misses included.
 - **What it is not:** a border-control tool or a promise. It uses monthly totals only, never anything about a person, and a forecast means "get ready", not "it will happen".
+
+## Registered results (confirmatory test, 2019 onward)
+
+<!-- CONFIRMATORY:START -->
+> **Registered result** (preregistered on OSF: https://osf.io/24w5n; run `20261215T004757Z_confirmatory`; forecasts for target months from 2019-01 onward, never seen while the system was built). Verification: 14 checks, 13 passed, 0 failed, 1 not applicable. Supported: H1, H4. Not supported: H2, H3, H5.
+
+**In easy words:**
+
+- 3 months ahead, the main model's error was smaller than the simple 'same month last year' guess on 6 of 6 routes, by 29% to 66%; on 5 of them the evidence was strong enough to count (H1 needed 4).
+- Its 8-in-10 ranges held the real number 90% of the time (the aim is 80%).
+- Months with 10% more crossings had about 3.4% more recorded dead and missing (range 2.0% to 4.7%): a link in recorded data, not proof of cause (H4).
+- Not supported: one model trained on all routes together was not better at spotting surge months than one model per route (H2); sea-weather data did not improve 1-month forecasts on sea routes (H3); neither local AI model improved the early-warning list (H5). These are results too: they say what the system cannot do.
+
+**The five registered questions** (12 tests, Holm-corrected together at 5%):
+
+| | Question | Registered result |
+|---|---|---|
+| H1 | Beats the simple benchmark 3 months ahead on at least 4 of 6 routes | **supported** (5 of 6 routes significant; not significant: Western Med) |
+| H2 | One model trained on all routes predicts surge months better than one model per route | not supported (shared model 6% worse on surge months; corrected p 1.000) |
+| H3 | Sea-weather data improve 1-month forecasts on sea routes, not on land routes | not supported (sea routes: no gain, corrected p 1.000; land routes: no change as predicted, corrected p < 0.001; both parts needed) |
+| H4 | Months with more crossings have more recorded deaths (positive elasticity) | **supported** (elasticity 0.34, 95% CI 0.20 to 0.47; corrected p 0.004) |
+| H5 | A local AI model with names hidden improves the early-warning ranking | not supported (Qwen: NDCG@25 gain -0.006, corrected p 1.000; Llama: NDCG@25 gain -0.003, corrected p 1.000) |
+
+**Main model against the benchmark, by route and distance ahead** ("better" = smaller weighted interval score than the same month last year):
+
+| Route | 1 mo | 3 mo | 6 mo | 12 mo | 24 mo | Inside 8-in-10 range (3 mo) |
+|---|---|---|---|---|---|---|
+| EU: Central Mediterranean | 62% better | 46% better | 30% better | 4% better | 32% better | 96% |
+| EU: Eastern Mediterranean | 73% better | 56% better | 33% better | 9% better | 16% better | 95% |
+| UK: English Channel | 75% better | 66% better | 56% better | 32% better | 65% better | 85% |
+| US: southwest land border | 72% better | 57% better | 47% better | 27% better | 40% better | 79% |
+| EU: Western Balkans | 74% better | 58% better | 47% better | 17% better | 40% better | 90% |
+| EU: Western Mediterranean | 48% better | 29% better | 11% better | 30% worse | 18% worse | 92% |
+
+**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better):
+
+| Model | 1 mo | 3 mo | 6 mo | 12 mo | 24 mo | Inside 8-in-10 range (3 mo) | Inside 95-in-100 range (3 mo) | Surge Brier (3 mo) |
+|---|---|---|---|---|---|---|---|---|
+| long-run average (floor) | 4% worse | 2% worse | 0% better | 4% worse | 36% better | 67% | 79% | 0.164 |
+| same month last year (the benchmark) | benchmark | benchmark | benchmark | benchmark | benchmark | 77% | 89% | 0.151 |
+| ETS (exponential smoothing) | 61% better | 44% better | 26% better | 4% worse | 13% better | 86% | 92% | 0.109 |
+| negative-binomial regression | 69% better | 53% better | 26% better | 4% worse | 37% better | 84% | 94% | 0.107 |
+| quantile regression forest | 71% better | 40% better | 23% better | 6% better | 28% better | 84% | 94% | 0.119 |
+| gradient boosting, all routes pooled | 65% better | 31% better | 11% better | 9% better | 34% better | 81% | 95% | 0.132 |
+| gradient boosting, one route at a time | 53% better | 34% better | 20% better | 7% better | 26% better | 74% | 90% | 0.121 |
+| **ensemble (main model)** | 72% better | 57% better | 45% better | 24% better | 39% better | 90% | 96% | 0.104 |
+| ensemble without weather | 72% better | 54% better | 45% better | 23% better | 40% better | 89% | 97% | 0.105 |
+
+**All 12 registered tests in full:**
+
+| Test | n | Estimate [95% CI] | p | p (Holm) | Significant |
+|---|---|---|---|---|---|
+| H1_UK_CHANNEL | 94 | score difference -1157.698 [-1759.778, -615.153] | 4.1e-05 | 4.9e-04 | yes |
+| H1_CENTRAL_MED | 92 | score difference -1366.570 [-2097.420, -748.783] | 5.1e-05 | 5.1e-04 | yes |
+| H1_EASTERN_MED | 92 | score difference -1212.247 [-2027.567, -603.430] | 8.8e-04 | 0.007 | yes |
+| H1_WESTERN_MED | 92 | score difference -158.192 [-498.230, 40.810] | 0.160 | 0.802 | no |
+| H1_WESTERN_BALKANS | 92 | score difference -1595.400 [-2910.549, -658.323] | 0.004 | 0.021 | yes |
+| H1_US_SOUTHWEST | 92 | score difference -21633.256 [-38057.010, -8148.179] | 0.003 | 0.019 | yes |
+| H2_POOLED | 91 | score difference 0.007 [-0.010, 0.029] | 0.728 | 1.000 | no |
+| H3_SEA | 94 | score difference -0.003 [-0.013, 0.007] | 0.294 | 1.000 | no |
+| H3_LAND | 92 | relative WIS change 0.003 (margin +/-0.05) | 4.7e-05 | 5.1e-04 | yes |
+| H4_ELASTICITY | 732 | elasticity 0.340 [0.201, 0.472] | 5.0e-04 | 0.004 | yes |
+| H5_QWEN | 89 | NDCG@25 gain -0.006 [-0.012, -0.002] | 0.992 | 1.000 | no |
+| H5_LLAMA | 89 | NDCG@25 gain -0.003 [-0.007, 0.004] | 0.844 | 1.000 | no |
+
+**Model ladder for the early-warning list** (which origin-to-destination pairs will surge; 1 is perfect):
+
+| Step | Model | Months | NDCG@25 | Average precision | Precision@10 | Order kept from step B (AI answer invalid) |
+|---|---|---|---|---|---|---|
+| R | random order | 89 | 0.262 | 0.400 | 0.381 |  |
+| A | last value carried forward | 89 | 0.797 | 0.842 | 0.915 |  |
+| B1 | logistic regression | 89 | 0.810 | 0.851 | 0.921 |  |
+| B2 | random forest | 89 | 0.799 | 0.845 | 0.929 |  |
+| B | gradient boosting (tuned on past years) | 89 | 0.799 | 0.849 | 0.928 |  |
+| C | local AI re-ranking, names hidden (Llama) | 89 | 0.797 | 0.845 | 0.926 | 10 |
+| C | local AI re-ranking, names hidden (Qwen) | 89 | 0.793 | 0.843 | 0.917 | 56 |
+
+**Easy-language colour report with graphs and impact:** [results/confirmatory_20261215/report/MEWS_registered_results_report.pdf](results/confirmatory_20261215/report/MEWS_registered_results_report.pdf)
+
+Every number above is read from the run files by `tools/readme_results.py`; nothing is typed by hand. Full tables: [results/confirmatory_20261215](results/confirmatory_20261215). Practice results on 2014 to 2018 are kept below for comparison.
+<!-- CONFIRMATORY:END -->
 
 ## Results so far (practice years 2014 to 2018, not findings)
 

@@ -4,4 +4,5 @@ osf_url: "https://osf.io/24w5n"
 data_snapshot_sha256: "e792ee5d9d012f7fc4d6854cff8e34d205436bafb9a310d46b710d2b02a96cf1"
 code_sha256: "e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659"
 llm_model_digests: {QWEN: "sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e", LLAMA: "sha256:46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e"}
-confirmatory_run: ""         # run id of the registered (confirmatory) run; the live routine waits for it
+confirmatory_run: "20261215T004757Z_confirmatory"   # the registered run (15 Dec 2026, 00:47-02:05 UTC); counted live issues start the month after it
+confirmatory_output_sha256: "31203694078f61b0cd1eb58fc4f78e4f57d8f735e65b126866e21ade3a28b1d7"   # RUN_FINGERPRINT.txt of that run

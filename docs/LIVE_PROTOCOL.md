@@ -17,9 +17,9 @@
 | Step | What | Status |
 |---|---|---|
 | 1 | Build and practise on 2014 to 2018 only (2019 onward locked) | done |
-| 2 | Register the study plan on OSF | the author's next step |
-| 3 | Registered test: one run on the locked years 2019 onward | after step 2 |
-| 4 | Live stage: sealed monthly issues and the public track record | starts the month after step 3 |
+| 2 | Register the study plan on OSF | done: https://osf.io/24w5n, 14 Dec 2026 |
+| 3 | Registered test: one run on the locked years 2019 onward | done: run `20261215T004757Z_confirmatory`, 15 Dec 2026 |
+| 4 | Live stage: sealed monthly issues and the public track record | counted issues from January 2027, the month after step 3; one practice issue in December 2026 (never counted) |
 
 The live stage is **descriptive**. It is not one of the 12 registered tests and cannot change them. It is
 described in the preregistration (section 5.10) so that doing it is not a deviation.
@@ -37,6 +37,11 @@ snapshot and writes `live/issues/YYYY-MM/`:
 | `issue_manifest.json` | issue month, run, code fingerprint, data fingerprint, newest data month |
 | `SHA256SUMS`, `ISSUE_ROOT.txt` | the seal: SHA-256 of every file, and one fingerprint of the whole issue |
 
+Next to the sealed folder, outside the seal: `ISSUE_ROOT.txt.ots` (OpenTimestamps proof of the seal),
+`YYYY-MM_osf_registration.json` (its OSF registration) and the plain-language report `live/reports/live-YYYY-MM.md`
+and `.pdf` (`tools/issue_report.py`). A practice issue (`live/practice/YYYY-MM/`, tag `practice-YYYY-MM`) is allowed
+only in the month of the registered test; it rehearses the whole routine and is never counted.
+
 The command refuses to run when: the study is not registered, the registered test has not been run, the
 code is not the registered code, the newest data are more than 6 months old, or the month is already
 sealed. **A sealed issue is never made again or changed.**
@@ -44,11 +49,15 @@ sealed. **A sealed issue is never made again or changed.**
 ## Publishing the seal (before the month ends)
 
 1. Commit `live/issues/YYYY-MM/` to the public GitHub repository (the commit time is public).
-2. Optional and recommended: time-stamp the seal with OpenTimestamps
-   (`pip install opentimestamps-client`, then `ots stamp live/issues/YYYY-MM/ISSUE_ROOT.txt`), and upload the
-   folder to the OSF project.
-3. Rebuild the page: `python tools/build_site.py --out site RUN_DIR ...` and publish `site/` with GitHub Pages
-   (workflow `.github/workflows/pages.yml`).
+2. Time-stamp the seal with OpenTimestamps (`ots stamp live/issues/YYYY-MM/ISSUE_ROOT.txt`).
+3. Keep a copy as the GitHub release `live-YYYY-MM` (zip of the folder, its SHA-256, `ISSUE_ROOT.txt` and the report).
+4. Register the folder on OSF as its own public registration (`python tools/osf_register_issue.py live/issues/YYYY-MM`;
+   OSF no longer creates projects). The tool first asks OSF whether the same issue is already registered, so an issue
+   is never registered twice.
+5. Rebuild the page: `python tools/build_site.py --out site RUN_DIR --results-run results/confirmatory_20261215
+   --now-issue live/issues/YYYY-MM ...` and publish `site/` with GitHub Pages.
+
+The monthly workflow does all five by itself (below).
 
 ## Checking the forecasts (vintage rule)
 
@@ -87,12 +96,20 @@ the fingerprints it was built from. Until the registered test is done it shows t
 > retry on the 20th) it downloads new data, seals the month's forecasts, checks older forecasts that are old
 > enough, rebuilds the public page and commits the record. You get an email if anything fails.
 
-The workflow is `.github/workflows/live-monthly.yml`. It is already in the repository, and it is safe to
-leave switched on: its first step asks `python tools/live_issue.py ready`, which says no until (1)
-`config/prereg_lock.yaml` holds the OSF registration link, (2) the registered test has been run and its run id
-is written there as `confirmatory_run`, and (3) the code is the registered code. Until all three are true the
-workflow stops without downloading or forecasting anything, so no forecast for the locked years can be made
-by accident.
+The workflow is `.github/workflows/live-monthly.yml`. It restores every issue kept as a release (so no month is
+ever made twice, even if a commit failed), re-checks every seal, and asks `python tools/live_issue.py plan --month
+YYYY-MM` what to do: nothing until (1) `config/prereg_lock.yaml` holds the OSF registration link, (2) the
+registered test has been run and its run id is written there as `confirmatory_run`, and (3) the code is the
+registered code; then a practice issue in the month of the registered test (December 2026) and a counted issue in
+every month from the next one (January 2027). It then fetches fresh data, seals, time-stamps, writes the report,
+keeps the release, registers the issue on OSF, checks old-enough forecasts, rebuilds the page and commits the
+public record. No forecast for the locked years can be made by accident.
+
+**OSF registration needs one repository secret.** Settings, Secrets and variables, Actions, New repository
+secret: name `OSF_TOKEN`, value a personal access token from https://osf.io/settings/tokens with the scopes
+`osf.full_read` and `osf.full_write`. Without it, a counted issue is still sealed, released and committed, and
+the run fails at the end so you get an email and can register it by hand before the month ends; a practice
+issue only gets a warning.
 
 The local AI step is not part of the live routine: it only re-orders the early-warning list and its models do
 not fit a free runner. Live issues keep the order of the boosting step and say so.

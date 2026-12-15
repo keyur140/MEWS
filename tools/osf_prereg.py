@@ -8,7 +8,8 @@
 
     python tools/osf_prereg.py preview                              # print the 24 answers as JSON
     OSF_TOKEN=... python tools/osf_prereg.py draft FILE [FILE ...]  # make a no-project draft, upload files, verify
-    OSF_TOKEN=... python tools/osf_prereg.py results TITLE SUMMARY.txt FILE [FILE ...]  # results deposit draft (Open-Ended)
+    OSF_TOKEN=... python tools/osf_prereg.py results [--description DESC.txt] TITLE SUMMARY.txt FILE [FILE ...]
+                                                                    # results deposit draft (Open-Ended)
 
 Template: OSF "Secondary Data Preregistration" (version 3). Every answer is copied from the plan; nothing is
 invented. The script never submits: the author reviews the draft on OSF and submits it (a registration cannot be
@@ -163,7 +164,7 @@ def make_draft(src: str, files: list[Path]) -> str:
 OPEN_ENDED = "6afb9b928dd335a001daa56c"  # Open-Ended Registration, version 4
 
 
-def make_results_draft(title: str, summary: str, files: list[Path], tags: list[str]) -> str:
+def make_results_draft(title: str, summary: str, files: list[Path], tags: list[str], description: str = "") -> str:
     """A results deposit as its own registration (the pattern of the lab's other projects). Draft only."""
     blocks = _call("GET", f"{API}/schemas/registrations/{OPEN_ENDED}/schema_blocks/?page%5Bsize%5D=50")["data"]
     done = next(b["attributes"]["display_text"] for b in blocks if b["attributes"]["block_type"] == "select-input-option"
@@ -177,7 +178,9 @@ def make_results_draft(title: str, summary: str, files: list[Path], tags: list[s
     did = d["id"]
     node = d["relationships"]["branched_from"]["links"]["related"]["href"].rstrip("/").split("/")[-1]
     _call("PATCH", f"{API}/draft_registrations/{did}/", {"data": {"type": "draft_registrations", "id": did, "attributes": {
-        "title": title, "description": summary[:1000], "category": "data", "tags": tags,
+        "title": title, "description": (description or summary)[:1000] if len(description or summary) <= 1000
+        else (description or summary)[:1000].rsplit(". ", 1)[0] + ".",
+        "category": "data", "tags": tags,
         "node_license": {"copyright_holders": ["KEYUR SHAILESHKUMAR PATEL"], "year": "2026"}},
         "relationships": {"license": {"data": {"type": "licenses", "id": CC_BY}}}}})
     _call("PATCH", f"{API}/draft_registrations/{did}/relationships/subjects/",
@@ -200,9 +203,13 @@ def main() -> int:
     src = Path("prereg/preregistration.md").read_text(encoding="utf-8")
     if len(sys.argv) > 1 and sys.argv[1] == "draft":
         make_draft(src, [Path(p) for p in sys.argv[2:]])
-    elif len(sys.argv) > 3 and sys.argv[1] == "results":  # results TITLE SUMMARY_FILE FILE [FILE ...]
-        make_results_draft(sys.argv[2], Path(sys.argv[3]).read_text(encoding="utf-8").strip(), [Path(p) for p in sys.argv[4:]],
-                           [t for t in TAGS if t != "preregistration"] + ["results"])
+    elif len(sys.argv) > 3 and sys.argv[1] == "results":  # results [--description FILE] TITLE SUMMARY_FILE FILE [FILE ...]
+        args = sys.argv[2:]
+        desc = ""
+        if args[0] == "--description":
+            desc, args = Path(args[1]).read_text(encoding="utf-8").strip(), args[2:]
+        make_results_draft(args[0], Path(args[1]).read_text(encoding="utf-8").strip(), [Path(p) for p in args[2:]],
+                           [t for t in TAGS if t != "preregistration"] + ["results"], desc)
     else:
         print(json.dumps(responses(src), ensure_ascii=False, indent=1))
     return 0

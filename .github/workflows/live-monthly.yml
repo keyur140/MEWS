@@ -1,15 +1,22 @@
 # MEWS: monthly live routine (docs/LIVE_PROTOCOL.md). Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X.
 #
 # Every month on the 10th (and again on the 20th as a retry) this:
-#   1. checks every earlier seal and that the live stage may run at all: the study is registered on OSF, the
-#      registered test has been run, and the code is the registered code. Until then it stops here and does nothing,
-#      so no forecast for the locked years can be made by accident;
-#   2. downloads a fresh data snapshot;
-#   3. seals this month's forecasts (live/issues/YYYY-MM/); a sealed month is never made again;
-#   4. checks every sealed forecast that is old enough (2 full months, the vintage rule);
-#   5. rebuilds the public track-record page and commits the small public record.
+#   1. restores every sealed issue kept as a GitHub release, re-checks every seal and checks that the code is the
+#      registered code;
+#   2. plans the month (python tools/live_issue.py plan): nothing before the study is registered and the registered
+#      test is done; a PRACTICE issue in the month of the registered test (2026-12, never counted); a counted issue
+#      from the month after it (2027-01 on). A sealed month is never made again;
+#   3. downloads a fresh data snapshot and seals the month's forecasts (live/issues/YYYY-MM/ or live/practice/YYYY-MM/),
+#      time-stamps the seal with OpenTimestamps, writes a plain-language report (live/reports/, outside the seal),
+#      keeps a copy as a GitHub release and registers the issue on OSF as its own public registration;
+#   4. checks every sealed forecast that is old enough (the vintage rule: 2 full months);
+#   5. rebuilds the public track-record page and commits the public record.
+# Repository secret OSF_TOKEN is needed for the OSF registration (OSF no longer creates projects, so each issue is its
+# own registration). Without it a counted issue is still sealed, released and committed, and the job fails at the end
+# so you get an email and can register it by hand before the month ends:
+#   python tools/osf_register_issue.py live/issues/YYYY-MM
 # The local AI step is not used in the live routine (it only re-orders the early-warning list and needs models that
-# do not fit a free runner); live issues keep step B's order and say so.
+# do not fit a free runner); live issues keep step B's order and say so. Pattern of the lab's EARLY-ACT KP26 routine.
 name: live-monthly
 
 on:
@@ -19,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Check only: install, tests, fingerprint, seals, readiness. No download, no issue, no commit."
+        description: "Check only: install, tests, fingerprint, seals, plan, OSF token. No download, no issue, no commit."
         type: boolean
         default: true
 
@@ -35,6 +42,8 @@ env:
   OPENBLAS_NUM_THREADS: "2"
   PYTHONUNBUFFERED: "1"
   PYTHONHASHSEED: "0"
+  OSF_URL: https://osf.io/24w5n
+  DOI: 10.17605/OSF.IO/24W5N
 
 jobs:
   live:
@@ -44,6 +53,8 @@ jobs:
       published: ${{ steps.commit.outputs.published }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
@@ -51,55 +62,165 @@ jobs:
       - name: Install (pinned versions)
         run: |
           pip install -r requirements.txt
-          pip install -e . pytest
+          pip install -e . pytest opentimestamps-client==0.7.2
+      - name: Restore sealed issues kept as releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # every released issue counts as sealed, even if its git commit failed, so no month is ever made twice
+          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
+            case "$tag" in
+              live-20[0-9][0-9]-[0-9][0-9]) kind=issues ;;
+              practice-20[0-9][0-9]-[0-9][0-9]) kind=practice ;;
+              *) continue ;;
+            esac
+            m=${tag#*-}
+            [ -f "live/$kind/$m/ISSUE_ROOT.txt" ] && continue
+            gh release download "$tag" --pattern "$tag.zip" --dir /tmp/rel --clobber
+            mkdir -p "live/$kind" && unzip -o -q "/tmp/rel/$tag.zip" -d "live/$kind"
+            echo "restored $tag from its release"
+          done
       - name: Tests, code fingerprint, earlier seals
         run: |
           python -m pytest -q tests
           python -m mews hash-code
           python tools/live_issue.py verify
-      - name: May the live stage run?
-        id: ready
-        run: |
-          if python tools/live_issue.py ready; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
-      - name: Plan
+      - name: Plan this month
         id: plan
         run: |
-          MONTH=$(date -u +%Y-%m)
-          echo "month=$MONTH" >> "$GITHUB_OUTPUT"
-          if [ -d "live/issues/$MONTH" ]; then echo "sealed=true" >> "$GITHUB_OUTPUT"; else echo "sealed=false" >> "$GITHUB_OUTPUT"; fi
-          echo "issue month $MONTH; ready=${{ steps.ready.outputs.ok }}; dry_run=${{ inputs.dry_run }}"
+          python tools/live_issue.py plan --month "$(date -u +%Y-%m)" | tee plan.txt
+          cat plan.txt >> "$GITHUB_OUTPUT"
+          if python tools/live_issue.py ready; then echo "registered=yes" >> "$GITHUB_OUTPUT"; else echo "registered=no" >> "$GITHUB_OUTPUT"; fi
+          { echo "### Plan"; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the OSF token
+        env:
+          OSF_TOKEN: ${{ secrets.OSF_TOKEN }}
+        run: |
+          if [ -z "$OSF_TOKEN" ]; then echo "::warning::Repository secret OSF_TOKEN is not set: sealed issues cannot be registered on OSF by this routine"; exit 0; fi
+          python - <<'PY'
+          import json, os, urllib.request
+          rq = urllib.request.Request("https://api.osf.io/v2/users/me/", headers={"Authorization": "Bearer " + os.environ["OSF_TOKEN"]})
+          print("OSF token works for:", json.load(urllib.request.urlopen(rq, timeout=60))["data"]["attributes"]["full_name"])
+          PY
+          ots --version || true
+      - name: Decide
+        id: go
+        run: |
+          work=no; seal=no
+          if [ "${{ inputs.dry_run }}" != "true" ] && [ "${{ steps.plan.outputs.registered }}" = yes ]; then work=yes; fi
+          if [ "$work" = yes ] && [ "${{ steps.plan.outputs.mode }}" != none ]; then seal=yes; fi
+          echo "work=$work" >> "$GITHUB_OUTPUT"; echo "seal=$seal" >> "$GITHUB_OUTPUT"
+          echo "work=$work seal=$seal"
       - name: Download a fresh data snapshot
-        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        if: steps.go.outputs.work == 'yes'
         run: python -m mews fetch
-      - name: Seal this month's forecasts
-        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true && steps.plan.outputs.sealed == 'false'
-        run: python tools/live_issue.py issue --month "${{ steps.plan.outputs.month }}" --no-llm
-      - name: Check forecasts that are old enough (vintage rule)
-        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+      - name: Seal this month's issue
+        id: issue
+        if: steps.go.outputs.seal == 'yes'
         run: |
-          SNAP=$(ls -d data/processed/*/ | sort | tail -1)
-          python tools/live_issue.py score --targets "${SNAP}targets.csv" --fetched "$(date -u +%Y-%m-%d)"
+          m=${{ steps.plan.outputs.month }}
+          if [ "${{ steps.plan.outputs.mode }}" = practice ]; then
+            python tools/live_issue.py issue --month "$m" --practice --no-llm; kind=practice; tag="practice-$m"
+          else
+            python tools/live_issue.py issue --month "$m" --no-llm; kind=issues; tag="live-$m"
+          fi
+          test -s "live/$kind/$m/ISSUE_ROOT.txt"
+          ots stamp "live/$kind/$m/ISSUE_ROOT.txt" || echo "::warning::No OpenTimestamps proof was made; stamp ISSUE_ROOT.txt by hand"
+          run=$(ls -d runs/*_live_"$m"* | sort | tail -1)
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "run=$run" >> "$GITHUB_OUTPUT"
+          { echo "### Sealed $tag"; echo '```'; cat "live/$kind/$m/ISSUE_ROOT.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Write the issue report (what the sealed forecasts say; outside the seal)
+        if: steps.issue.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python tools/issue_report.py "live/${{ steps.issue.outputs.kind }}/${{ steps.plan.outputs.month }}" --run "${{ steps.issue.outputs.run }}" --pdf
+          echo "### Issue report: live/reports/${{ steps.issue.outputs.tag }}.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the sealed issue as a GitHub release
+        if: steps.issue.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          m=${{ steps.plan.outputs.month }}; kind=${{ steps.issue.outputs.kind }}; tag=${{ steps.issue.outputs.tag }}
+          (cd "live/$kind" && zip -q -r "/tmp/${tag}.zip" "$m")
+          (cd /tmp && sha256sum "${tag}.zip" > "${tag}.zip.sha256")
+          rep=$(ls live/reports/${tag}.md live/reports/${tag}.pdf 2>/dev/null || true)
+          gh release create "$tag" "/tmp/${tag}.zip" "/tmp/${tag}.zip.sha256" "live/$kind/$m/ISSUE_ROOT.txt" $rep \
+            --title "MEWS $tag" --latest=false \
+            --notes "Sealed forecasts for $m ($( [ "$kind" = practice ] && echo 'practice issue, never counted' || echo 'counted live issue' )). $(tr '\n' ' ' < live/$kind/$m/ISSUE_ROOT.txt) Never edited after sealing; checked later under the vintage rule (docs/LIVE_PROTOCOL.md). Preregistration: https://doi.org/${DOI}"
+      - name: Register sealed issues on OSF (any not yet registered, including this month's)
+        id: osf
+        if: steps.go.outputs.work == 'yes'
+        continue-on-error: true
+        env:
+          OSF_TOKEN: ${{ secrets.OSF_TOKEN }}
+        run: |
+          todo=""; counted=no
+          for d in live/issues/*/ live/practice/*/; do
+            [ -f "$d/ISSUE_ROOT.txt" ] || continue
+            d=${d%/}
+            [ -f "${d}_osf_registration.json" ] && grep -q '"registration"' "${d}_osf_registration.json" && continue
+            todo="$todo $d"; case "$d" in live/issues/*) counted=yes ;; esac
+          done
+          [ -z "$todo" ] && { echo "every sealed issue is registered on OSF"; exit 0; }
+          if [ -z "$OSF_TOKEN" ]; then
+            if [ "$counted" = yes ]; then echo "::error::OSF_TOKEN missing; not registered on OSF yet:$todo"; exit 1; fi
+            echo "::warning::OSF_TOKEN missing; practice issue not registered on OSF:$todo"; exit 0
+          fi
+          for d in $todo; do
+            case "$d" in live/practice/*) p=--practice ;; *) p= ;; esac
+            python tools/osf_register_issue.py "$d" $p
+            python -c "import json,sys;j=json.load(open(sys.argv[1]));print('OSF', j['issue'], j.get('url'))" "${d}_osf_registration.json" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Remake the issue report with its OSF link
+        if: steps.issue.outcome == 'success' && steps.osf.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f="live/${{ steps.issue.outputs.kind }}/${{ steps.plan.outputs.month }}"
+          [ -f "${f}_osf_registration.json" ] || exit 0
+          python tools/issue_report.py "$f" --run "${{ steps.issue.outputs.run }}" --pdf
+          gh release upload "${{ steps.issue.outputs.tag }}" live/reports/${{ steps.issue.outputs.tag }}.md live/reports/${{ steps.issue.outputs.tag }}.pdf --clobber
+      - name: Check forecasts that are old enough (vintage rule), upgrade time stamps
+        if: steps.go.outputs.work == 'yes'
+        run: |
+          RAW=$(ls -d data/raw/*T*Z | sort | tail -1); P="data/processed/$(basename "$RAW")"
+          # the tables are made by the sealing run; on a retry day without a new issue, make them here (same code)
+          [ -f "$P/targets.csv" ] || python -c "import sys; sys.path.insert(0, 'src'); from pathlib import Path; from mews.config import load_config; from mews.data.harmonise import harmonise; harmonise(Path(sys.argv[1]), load_config(), Path(sys.argv[2]))" "$RAW" "$P"
+          python tools/live_issue.py score --targets "$P/targets.csv" --fetched "$(date -u +%Y-%m-%d)"
+          for f in live/issues/*/ISSUE_ROOT.txt.ots live/practice/*/ISSUE_ROOT.txt.ots; do [ -f "$f" ] && (ots upgrade "$f" || true); done
       - name: Rebuild the track-record page
-        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        if: steps.go.outputs.work == 'yes'
         run: |
-          RUN=$(ls -d runs/*_live_* | sort | tail -1)
-          RES=$(ls -d results/confirmatory_*/ 2>/dev/null | sort | tail -1)
-          if [ -n "$RUN" ]; then python tools/build_site.py --out site "$RUN" --osf-url https://osf.io/24w5n --doi 10.17605/OSF.IO/24W5N ${RES:+--results-run "$RES"}; fi
+          RES=$(ls -d results/confirmatory_*/ | sort | tail -1)
+          NOW=$(ls -d live/issues/*/ 2>/dev/null | sort | tail -1)
+          [ -n "$NOW" ] || NOW=$(ls -d live/practice/*/ 2>/dev/null | sort | tail -1)
+          RUN="${{ steps.issue.outputs.run }}"; [ -n "$RUN" ] || RUN="$RES"
+          python tools/build_site.py --out site "$RUN" --osf-url "$OSF_URL" --doi "$DOI" --results-run "$RES" \
+            --report-url "https://github.com/${{ github.repository }}/blob/main/${RES}report/MEWS_registered_results_report.pdf" \
+            ${NOW:+--now-issue "$NOW"}
       - name: Commit the public record
         id: commit
-        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        if: steps.go.outputs.work == 'yes'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live site
           if git diff --cached --quiet; then echo "published=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "live: issue ${{ steps.plan.outputs.month }} sealed, scores and page updated"
+          git commit -m "live: ${{ steps.plan.outputs.month }} (${{ steps.plan.outputs.reason }})"
+          git status --short   # shows any file the run changed but does not publish
+          git pull --rebase --autostash --quiet origin "${GITHUB_REF_NAME}"
           git push
           echo "published=true" >> "$GITHUB_OUTPUT"
+      - name: Fail loudly if the OSF registration did not happen
+        if: steps.osf.outcome == 'failure'
+        run: |
+          echo "::error::A sealed issue is committed and released on GitHub, but it is NOT registered on OSF yet. Set the repository secret OSF_TOKEN and run python tools/osf_register_issue.py on it before the month ends (docs/LIVE_PROTOCOL.md)."
+          exit 1
 
   pages:
     needs: live
-    if: needs.live.outputs.published == 'true'
+    if: always() && needs.live.outputs.published == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
