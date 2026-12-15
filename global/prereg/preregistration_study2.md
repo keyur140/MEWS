@@ -6,7 +6,7 @@ Contact: kp26.research.lab@gmail.com
 *Conducted independently; not an official Brunel University London project.*
 
 **Template:** OSF Preregistration for secondary data analysis (adapted), prospective forecasting design.
-**Version:** 1.0 draft, 2026-12-15 · Licence: CC BY 4.0
+**Version:** 1.0, 2026-12-15 · Licence: CC BY 4.0
 **Related registration:** study 1, https://osf.io/24w5n (DOI 10.17605/OSF.IO/24W5N). Study 2 is a separate study with its own data, tests and code fingerprint.
 
 > This document describes methods only. Plain-language impact information is in the README, the wiki and the study-2 report.
@@ -56,7 +56,7 @@ Parsers check every table against its printed totals and stop on a mismatch. IOM
 
 ### 3.2 Data, code and integrity
 - **Development snapshot:** `20261215T023722Z_study2`, fingerprint `ddfbe7d888398cdcfeed2b91ac752dc3f4ae53a76899f932c6f5fe20e7624ce8` (SHA-256 of its `SHA256SUMS`).
-- **Study-2 code fingerprint:** `<<FILLED AT FREEZE: python global/live_global.py fingerprint>>`. It hashes every file in `global/config/` (except the lock file), `global/mews_global/` and `global/*.py`, plus the study-1 code fingerprint (`e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659`), because study 2 runs the study-1 model code.
+- **Study-2 code fingerprint:** `f464571a272a2d2902e55cd9945e25fbfa9ecc4ad063e0febe9a25b843a73822` (`python global/live_global.py fingerprint`; per-file hashes in `FINGERPRINT_study2.txt`). It hashes every file in `global/config/` (except the lock file), `global/mews_global/` and `global/*.py`, plus the study-1 code fingerprint (`e4c76cb116bc7e956195b89e18ee788272c8e32945468facb2db21d7857a1659`), because study 2 runs the study-1 model code.
 - After registration, `global/config/study2_lock.yaml` receives the OSF link, this fingerprint, the scored issues and routes. A real (non-practice) issue is refused unless the running code matches the fingerprint.
 - Each monthly issue uses a fresh snapshot (`python global/run_study2.py fetch`), itself sealed with SHA-256; its fingerprint and the panel hash are written in the issue manifest.
 - **Complete months only** (the author's rule, the same as in study 1's live routine): a month that had not ended when the data were downloaded is dropped; a month of a daily source (UK) is dropped unless the file covers its last day; a route's newest month is dropped if it is exactly 0 after 12 months all above 0 (a country has not reported yet, as seen for Frontex October 2026). Every dropped month is listed in the issue manifest. The same rule applies to the targets used for scoring.
@@ -130,7 +130,7 @@ Code (AGPL-3.0-only), configuration, the development report and back-test tables
 
 ### 6.5 Development and disclosure
 - **Stage 1 (2014-2018 targets only, before study 1's test):** 8 routes; 3-month forecasts about 30% closer than the seasonal guess; region level and signals gave no gain; pooling hurt small routes.
-- **Stage 2 (after study 1's registered run 20261215T004757Z_confirmatory finished):** all months 2014-01 to 2026-11, 10 routes, 155 forecast months, with the complete-months rule of 3.2. `g_flat` was typically 36% closer than the seasonal guess (<<SPLIT>>); `gr_flat` gave the same overall gain; G2 +1% (not supported, p = 0.63); G3 −0.8% (Holm p = 0.032); G4 −59%; 80% coverage 80%. On these results the author chose `g_flat` (one worldwide model, the simplest) as the primary model, and G1 alone with G2 to G5 as a Holm family (both by decision card, 15 December 2026). Full tables: `global/results/` and the study-2 development report.
+- **Stage 2 (after study 1's registered run 20261215T004757Z_confirmatory finished):** all months 2014-01 to 2026-11, 10 routes, 155 forecast months, with the complete-months rule of 3.2. `g_flat` was typically 36% closer than the seasonal guess (18% in 2014-2018, 46% from 2019; p < 0.001); G2 +1% (not supported, p = 0.63); G3 −0.8% (Holm p = 0.032); G4 −59%; 80% coverage 80%. On these results the author chose `g_flat` (one worldwide model, the simplest) as the primary model, and G1 alone with G2 to G5 as a Holm family (both by decision card, 15 December 2026). Full tables: `global/results/` and the study-2 development report.
 - Weather in the development snapshot was reused from the frozen snapshot `20261214T060000Z_global` (NASA POWER, to 2026-10-31) because Open-Meteo was throttling; live issues fetch weather fresh.
 - The Darién 2019 yearly total was seen on screen during data checks (no monthly values before 2020 are used).
 - A practice issue for 2026-12 is sealed and registered separately; it is never counted.

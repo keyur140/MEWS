@@ -129,3 +129,11 @@ def test_complete_months_rule():
     assert ("UK_CHANNEL", "2026-11") in got and ("UK_CHANNEL", "2026-10") in got   # unfinished; daily file ends 30 Oct
     assert not any(c == "DARIEN_GAP" for c, _ in got)                # earlier zeros: a real 0 is kept
     assert out.groupby("corridor")["month"].max()["UK_CHANNEL"] == pd.Timestamp("2026-09-01")
+
+
+def test_code_is_the_frozen_study2_code():
+    """After the freeze (2026-12-15) any change to a fingerprinted file must be a declared deviation."""
+    import live_global as lg
+    frozen = (HERE / "prereg" / "FINGERPRINT_study2.txt").read_text().splitlines()[1].lstrip("# ").strip()
+    assert lg.fingerprint()[0] == frozen
+    assert frozen in (HERE / "prereg" / "preregistration_study2.md").read_text()
