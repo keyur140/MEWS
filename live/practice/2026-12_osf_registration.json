@@ -1,0 +1,57 @@
+{
+ "issue": "2026-12",
+ "practice": true,
+ "draft": "6b21596ef0d93ada6b19e4c2",
+ "draft_url": "https://osf.io/registries/drafts/6b21596ef0d93ada6b19e4c2/",
+ "title": "MEWS practice issue (never counted) 2026-12: sealed forecasts of irregular border crossings on six routes",
+ "files": [
+  {
+   "name": "ISSUE_ROOT.txt",
+   "folder": "/",
+   "sha256": "5f31ed33b39e58c28890ca0f31325ecc87d34875d8c5fd9d06069f70bfa0fd6d"
+  },
+  {
+   "name": "ISSUE_ROOT.txt.ots",
+   "folder": "/",
+   "sha256": "7958972afc7a2157e471f7d6bc979f1206f765bb1b2f47ad6d5bc012a4a42e61"
+  },
+  {
+   "name": "SHA256SUMS",
+   "folder": "/",
+   "sha256": "92e376aebf81fb9aa0a1aca4e9cf7932344793a02d6dfd70ef6a0d73b097d668"
+  },
+  {
+   "name": "early_warning.csv",
+   "folder": "/",
+   "sha256": "da56bfddc079c7bf27eeae5d77237107babc4be02cc1dea40dbc6e3263876937"
+  },
+  {
+   "name": "forecasts.csv",
+   "folder": "/",
+   "sha256": "7e8473aa42cc5e68b2debafcd9367d8016c37695d25b16345169e8273b7e21f3"
+  },
+  {
+   "name": "forecasts_country_pairs.csv",
+   "folder": "/",
+   "sha256": "53b7fa22b5c0d1b54119a15e42352ba0fd4c779ddca11a95c11f067db6456091"
+  },
+  {
+   "name": "issue_manifest.json",
+   "folder": "/",
+   "sha256": "fd45871374541ebdc65f2447d66b432ba96d739d73714925fba3556c101e2179"
+  },
+  {
+   "name": "practice-2026-12.md",
+   "folder": "/6b2159873ed3aa47bd22d9e9/",
+   "sha256": "78198992d13984b464cc2e692f2b468363d89d0ecd071fd322cedc289ac97778"
+  },
+  {
+   "name": "practice-2026-12.pdf",
+   "folder": "/6b2159873ed3aa47bd22d9e9/",
+   "sha256": "2176c5ca83858298ed287b2b78b849c56d8654fa35123d3b43d5f0adcc30160d"
+  }
+ ],
+ "registration": "hzkad",
+ "url": "https://osf.io/hzkad/",
+ "submitted_utc": "2026-12-15T15:20:48.348319"
+}

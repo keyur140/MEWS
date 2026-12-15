@@ -2,6 +2,17 @@
 
 Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
 
+## December practice issue on OSF, all benchmarks in one place (2026-12-15)
+
+- The December 2026 practice issue (never counted), sealed by the monthly routine, is registered on OSF:
+  https://osf.io/hzkad (record in `live/practice/2026-12_osf_registration.json`).
+- `BENCHMARKS.md`: every model against the benchmark on every route and horizon, for study 1 (registered test and
+  practice years, forecasts and early-warning list) and study 2 (development back-test, 8 models, 10 routes). Made by
+  `tools/benchmarks_table.py` from the result tables; a test fails if it is out of date.
+- `live-monthly.yml`: the Pages deploy is retried once (GitHub answered "Fetching artifact metadata failed" in the
+  December run; the issue itself was sealed, released and committed).
+- Study-1 code fingerprint unchanged (`e4c76cb1...1659`). 77 tests.
+
 ## Study 2 registered (2026-12-15), study-1 code still 0.2.5
 
 Study 2 (one worldwide model, 10 routes, prospective test on the 12 monthly issues of 2027) was frozen and registered
