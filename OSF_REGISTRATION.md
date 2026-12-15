@@ -21,7 +21,7 @@
 | Local AI model files | Qwen2.5 7B `sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e`; Llama 3.1 8B `sha256:46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e` |
 | Lock file | `config/prereg_lock.yaml`: OSF link, both fingerprints and both AI model digests (filled after registration; outside the code fingerprint, which is unchanged) |
 | Confirmatory run | `20261215T004757Z_confirmatory`, run once on 15 Dec 2026 (00:47 to 02:05 UTC) with the registered code, snapshot and both AI models; output fingerprint `31203694078f61b0cd1eb58fc4f78e4f57d8f735e65b126866e21ade3a28b1d7`; 14 integrity checks: 13 passed, 0 failed, 1 not applicable. The cloud machine was paused twice, so it was started three times; the forecast and score tables were identical in all three starts (`docs/deviations.md`). Results: [results/confirmatory_20261215](results/confirmatory_20261215) |
-| Raw data snapshot | not in this registration (OSF registrations cannot take files after submission). The author chose to publish it with the results: `MEWS_data_snapshot_20261125T120000Z.zip` (SHA-256 `2b050e71bda308ed0550ecc7406a1ac4cb40bcc7c24e755abad9b5847dad8172`) goes into the OSF results registration, with `DATA_SNAPSHOT_LICENCES.md`, and from there to the GitHub release v0.2.5 |
+| Raw data snapshot | not in this registration (OSF registrations cannot take files after submission). The author chose to publish it with the results: `MEWS_data_snapshot_20261125T120000Z.zip` (SHA-256 `2b050e71bda308ed0550ecc7406a1ac4cb40bcc7c24e755abad9b5847dad8172`) is in the results registration [osf.io/qrdeg](https://osf.io/qrdeg) with `DATA_SNAPSHOT_LICENCES.md`, and is copied from there to the GitHub release v0.2.5 (`.github/workflows/release-study1-results.yml` downloads it from OSF and checks its SHA-256) |
 | Licence | code AGPL-3.0-only or commercial; documents and data outputs CC BY 4.0 |
 
 ## What happens next
@@ -52,7 +52,7 @@
 
 The 12 tests were corrected together (Holm, 5%). Every number is in `results/confirmatory_20261215/tables/hypothesis_tests.json`.
 Check made after the run (issue 29): the frozen UK file stops on 30 October 2026, so the last UK month had 30 of 31 days; with the full month all 12 test decisions and all five answers are the same ([sensitivity check](results/confirmatory_20261215/sensitivity_uk_oct2026.md)).
-The results deposit on OSF (full run, reports, data snapshot) is listed here once it is public.
+**Results registration:** [osf.io/qrdeg](https://osf.io/qrdeg), DOI [10.17605/OSF.IO/QRDEG](https://doi.org/10.17605/OSF.IO/QRDEG) (Open-Ended registration; submitted 15 December 2026 at 08:28 UTC, public the same morning). Its 15 files: the full registered run, the two stopped starts, the easy-language and the technical report, the 12 tests, the second check of the run, the check made after the run (issue 29), `deviations.md`, the raw data snapshot with its licence note, the repository at commit `4a1f53d`, a read-me and `SHA256SUMS`. Each SHA-256 on OSF was checked equal to the local file, before and after OSF archived them. A copy is the GitHub release `study1-results`, made by `.github/workflows/release-study1-results.yml`, which downloads every file from OSF and checks its SHA-256.
 
 Any change after registration is recorded in `docs/deviations.md`.
 

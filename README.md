@@ -25,6 +25,7 @@ and every forecast checked in public.</p>
 <a href="https://osf.io/24w5n"><img alt="OSF preregistration: osf.io/24w5n" src="https://img.shields.io/badge/OSF%20preregistered-osf.io%2F24w5n-2a9d8f"></a>
 <a href="#registered-results-confirmatory-test-2019-onward"><img alt="Registered results: H1 and H4 supported, 2 of 5" src="https://img.shields.io/badge/registered%20results-H1%20%2B%20H4%20supported%20(2%20of%205)-1b9e5a"></a>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
+<a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
 <img alt="Tests: 67 passing" src="https://img.shields.io/badge/tests-67%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
@@ -47,7 +48,7 @@ timeline
     title Study timeline
     Oct to Nov 2026 : Software built : Practice runs on 2014 to 2018 (2019 onward locked)
     Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration (14 Dec)
-    15 Dec 2026 : Registered test on the locked years 2019 onward, run once : H1 and H4 supported, H2, H3 and H5 not
+    15 Dec 2026 : Registered test on the locked years 2019 onward, run once : H1 and H4 supported, H2, H3 and H5 not : Results registered on OSF (osf.io/qrdeg)
     Dec 2026 : Practice live issue (never counted)
     From Jan 2027, every month : Sealed monthly forecasts : Public track record
 ```
@@ -157,6 +158,8 @@ individual people. See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md).
 Every number above is read from the run files by `tools/readme_results.py`; nothing is typed by hand. Full tables: [results/confirmatory_20261215](results/confirmatory_20261215). Practice results on 2014 to 2018 are kept below for comparison.
 <!-- CONFIRMATORY:END -->
 
+> **Results registration on OSF:** [osf.io/qrdeg](https://osf.io/qrdeg) (DOI [10.17605/OSF.IO/QRDEG](https://doi.org/10.17605/OSF.IO/QRDEG)): the full run, both reports, the raw data and every check, each with its SHA-256; copied to the GitHub release `study1-results`.
+>
 > **Check made after the run (issue 29):** the UK file in the frozen data stops on 30 October 2026, so the last UK month of the registered data had 30 of its 31 days (2,673 people; 2,932 with the last day). Re-scored with the full month, all 12 test decisions and all five answers stay the same: [sensitivity check](results/confirmatory_20261215/sensitivity_uk_oct2026.md), [deviations](docs/deviations.md).
 
 ## Results so far (practice years 2014 to 2018, not findings)
@@ -394,6 +397,10 @@ https://orcid.org/0009-0008-5261-043X. Conducted independently; not an official 
 Preregistration: KEYUR SHAILESHKUMAR PATEL (2026). *An open, preregistered multi-route early-warning and
 policy-scenario system for irregular migration and migrant deaths (MEWS, study 1)* [Preregistration]. OSF
 Registries, registered 14 December 2026. https://doi.org/10.17605/OSF.IO/24W5N
+
+Registered results: KEYUR SHAILESHKUMAR PATEL (2026). *MEWS study 1 registered results: early warning of irregular border
+crossings and migrant deaths on six routes, tested once on the locked years 2019 to 2026* [Registered results]. OSF
+Registries, 15 December 2026. https://doi.org/10.17605/OSF.IO/QRDEG
 
 BibTeX:
 
