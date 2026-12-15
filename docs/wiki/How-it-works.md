@@ -41,6 +41,9 @@ paper/      paper draft and generated results
 docs/       data cards, model cards, deviations log, impact PDF
 tests/      unit tests, including a test that no future data can leak into a forecast
 tools/      helpers (paper results, impact PDF, authorship stamp)
+global/     study 2: worldwide model, its plan (global/prereg), settings, tests, results
+live/       sealed monthly issues (study 1) and live/global/ (study 2), scores and ledgers
+site/       the public pages (study 1, and site/global for the worldwide routes)
 data/       raw snapshots (frozen, hashed), manual drops, processed tables
 runs/       one folder per run
 ```

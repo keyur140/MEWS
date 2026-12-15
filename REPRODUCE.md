@@ -126,3 +126,26 @@ python tools/issue_report.py live/issues/2027-01 --pdf            # plain-langua
 python tools/osf_register_issue.py live/issues/2027-01 --draft-only  # its OSF registration (needs OSF_TOKEN)
 ```
 Rules: `docs/LIVE_PROTOCOL.md`.
+
+## 8. Study 2 (worldwide routes, registered at https://osf.io/4th9d)
+
+```bash
+pip install -r requirements.txt -r global/requirements-study2.txt
+python -m pytest tests global/tests                    # includes a test that the frozen study-2 code is unchanged
+python global/live_global.py fingerprint               # must print 7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a
+python global/live_global.py ready                     # registered, and the code matches the lock file
+python global/run_study2.py fetch                      # fresh official data, sealed (data/raw/<time>_study2)
+python global/run_study2.py prepare data/raw/SNAPSHOT work/global
+# practice back-test on all years, one horizon at a time (the tables in global/results/dev_all_years_20261215)
+python global/run_study2.py backtest data/raw/SNAPSHOT OUT --all-years --study1-run 20261215T004757Z_confirmatory --horizons 3
+python tools/study2_dev_report.py BACKTEST_OUT REPORT_OUT  # the colour development report
+python global/live_global.py verify                    # re-compute the seal of every study-2 issue
+python tools/build_site_global.py                      # the public page of the worldwide routes (site/global)
+python global/live_global.py test --interim            # labelled preview; the registered test runs once in June 2028
+```
+
+Fixed values: seed 20261029; settings `global/config/study2.yaml`; the 17 frozen policy dates
+`global/config/policy_shocks.yaml`; development snapshot `20261215T023722Z_study2`
+(`ddfbe7d888398cdcfeed2b91ac752dc3f4ae53a76899f932c6f5fe20e7624ce8`). Official sources change their files over time, so a
+later download gives the same history only up to official revisions; the hash list of the development snapshot is in
+the OSF registration. Rules: `docs/LIVE_PROTOCOL.md`, last section.

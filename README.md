@@ -27,7 +27,7 @@ and every forecast checked in public.</p>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
 <a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
 <a href="https://osf.io/4th9d"><img alt="Study 2 OSF preregistration: osf.io/4th9d" src="https://img.shields.io/badge/study%202%20OSF%20preregistered-osf.io%2F4th9d-2a9d8f"></a>
-<img alt="Tests: 75 passing" src="https://img.shields.io/badge/tests-75%20passing-0ca30c">
+<img alt="Tests: 76 passing" src="https://img.shields.io/badge/tests-76%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>
@@ -231,6 +231,10 @@ Rules: [docs/LIVE_PROTOCOL.md](docs/LIVE_PROTOCOL.md).
 [live/reports/practice-2026-12.md](live/reports/practice-2026-12.md), release
 [practice-2026-12](https://github.com/keyur140/MEWS/releases/tag/practice-2026-12). Counted issues start in
 January 2027 (the routine runs on the 10th and the 20th of each month).
+
+**Worldwide routes (study 2):** the 10 routes of study 2 have their own page, **[keyur140.github.io/MEWS/global/](https://keyur140.github.io/MEWS/global/)**, with the same
+parts (Now, Track record, Ledger, The test, Proof) and their own monthly routine
+(`.github/workflows/live-global-monthly.yml`, on the 11th, 16th, 21st and 26th). The main page links to it.
 
 ![The track-record page (Easy view). Practice years 2014 to 2018; not findings.](docs/img/track_record_easy.png)
 

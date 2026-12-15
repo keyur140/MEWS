@@ -59,6 +59,19 @@ overnight run without a GPU). Answers are cached, so a re-run does not ask again
 If a source cannot be downloaded automatically (websites change), download the file by hand, put it in
 `data/manual/<source>/`, and run `fetch` again. The fetch log records which files came in by hand.
 
+## Study 2 (worldwide routes)
+
+```bash
+pip install -r requirements.txt -r global/requirements-study2.txt
+python global/live_global.py fingerprint      # the registered study-2 code fingerprint
+python global/run_study2.py fetch             # fresh official data for the 10 routes, sealed
+python global/run_study2.py prepare data/raw/SNAPSHOT work/global
+python global/live_global.py verify           # re-check every sealed study-2 issue
+python tools/build_site_global.py             # the page https://keyur140.github.io/MEWS/global/
+```
+
+More: [[Study 2|Study-2-global]] and the last section of [docs/LIVE_PROTOCOL.md](https://github.com/keyur140/MEWS/blob/main/docs/LIVE_PROTOCOL.md).
+
 ## The research workflow (keep this order)
 
 1. `python -m mews fetch` to freeze the data. Note the **snapshot fingerprint**.

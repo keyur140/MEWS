@@ -8,6 +8,7 @@
 
     python tools/osf_register_issue.py live/practice/2026-12 --practice [--draft-only]
     python tools/osf_register_issue.py live/practice/2026-12 --practice --submit-draft DRAFT_ID
+    python tools/osf_register_issue.py live/global/practice/2026-12 --practice --study2      (worldwide routes, study 2)
 
 Steps: ask OSF whether this issue (same title and seal) is already registered, and stop if it is; make a draft
 (template "Open-Ended Registration", no project), upload every file of the sealed folder and its plain-language
@@ -36,6 +37,7 @@ API, FILES = "https://api.osf.io/v2", "https://files.osf.io/v1"
 SCHEMA = "6afb9b928dd335a001daa56c"          # Open-Ended Registration
 CC_BY = "563c1cf88c5e4a3877f9e96a"           # CC-By Attribution 4.0 International
 MAIN_DOI = "10.17605/OSF.IO/24W5N"
+STUDY2_DOI = "10.17605/OSF.IO/4TH9D"         # study 2 (worldwide routes), registered 2026-12-15
 SUBJECTS = ["584240da54be81056cecac48", "584240da54be81056cecac6a", "584240da54be81056cecaad8",   # same as osf.io/24w5n
             "584240d954be81056ceca9a1", "584240d954be81056ceca973", "584240da54be81056cecaad3"]
 NOT_YET = ("Data does not yet exist. No part of the data that will be used for this analysis plan exists, "
@@ -55,8 +57,10 @@ def call(method: str, url: str, body: dict | None = None, data: bytes | None = N
         sys.exit(f"OSF {method} {url.split('?')[0]} failed ({e.code}): {e.read().decode('utf-8', 'ignore')[:400]}")
 
 
-def title_for(month: str, practice: bool) -> str:
+def title_for(month: str, practice: bool, study2: bool = False) -> str:
     kind = "practice issue (never counted)" if practice else "live issue"
+    if study2:
+        return f"MEWS worldwide {kind} {month}: sealed forecasts of irregular border crossings on 10 routes (study 2)"
     return f"MEWS {kind} {month}: sealed forecasts of irregular border crossings on six routes"
 
 
@@ -118,6 +122,34 @@ def summary_for(folder: Path, month: str, practice: bool, reports: list[Path]) -
     return s, root
 
 
+def summary_study2(folder: Path, month: str, practice: bool) -> tuple[str, str]:
+    """Summary of a sealed study-2 issue (live/global/...), every value read from its manifest and seal."""
+    man = json.loads((folder / "issue_manifest.json").read_text(encoding="utf-8"))
+    root = (folder / "ISSUE_ROOT.txt").read_text(encoding="utf-8").split("SHA-256 of SHA256SUMS:")[-1].strip()
+    kind = "practice issue (never counted)" if practice else "live issue"
+    by = man.get("newest_data_month_by_route") or {}
+    missing = man.get("routes_missing") or []
+    s = (f"Sealed forecasts of the MEWS study 2 {kind} for {month}: monthly irregular border crossings on {len(by)} of the 10 "
+         "scored routes on three continents (UK Channel; Central, Eastern and Western Mediterranean; Western Balkans; "
+         "Atlantic route to the Canary Islands; EU eastern land border; US southwest land border; Mexico; Panama, Darien), "
+         "every registered model, 1, 3, 6, 12 and 24 months ahead, made from official data up to "
+         f"{max(by.values()) if by else ''} before the outcome numbers exist. "
+         f"Preregistered study: https://doi.org/{STUDY2_DOI}. Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X, "
+         "KP26 Research Lab, London, UK. "
+         f"Seal: SHA-256 of SHA256SUMS {root}. Code fingerprint {man.get('code_sha256')} (the registered study-2 code); "
+         f"data snapshot {man.get('snapshot')}, fingerprint {man.get('snapshot_sha256')}. "
+         f"Routes without a fresh forecast in this issue: {', '.join(missing) if missing else 'none'}. "
+         "Every file is listed with its SHA-256 in SHA256SUMS. These files are never changed. They are checked later under the "
+         "registered vintage rule (a forecast for month T only with data fetched from the first day of T + 3 months; "
+         "https://github.com/keyur140/MEWS, global/prereg/preregistration_study2.md, section 5.3). "
+         "Monthly totals only, never anything about a person.")
+    if practice:
+        s += " Practice issue: it rehearses the monthly routine and is never counted; the counted issues are 2027-01 to 2027-12."
+    for c in "<>&":
+        s = s.replace(c, " ")
+    return s, root
+
+
 def record_path(folder: Path) -> Path:
     return folder.parent / f"{folder.name}_osf_registration.json"
 
@@ -137,14 +169,15 @@ def main() -> int:
     ap.add_argument("--practice", action="store_true")
     ap.add_argument("--draft-only", action="store_true", help="make and check the draft, do not submit")
     ap.add_argument("--submit-draft", help="submit this draft (made earlier with --draft-only)")
+    ap.add_argument("--study2", action="store_true", help="the folder is a study-2 issue (live/global/...): worldwide routes")
     a = ap.parse_args()
     folder = a.folder.resolve()
     month = folder.name
     rec = record_path(folder)
     tag = f"{'practice' if a.practice else 'live'}-{month}"
-    reports = sorted((ROOT / "live" / "reports").glob(f"{tag}.*")) if (ROOT / "live" / "reports").exists() else []
-    summary, seal = summary_for(folder, month, a.practice, reports)
-    title = title_for(month, a.practice)
+    reports = sorted((ROOT / "live" / "reports").glob(f"{tag}.*")) if (ROOT / "live" / "reports").exists() and not a.study2 else []
+    summary, seal = summary_study2(folder, month, a.practice) if a.study2 else summary_for(folder, month, a.practice, reports)
+    title = title_for(month, a.practice, a.study2)
     old = already_registered(title, seal)
     if old:
         print(f"already registered on OSF: https://osf.io/{old[0]}/ ({len(old)} found); nothing submitted")
@@ -172,7 +205,7 @@ def main() -> int:
     call("PATCH", f"{API}/draft_registrations/{draft}/", {"data": {"id": draft, "type": "draft_registrations",
          "attributes": {"title": title, "description": desc, "category": "data",
                         "tags": ["MEWS", "sealed forecast", "practice issue" if a.practice else "live issue", month,
-                                 "irregular migration", "early warning", "KP26 Research Lab"],
+                                 "irregular migration", "early warning", "KP26 Research Lab"] + (["study 2", "worldwide"] if a.study2 else []),
                         "node_license": {"year": month[:4], "copyright_holders": ["KEYUR SHAILESHKUMAR PATEL"]},
                         "registration_responses": answers},
          "relationships": {"license": {"data": {"type": "licenses", "id": CC_BY}}}}})
