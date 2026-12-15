@@ -27,7 +27,11 @@
     "AFGHANISTAN_IRAN_PAKISTAN"
    ]
   },
-  "primary_model": "TO_BE_FIXED",
+  "primary_model": "gr_flat",
+  "short_history_routes": [
+   "DARIEN_GAP",
+   "UK_CHANNEL"
+  ],
   "benchmark": "seasonal_naive",
   "horizons": [
    3
