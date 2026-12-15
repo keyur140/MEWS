@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -56,7 +57,14 @@ def harmonise_study2(snapshot: Path, cfg: dict, out_dir: Path, last_year: int | 
         if not s.empty:
             s.insert(0, "corridor", route)
             t = pd.concat([t[t["corridor"] != route], s], ignore_index=True)
-    t.to_csv(out_dir / "targets.csv", index=False)
+    # Only complete months: a month that had not ended when the snapshot was taken is dropped (for example
+    # the UK publishes daily small-boat counts, so the current month would otherwise enter as a part month).
+    taken = pd.Timestamp(re.match(r"(\d{8})", snapshot.name).group(1))
+    part = t["month"] >= taken.to_period("M").to_timestamp()
+    if part.any():
+        rep.setdefault("issues", []).append({"source": "targets", "severity": "info",
+                                             "message": f"{int(part.sum())} rows for the unfinished month {taken:%Y-%m} dropped"})
+    t[~part].to_csv(out_dir / "targets.csv", index=False)
     return rep
 
 

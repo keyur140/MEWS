@@ -52,19 +52,37 @@ def coverage_test(sc, model, h, routes, lo=0.70, hi=0.90) -> dict:
 
 
 def run(sc: pd.DataFrame, primary: str, h: int, scored_routes: list[str], short_routes: list[str],
-        alpha: float = 0.05, block: int = 6, B: int = 2000, seed: int = 20261029) -> dict:
-    """primary is 'g_flat', 'g_spill', 'gr_flat' or 'gr_spill'. The guarded primary must be in sc as primary + '_guarded'
-    for G5 when a guard is used; otherwise G5 uses the primary itself."""
+        alpha: float = 0.05, block: int = 6, B: int = 2000, seed: int = 20261029, loss: str = "log_wis") -> dict:
+    """G1 is the main question, tested alone at alpha. G2 to G5 form one Holm family at alpha.
+
+    loss 'log_wis': log(1 + WIS) per route and month, averaged over routes for each forecast month (a typical
+    forecast-error ratio; robust to the very different sizes of routes). 'swis': scaled WIS (as study 1)."""
+    sc = sc.copy()
+    if loss == "log_wis":
+        sc["log_wis"] = np.log1p(sc["wis"])
+    col = loss
+
+    def dm(model, bench, routes):
+        lm, lb, _ = _panel(sc, model, bench, h, routes, col)
+        r = st.dm_hln(lm, lb, h, "less")
+        if len(lm) >= 10:
+            r["ci95_mean_diff"] = st.bootstrap_mean_ci(lm - lb, block, B, seed)
+            if loss == "log_wis":
+                r["typical_ratio_minus_1"] = float(np.exp(np.mean(lm - lb)) - 1)
+        r.update(model=model, benchmark=bench, routes=sorted(routes), loss=loss)
+        return r
+
     sig = "spill" if primary.endswith("spill") else "flat"
-    g5m = primary + "_guarded" if (sc.model == primary + "_guarded").any() else primary
-    res = {
-        "G1_BEATS_BENCHMARK": _dm(sc, primary, "seasonal_naive", h, scored_routes, block, B, seed),
-        "G2_REGION_LEVEL": _dm(sc, f"gr_{sig}", f"g_{sig}", h, scored_routes, block, B, seed),
-        "G3_SIGNALS": _dm(sc, "g_spill", "g_flat", h, scored_routes, block, B, seed),
-        "G4_BORROWING": _dm(sc, primary, "single", h, short_routes, block, B, seed),
-        "G5_HONEST_RANGES": coverage_test(sc, g5m, h, scored_routes),
+    g1 = dm(primary, "seasonal_naive", scored_routes)
+    g1.update(p_holm=g1.get("p"), reject=bool(g1.get("p") is not None and not np.isnan(g1["p"]) and g1["p"] <= alpha),
+              family="main (alone)")
+    fam = {
+        "G2_REGION_LEVEL": dm(f"gr_{sig}", f"g_{sig}", scored_routes),
+        "G3_SIGNALS": dm("g_spill", "g_flat", scored_routes),
+        "G4_BORROWING": dm(primary, "single", short_routes),
+        "G5_HONEST_RANGES": coverage_test(sc, primary, h, scored_routes),
     }
-    hm = st.holm({k: v.get("p", np.nan) for k, v in res.items()}, alpha)
-    for k in res:
-        res[k].update(hm.get(k, {}))
-    return res
+    hm = st.holm({k: v.get("p", np.nan) for k, v in fam.items()}, alpha)
+    for k in fam:
+        fam[k].update(hm.get(k, {}), family="secondary (Holm, G2 to G5)")
+    return {"G1_BEATS_BENCHMARK": g1, **fam}

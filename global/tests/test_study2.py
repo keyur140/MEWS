@@ -49,7 +49,9 @@ def test_gtests_family_and_direction():
         for r in ["A", "B", "C"]:
             for m in ms:
                 rows.append({"model": model, "corridor": r, "h": 3, "origin": m, "swis": level + rng.normal(0, 0.05), "cov80": 1.0 if rng.random() < 0.8 else 0.0})
-    res = gtests.run(pd.DataFrame(rows), "gr_flat", 3, ["A", "B", "C"], ["C"])
+    df = pd.DataFrame(rows)
+    df["wis"] = df["swis"]
+    res = gtests.run(df, "gr_flat", 3, ["A", "B", "C"], ["C"])
     assert set(res) == {"G1_BEATS_BENCHMARK", "G2_REGION_LEVEL", "G3_SIGNALS", "G4_BORROWING", "G5_HONEST_RANGES"}
     assert res["G1_BEATS_BENCHMARK"]["reject"] and res["G2_REGION_LEVEL"]["reject"] and res["G4_BORROWING"]["reject"]
     assert not res["G3_SIGNALS"]["reject"]          # same level: no claim

@@ -1,0 +1,4 @@
+# Extra pins for MEWS study 2 (global), on top of ../requirements.txt.
+# Kept separate so the registered study-1 code fingerprint (which hashes requirements*.txt at the repo root) does not change.
+# Install: pip install -r requirements.txt -r global/requirements-study2.txt
+python-calamine==0.10.0
