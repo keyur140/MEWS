@@ -41,12 +41,13 @@ def test_page_shows_the_sealed_issue_unchanged(tmp_path):
     t = pd.DataFrame({"corridor": ["UK_CHANNEL"] * 40, "month": pd.date_range("2023-07-01", periods=40, freq="MS"), "crossings": range(40)})
     t.to_csv(tmp_path / "targets.csv", index=False)
     bsg.save_recent(tmp_path / "targets.csv", live)
+    (live / "practice" / "2026-12_osf_registration.json").write_text('{"registration": "abcde", "url": "https://osf.io/abcde/"}', encoding="utf-8")
     d = bsg.build(live, tmp_path / "site")
     page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
     stored = json.loads((tmp_path / "site" / "data" / "site_data.json").read_text(encoding="utf-8"))
     assert "/*__DATA__*/null" not in page and "http://" not in page.replace("http://www.w3.org", "")
     iss = stored["issues"][0]
-    assert iss["month"] == "2026-12" and iss["practice"] is True and len(iss["rows"]) == 8
+    assert iss["month"] == "2026-12" and iss["practice"] is True and len(iss["rows"]) == 8 and iss["osf"] == "https://osf.io/abcde"
     assert iss["root"] == (live / "practice" / "2026-12" / "ISSUE_ROOT.txt").read_text().strip().split(": ")[-1]
     row = next(r for r in iss["rows"] if r[0] == "UK_CHANNEL" and r[1] == "g_flat" and r[2] == 3)
     assert row[3:] == ["2026-10", "2027-01", 103, 503, 903]            # origin, target, 10%, middle, 90%: as sealed

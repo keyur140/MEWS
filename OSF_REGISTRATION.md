@@ -74,6 +74,8 @@ Any change after registration is recorded in `docs/deviations.md`.
 | Files archived with it | the plan, `FINGERPRINT_study2.txt`, the snapshot hash list, the colour development report (PDF), the practice tables and figures (zip) and the repository at commit `615e06f` (zip): 6 files, each SHA-256 on OSF checked equal to the local file |
 | Scored issues | 2027-01 to 2027-12, 3 months ahead, 10 routes; registered test run once on or after 1 June 2028 |
 | Lock file | `global/config/study2_lock.yaml` (outside the code fingerprint); a real issue is refused without it |
+| Practice issue, December 2026 | sealed by the GitHub routine on 2026-12-15 at 17:05 UTC (all 10 routes, 400 forecast rows, seal `b8a38d7afe7f8501f4136b21f677714bc3c14f6ac5d490853c6f442b262d4e3e`); its own OSF registration: https://osf.io/728kb (registered 2026-12-15 19:56 UTC; the 4 sealed files archived, each SHA-256 checked). Never counted |
+| Monthly issues | each sealed issue is registered on OSF as its own public registration by the monthly routine (`tools/osf_register_issue.py --study2`; record in `live/global/<kind>/YYYY-MM_osf_registration.json`) |
 | Licence | code AGPL-3.0-only or commercial; documents and data outputs CC BY 4.0 |
 
 ## Use of AI tools

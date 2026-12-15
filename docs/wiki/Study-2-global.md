@@ -17,6 +17,7 @@
 | Code fingerprint | `7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a` (`python global/live_global.py fingerprint`; per-file list in [FINGERPRINT_study2.txt](https://github.com/keyur140/MEWS/blob/main/global/prereg/FINGERPRINT_study2.txt)) |
 | Live page | **[keyur140.github.io/MEWS/global/](https://keyur140.github.io/MEWS/global/)**: this month's sealed forecasts for the 10 routes, the track record, the ledger of every issue and the 12 months of the test |
 | Monthly routine | [live-global-monthly.yml](https://github.com/keyur140/MEWS/blob/main/.github/workflows/live-global-monthly.yml): runs on the 11th, 16th, 21st and 26th; refuses to seal a real issue unless the code matches the registered fingerprint |
+| Practice issue | December 2026, sealed 15 December 2026 with all 10 routes; its OSF record: [osf.io/728kb](https://osf.io/728kb). Never counted |
 | After 2027 | the monthly sealed forecasts continue without a break (descriptive, never part of the test) |
 
 ### The five registered questions (3 months ahead)

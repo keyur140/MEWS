@@ -55,7 +55,7 @@ GitHub Release, not into the repository.
 | Study-1 hold-out | not touched before study 1's registered test |
 
 What the registration says plainly: on practice data G1, G3 and G5 were supported and G2 and G4 were not; at 12
-months the model was worse than the simple benchmark; 12 monthly issues are a small sample (issues 31 to 35).
+months the model was worse than the simple benchmark; 12 monthly issues are a small sample (issues 31 to 36).
 
 ## Before any paid licence
 
