@@ -17,7 +17,11 @@ Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.o
 - The live page link (https://keyur140.github.io/MEWS/) is now written into every issue's report, GitHub release
   notes and OSF registration, into `live/LIVE_RESULTS.md`, `OSF_REGISTRATION.md` and `CITATION.cff`. The ledger opens
   with a line that names the newest issue and when the next one appears, and marks the newest issue.
-- Study-1 code fingerprint unchanged (`e4c76cb1...1659`). 78 tests.
+- Both live pages (six routes and worldwide): new part "Last time and now" (the last issue's 3-month forecast against
+  the new one, months forecast by two issues side by side, and every checked forecast next to the real number with
+  hit or miss), drawn from the sealed issues. Each monthly report carries the same comparison
+  (`tools/issue_report.py`), with the error of the simple guess next to the model's.
+- Study-1 and study-2 code fingerprints unchanged. 80 tests.
 
 ## Study 2 registered (2026-12-15), study-1 code still 0.2.5
 
