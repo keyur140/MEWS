@@ -226,6 +226,12 @@ Only complete months are used: a route's newest month is left out while it is st
 before the country has reported, and every left-out month is listed in the issue (the author's rule, issue 30).
 Rules: [docs/LIVE_PROTOCOL.md](docs/LIVE_PROTOCOL.md).
 
+**Status:** the December 2026 practice issue (never counted) was sealed by the monthly routine itself on
+15 December 2026: [live/practice/2026-12](live/practice/2026-12), report
+[live/reports/practice-2026-12.md](live/reports/practice-2026-12.md), release
+[practice-2026-12](https://github.com/keyur140/MEWS/releases/tag/practice-2026-12). Counted issues start in
+January 2027 (the routine runs on the 10th and the 20th of each month).
+
 ![The track-record page (Easy view). Practice years 2014 to 2018; not findings.](docs/img/track_record_easy.png)
 
 ---
