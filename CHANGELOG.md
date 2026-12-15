@@ -33,8 +33,10 @@ workflows and the documents.
   main page. Test added.
 - **OSF record of every study-2 issue** (the author's choice): the monthly routine registers each sealed issue on OSF
   as its own public registration (`tools/osf_register_issue.py --study2`), starting with the December practice issue.
+- **December 2026 practice issue** of study 2 sealed by the GitHub routine (15 December, 17:05 UTC; 10 routes, 400
+  forecast rows) and registered on OSF: https://osf.io/728kb. It is on the worldwide live page.
 - `docs/LIVE_PROTOCOL.md`, `REPRODUCE.md`, `docs/deviations.md` and the wiki quick start now cover study 2.
-- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 76 tests. Issues 31 to 35 added.
+- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 76 tests. Issues 31 to 36 added.
 
 ## Registered results and live routine (2026-12-15), code still 0.2.5
 
