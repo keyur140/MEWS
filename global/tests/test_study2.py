@@ -104,17 +104,53 @@ def test_spanish_month_names_with_typos():
     assert [_month_of(m) for m in ["Enero", "Dciembre", "Diciembre ", "septiembre", "Total", "Subtotal", "x"]] == [1, 12, 12, 9, None, None, None]
 
 
-def test_registered_table_drops_repeats_and_practice():
+def test_registered_table_drops_repeats_practice_and_past_targets():
     import live_global as lg
-    o1, o2 = pd.Timestamp("2026-11-01"), pd.Timestamp("2026-12-01")
+    o1, o2, o0 = pd.Timestamp("2026-11-01"), pd.Timestamp("2026-12-01"), pd.Timestamp("2026-08-01")
     rows = [  # route A did not update between issues 2027-01 and 2027-02: its repeat must be dropped
-        ("2027-01", "A", o1), ("2027-02", "A", o1), ("2027-02", "B", o2), ("practice/2026-12", "A", o1), ("2028-01", "B", o2)]
-    sc = pd.DataFrame([{"issue": i, "corridor": c, "model": "gr_flat", "h": 3, "origin": o, "wis": 1.0, "cov80": 1}
-                       for i, c, o in rows])
+        ("2027-01", "A", o1), ("2027-02", "A", o1), ("2027-02", "B", o2), ("practice/2026-12", "A", o1), ("2028-01", "B", o2),
+        ("2027-01", "C", o0)]  # route C: data 5 months old, its 3-month target (2026-11) had ended: not truly future
+    sc = pd.DataFrame([{"issue": i, "corridor": c, "model": "g_flat", "h": 3, "origin": o,
+                        "target_month": o + pd.DateOffset(months=3), "wis": 1.0, "cov80": 1} for i, c, o in rows])
     t = lg.test_table(sc, "2027-01", "2027-12")
-    assert sorted(t["issue"]) == ["2027-01", "2027-02"]
-    assert (t[t.corridor == "A"]["issue"] == "2027-01").all()
+    assert sorted(zip(t["issue"], t["corridor"])) == [("2027-01", "A"), ("2027-02", "B")]
     assert set(t["origin"]) == {pd.Timestamp("2027-01-01"), pd.Timestamp("2027-02-01")}
+
+
+def test_g5_modes_and_family_choice():
+    ms = pd.date_range("2027-01-01", periods=12, freq="MS")
+    rng = np.random.default_rng(5)
+    rows = [{"model": m, "corridor": r, "h": 3, "origin": o, "wis": lvl + rng.normal(0, 0.05),
+             "cov80": float(rng.random() < 0.95)}
+            for m, lvl in [("seasonal_naive", 2.0), ("g_flat", 1.0), ("g_spill", 1.0), ("gr_flat", 1.0), ("single", 1.5)]
+            for r in "ABCDEFGH" for o in ms]
+    df = pd.DataFrame(rows)
+    low = gtests.coverage_test(df, "g_flat", 3, list("ABCDEFGH"), 0.70, 0.90, "lower")
+    band = gtests.coverage_test(df, "g_flat", 3, list("ABCDEFGH"), 0.70, 0.90, "band")
+    assert low["coverage"] > 0.9 and low["p"] < 0.05           # ranges far too wide: not overconfident ...
+    assert band["p"] > 0.05 and not band["inside_band"]         # ... but not inside 70-90%
+    assert low["ci95_coverage"][0] <= low["coverage"] <= low["ci95_coverage"][1]
+    res = gtests.run(df, "g_flat", 3, list("ABCDEFGH"), ["A"], family=("G2", "G3", "G5"))
+    assert res["G4_BORROWING"]["reject"] is None and "exploratory" in res["G4_BORROWING"]["family"]
+    assert "G2, G3, G5" in res["G5_HONEST_RANGES"]["family"] and res["G1_BEATS_BENCHMARK"]["family"] == "main (alone)"
+    st2 = study2.settings()
+    reg = gtests.run_registered(df, st2, list("ABCDEFGH"), ["A"])
+    assert reg["G5_HONEST_RANGES"]["mode"] == st2["g5_test"]
+
+
+def test_issue_only_in_its_own_month_and_missing_routes(tmp_path):
+    import datetime as dt
+
+    import pytest
+
+    import live_global as lg
+    with pytest.raises(SystemExit, match="own month"):
+        lg.make_issue("2026-11", tmp_path / "t.csv", tmp_path / "p.csv", True, tmp_path,
+                      now=dt.datetime(2026, 12, 15, tzinfo=dt.timezone.utc))
+    fc = _fc().replace({"model": {"gr_flat": "g_flat"}})
+    fc.loc[(fc.corridor == "B") & (fc.model == "g_flat"), "q0.5"] = np.nan      # a failed fit is not a forecast
+    assert lg.missing_routes(fc, ["A", "B", "C"], "g_flat", 3) == ["B", "C"]
+    assert lg.missing_routes(fc, ["A"], "g_flat", 3) == []
 
 
 def test_complete_months_rule():
@@ -129,6 +165,10 @@ def test_complete_months_rule():
     assert ("UK_CHANNEL", "2026-11") in got and ("UK_CHANNEL", "2026-10") in got   # unfinished; daily file ends 30 Oct
     assert not any(c == "DARIEN_GAP" for c, _ in got)                # earlier zeros: a real 0 is kept
     assert out.groupby("corridor")["month"].max()["UK_CHANNEL"] == pd.Timestamp("2026-09-01")
+    two = pd.DataFrame({"corridor": "WESTERN_MED", "month": ms[:-1], "crossings": [100.0] * 12 + [0.0, 0.0]})
+    out2, dropped2 = r2.complete_months(two, pd.Timestamp("2026-11-12"), None)
+    assert [d["month"] for d in dropped2] == ["2026-09", "2026-10"]      # two unreported months in a row
+    assert out2["month"].max() == pd.Timestamp("2026-08-01")
 
 
 def test_code_is_the_frozen_study2_code():

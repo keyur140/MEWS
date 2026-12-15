@@ -1,10 +1,13 @@
 # MEWS study 2 (global): monthly sealed forecasts. Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X.
 #
-# Every month on the 11th (retry on the 21st), one day after the study-1 routine, this:
+# Every month on the 11th, 16th, 21st and 26th (one day after the study-1 routine) this:
 #   1. runs the tests and checks every earlier study-2 seal;
 #   2. stops unless study 2 is registered on OSF and the code is the registered code (global/config/study2_lock.yaml);
 #   3. downloads a fresh SHA-256 sealed snapshot (study-1 sources + Mexico UPM + Panama Darién);
-#   4. seals this month's forecasts for every fresh route (live/global/issues/YYYY-MM/); a sealed month is never made again;
+#   4. seals this month's forecasts (live/global/issues/YYYY-MM/) and publishes the seal at once (the commit time is
+#      public). On the 11th and 16th it seals only if every scored route has a fresh forecast, so a source that is
+#      down for a few days does not cost a route its month; from the 21st it seals what there is and lists the
+#      missing routes. A sealed month is never made again;
 #   5. scores every sealed forecast that is old enough (vintage rule: data fetched on or after T + 3 months);
 #   6. updates the ledger and commits the small public record.
 name: live-global-monthly
@@ -12,13 +15,19 @@ name: live-global-monthly
 on:
   schedule:
     - cron: "0 6 11 * *"
+    - cron: "0 6 16 * *"
     - cron: "0 6 21 * *"
+    - cron: "0 6 26 * *"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Check only: install, tests, fingerprint, seals, readiness. No download, no issue, no commit."
         type: boolean
         default: true
+      allow_partial:
+        description: "Seal even if a scored route has no fresh forecast (automatic from the 21st)."
+        type: boolean
+        default: false
 
 concurrency:
   group: live-monthly
@@ -72,8 +81,27 @@ jobs:
           python global/run_study2.py prepare "$SNAP" work/global
           echo "snap=$SNAP" >> "$GITHUB_OUTPUT"
       - name: Seal this month's forecasts
+        id: issue
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true && steps.plan.outputs.sealed == 'false'
-        run: python global/live_global.py issue --month "${{ steps.plan.outputs.month }}" --targets work/global/targets.csv --panel work/global/panel.csv
+        run: |
+          PART=""
+          if [ "$(date -u +%-d)" -ge 21 ] || [ "${{ inputs.allow_partial }}" = "true" ]; then PART="--allow-partial"; fi
+          set +e
+          python global/live_global.py issue --month "${{ steps.plan.outputs.month }}" --targets work/global/targets.csv --panel work/global/panel.csv $PART
+          rc=$?
+          set -e
+          if [ "$rc" -eq 4 ]; then echo "sealed_now=false" >> "$GITHUB_OUTPUT"; echo "Not sealed yet: a scored route has no fresh forecast. The next run this month tries again."; exit 0; fi
+          if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          echo "sealed_now=true" >> "$GITHUB_OUTPUT"
+      - name: Publish the seal at once (the commit time is public)
+        if: steps.issue.outputs.sealed_now == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live/global
+          git commit -m "live (study 2): issue ${{ steps.plan.outputs.month }} sealed"
+          git pull --rebase
+          git push
       - name: Score forecasts that are old enough, update the ledger
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
         run: |

@@ -1,11 +1,11 @@
-# MEWS global extension (study 2; not part of the preregistered 6-route study)
+# MEWS global extension (study 2; not part of the preregistered 6-route study). Outside both code fingerprints.
 # Author: KEYUR SHAILESHKUMAR PATEL · ORCID https://orcid.org/0009-0008-5261-043X
 # Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; (2) KP26 Research Lab, London, UK
 # Conducted independently; not an official Brunel University London project.
 # SPDX-License-Identifier: AGPL-3.0-only
 """Colour, easy-language PDF of the study-2 development back-test (before registration).
 
-  python global/study2_report.py BACKTEST_DIR OUT_DIR
+  python tools/study2_dev_report.py BACKTEST_DIR OUT_DIR
 
 BACKTEST_DIR holds the files written by `run_study2.py backtest --all-years` (scores_all_h*.csv.gz,
 forecasts_all_h3.csv.gz, panel_all_h3.csv.gz, meta_all_h3.json). Every number in the PDF is computed here
@@ -31,8 +31,9 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet  # noqa: E4
 from reportlab.lib.units import cm  # noqa: E402
 from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
+ROOT = Path(__file__).resolve().parent.parent
+HERE = ROOT / "global"
+sys.path[:0] = [str(HERE), str(ROOT / "src")]
 from mews_global import gtests, registry, study2  # noqa: E402
 
 NAVY, BLUE, GREEN, RED, AMBER, TEAL, PALE, INK, MUTED, GRID = ("#0b2545", "#2a78d6", "#1b9e5a", "#c8372d", "#eda100",
@@ -161,6 +162,49 @@ def fig_reality(fc, panel, routes, out):
     return pth
 
 
+def own_model_facts(s3, fc, st):
+    """Worldwide model against each route's own model, honestly: `single` is the seasonal guess where a route had
+    fewer than min_rows_group training rows, so those forecasts are separated from the ones of a real own model."""
+    q = [c for c in fc.columns if c.startswith("q")]
+    key = ["corridor", "origin"]
+    a = fc[fc.model == "single"].set_index(key)[q]
+    b = fc[fc.model == "seasonal_naive"].set_index(key)[q].reindex(a.index)
+    real = a.index[((a - b).abs().max(axis=1) > 1e-9).to_numpy()]
+    sr = s3[s3.set_index(key).index.isin(real)]
+    short = st["short_history_routes"]
+    by_route = {r: {"world": typical(sr, PRIMARY, routes=[r], h=3), "own": typical(sr, "single", routes=[r], h=3),
+                    "world_vs_own": typical(sr, PRIMARY, b="single", routes=[r], h=3),
+                    "months": int(sr[(sr.corridor == r) & (sr.model == PRIMARY)].origin.nunique())}
+                for r in sorted(s3.corridor.unique())}
+    g4_real = gtests.run_registered(sr[sr.corridor.isin(short)], st, short, short)["G4_BORROWING"]
+    n_short = int(s3[s3.corridor.isin(short) & (s3.model == "single")].shape[0])
+    n_real = int(sr[sr.corridor.isin(short) & (sr.model == "single")].shape[0])
+    return {"by_route": by_route, "g4_real_own_model": {k: g4_real.get(k) for k in ("n", "p", "typical_ratio_minus_1")},
+            "short_route_forecasts": n_short, "short_route_forecasts_with_real_own_model": n_real,
+            "world_vs_own_all_routes": typical(sr, PRIMARY, b="single", h=3)}
+
+
+def fig_own(own, routes, out):
+    rs = sorted(own["by_route"], key=lambda r: own["by_route"][r]["world_vs_own"])
+    fig, ax = plt.subplots(figsize=(7.2, 3.3), dpi=160)
+    y = np.arange(len(rs))
+    ax.barh(y + 0.19, [-100 * own["by_route"][r]["world"] for r in rs], height=0.36, color=BLUE, label="One worldwide model (main model)")
+    ax.barh(y - 0.19, [-100 * own["by_route"][r]["own"] for r in rs], height=0.36, color="#9a9a9a", label="The route's own model")
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{route_label(r, routes)} ({own['by_route'][r]['months']} mo.)" for r in rs], fontsize=6.8)
+    ax.axvline(0, color=INK, lw=0.8)
+    ax.set_xlabel("closer than the simple guess, 3 months ahead (%), months where the route had enough history for its own model", fontsize=6.5)
+    _style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, lw=0.6)
+    ax.legend(fontsize=6.5, frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout()
+    p = out / "worldwide_vs_own_model.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
 def fig_shocks(out):
     sh = registry.load("policy_shocks")["shocks"]
     sh = sorted(sh, key=lambda s: s["start"])
@@ -201,8 +245,10 @@ def build(bt: Path, out: Path) -> Path:
     fc = pd.read_csv(bt / "forecasts_all_h3.csv.gz", parse_dates=["origin", "target_month"])
     panel = pd.read_csv(bt / "panel_all_h3.csv.gz", parse_dates=["month"])
     s3 = sc[sc.h == 3]
-    res = gtests.run(s3, st["primary_model"], 3, sorted(s3.corridor.unique()), st["short_history_routes"])
+    res = gtests.run_registered(s3, st, sorted(s3.corridor.unique()), st["short_history_routes"])
+    own = own_model_facts(s3, fc, st)
     f_routes, f_h, f_real, f_sh = fig_routes(sc, routes, regions, figs), fig_horizons(sc, figs), fig_reality(fc, panel, routes, figs), fig_shocks(figs)
+    f_own = fig_own(own, routes, figs)
 
     ss = getSampleStyleSheet()
     H1 = ParagraphStyle("h1", parent=ss["Title"], textColor=colors.HexColor(NAVY), fontSize=19, leading=23)
@@ -273,36 +319,63 @@ def build(bt: Path, out: Path) -> Path:
         PageBreak(),
         Paragraph("4. The five study-2 questions on the practice data", H2),
     ]
+    CELL = ParagraphStyle("cell", parent=B, fontSize=8, leading=10)
     rows = [["", "Question", "Practice result", "Clear?"]]
     q = {"G1_BEATS_BENCHMARK": ("G1", "Main model beats the simple guess"), "G2_REGION_LEVEL": ("G2", "Adding a region level beats one worldwide model"),
          "G3_SIGNALS": ("G3", "Neighbour and policy signals help"), "G4_BORROWING": ("G4", "Short-history routes gain by borrowing (Darién, UK)"),
-         "G5_HONEST_RANGES": ("G5", "80% ranges hold 70-90% of real numbers")}
+         "G5_HONEST_RANGES": ("G5", f"80% ranges hold more than {100 * st['g5_low']:.0f}% of real numbers (not overconfident)"
+                              if st["g5_test"] == "lower" else f"80% ranges hold {100 * st['g5_low']:.0f}-{100 * st['g5_high']:.0f}% of real numbers")}
     for k, (g, txt) in q.items():
         r = res[k]
         val = f"{100 * r['coverage']:.0f}% inside" if k == "G5_HONEST_RANGES" else pct(r.get("typical_ratio_minus_1", np.nan))
         p = r.get("p_holm")
-        rows.append([g, txt, val, ("yes" if r.get("reject") else "no") + (f" (p {p:.3f})" if p is not None and p >= 0.001 else " (p < 0.001)" if p is not None else "")])
+        rows.append([g, Paragraph(txt, CELL), val, "not a registered test" if r.get("reject") is None else
+                     ("yes" if r.get("reject") else "no") + (f" (p {p:.3f})" if p is not None and p >= 0.001 else " (p < 0.001)" if p is not None else "")])
     tb = Table(rows, colWidths=[1.1 * cm, 8.4 * cm, 4 * cm, 3.4 * cm])
     tb.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(NAVY)), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                             ("FONTSIZE", (0, 0), (-1, -1), 8), ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor(PALE)]),
                             ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor(GRID)), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
     for i, k in enumerate(q, start=1):
-        tb.setStyle(TableStyle([("TEXTCOLOR", (3, i), (3, i), colors.HexColor(GREEN if res[k].get("reject") else RED))]))
+        tb.setStyle(TableStyle([("TEXTCOLOR", (3, i), (3, i), colors.HexColor(MUTED if res[k].get("reject") is None else GREEN if res[k].get("reject") else RED))]))
+    g4r = own["g4_real_own_model"]
+    n_sh, n_re = own["short_route_forecasts"], own["short_route_forecasts_with_real_own_model"]
+    g4p = g4r.get("p")
+    g4_note = (f"<b>G4 needs care.</b> In {n_sh - n_re} of the {n_sh} practice forecasts for the two short-history routes, the route had "
+               "too little history for a model of its own, so the worldwide model was compared with the simple guess. "
+               + (f"Against a real own-route model ({g4r['n']} months) the worldwide model was {pct(g4r['typical_ratio_minus_1'])} "
+                  f"(p = {g4p:.2f}, {'clear' if g4p <= 0.05 else 'not clear'}). " if g4p is not None and g4p == g4p else
+                  "There were too few months with a real own-route model to test it. ")
+               + "In 2027 both routes have enough history, so the live test is against a real own-route model.")
+    fam = ", ".join(st["secondary_family"])
+    g5band = res["G5_HONEST_RANGES"]
     story += [tb, Spacer(1, 6),
-              Paragraph("G1 is the main question and is tested alone at 5%. G2 to G5 are tested together with the Holm correction. "
+              Paragraph(f"G1 is the main question and is tested alone at 5%. {fam} are tested together with the Holm correction. "
                         "On practice data the region level gave no gain and the signals only a tiny one (under 1%), so the registration "
                         "says so in advance. In the live test only 12 future months are scored, so even a real gain can miss the 5% line.", B),
-              Paragraph("5. Dated policy changes used by the signals", H2), Image(str(f_sh), width=17 * cm, height=8 * cm),
+              Paragraph(g4_note, B),
+              Paragraph(f"G5: {100 * g5band['coverage']:.0f}% of real numbers fell inside the 80% ranges (95% interval "
+                        f"{100 * g5band['ci95_coverage'][0]:.0f}-{100 * g5band['ci95_coverage'][1]:.0f}%), "
+                        f"{'inside' if g5band['inside_band'] else 'outside'} the {100 * st['g5_low']:.0f}-{100 * st['g5_high']:.0f}% band. "
+                        f"The aim of {100 * st['g5_aim']:.0f}% or more was {'reached' if g5band['reached_aim'] else 'just missed'} on practice data "
+                        f"({100 * g5band['coverage']:.1f}%).", B),
+              PageBreak(),
+              Paragraph("5. One worldwide model, or a model for each route?", H2), Image(str(f_own), width=17 * cm, height=7.8 * cm),
+              Paragraph(f"An honest comparison, using only months where a route had enough history for its own model. Over all routes the "
+                        f"worldwide model was {pct(own['world_vs_own_all_routes'])} than the routes' own models. It helps most where history is "
+                        "short or the route changes fast, and it is behind on some long, steady routes. The registered main model is the "
+                        "worldwide one because the study asks whether one open model can serve every route, including new ones; "
+                        "the own-route models are sealed every month too, so this comparison continues in public.", B),
+              Paragraph("6. Dated policy changes used by the signals", H2), Image(str(f_sh), width=17 * cm, height=8 * cm),
               Paragraph("14 dates checked against official or reliable sources; 3 have no single official date and are marked approximate.", S),
               PageBreak(),
-              Paragraph("6. Honest limits", H2),
+              Paragraph("7. Honest limits", H2),
               Paragraph("• These are practice results on data that the author has seen; only the sealed live forecasts are a real test.<br/>"
                         "• Official numbers count detections and registrations, not every person who travels.<br/>"
                         "• Routes change suddenly after political decisions (for example the Darién fell from about 520,000 people in 2023 "
                         "to a few hundred a month in 2025); no model can foresee a new law.<br/>"
                         "• Some data could not be downloaded from this machine (IOM deaths, US overstays); they are not used by the study-2 models.<br/>"
                         "• Routes without free monthly crossing numbers (for example the Sahel, Yemen, Afghanistan, Andaman Sea) are watch-only.", B),
-              Paragraph("7. What happens next", H2),
+              Paragraph("8. What happens next", H2),
               Paragraph("1) The plan is registered on OSF with the code fingerprint. 2) A practice issue is sealed and never counted. "
                         "3) From January 2027 every month is sealed and published on the live page (https://keyur140.github.io/MEWS/). "
                         "4) After 12 scored months the five questions are answered in public, misses included; the monthly forecasts keep running.", B),
@@ -325,9 +398,11 @@ def build(bt: Path, out: Path) -> Path:
 
     SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.4 * cm, bottomMargin=1.4 * cm,
                       title="MEWS study 2 development results", author="KEYUR SHAILESHKUMAR PATEL").build(story, onFirstPage=deco, onLaterPages=deco)
-    tests = {k: {x: v.get(x) for x in ("n", "p", "p_holm", "reject", "typical_ratio_minus_1", "coverage", "family")} for k, v in res.items()}
+    tests = {k: {x: v.get(x) for x in ("n", "p", "p_holm", "reject", "typical_ratio_minus_1", "coverage", "family", "mode",
+                                       "inside_band", "aim", "reached_aim", "ci95_coverage", "ci95_mean_diff")} for k, v in res.items()}
     (out / "report_manifest.json").write_text(json.dumps({"backtest": meta, "tests": tests, "primary_model": st["primary_model"],
-                                                         "typical_all": t_all, "typical_2014_2018": t_old, "typical_2019_on": t_new},
+                                                         "typical_all": t_all, "typical_2014_2018": t_old, "typical_2019_on": t_new,
+                                                         "worldwide_vs_own_model": own},
                                                         indent=1, default=str))
     files = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
     (out / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(out).as_posix()}\n" for p in files))

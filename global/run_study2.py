@@ -72,7 +72,8 @@ def complete_months(t: pd.DataFrame, taken: pd.Timestamp, uk_last: pd.Timestamp 
     """Complete months only (author's rule, 2026-12-15, same as study 1's live routine):
     1. a month that had not ended when the snapshot was taken is dropped;
     2. a month of a daily source (UK) is dropped unless the file covers its last day;
-    3. a route's newest month is dropped if it is exactly 0 after 12 months all above 0 (a country not reported yet).
+    3. a route's newest months are dropped if they are exactly 0 after 12 months all above 0 (a country has not
+       reported yet).
     Every dropped month is returned so that it can be listed in the issue."""
     t = t.copy()
     dropped = []
@@ -87,8 +88,11 @@ def complete_months(t: pd.DataFrame, taken: pd.Timestamp, uk_last: pd.Timestamp 
         drop((t["corridor"] == "UK_CHANNEL") & (t["month"] + pd.offsets.MonthEnd(0) > uk_last.normalize()),
              f"daily file ends {uk_last:%Y-%m-%d}, before the month's last day")
     for c, g in t.dropna(subset=["crossings"]).sort_values("month").groupby("corridor"):
-        if len(g) >= 13 and g["crossings"].iloc[-1] == 0 and (g["crossings"].iloc[-13:-1] > 0).all():
-            drop((t["corridor"] == c) & (t["month"] == g["month"].iloc[-1]), "0 after 12 months above 0 (not reported yet)")
+        v, k = g["crossings"].to_numpy(), 0
+        while k < len(v) and v[len(v) - 1 - k] == 0:
+            k += 1                                       # k = length of the run of zeros at the end
+        if k and len(v) >= k + 12 and (v[len(v) - k - 12:len(v) - k] > 0).all():
+            drop((t["corridor"] == c) & t["month"].isin(g["month"].iloc[-k:]), "0 after 12 months above 0 (not reported yet)")
     return t.reset_index(drop=True), dropped
 
 
@@ -152,7 +156,10 @@ def prepare(snap: Path, out: Path) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
     panel.to_csv(out / "panel.csv", index=False)
     panel[["corridor", "month", "crossings"]].dropna().to_csv(out / "targets.csv", index=False)
-    (out / "prepare_report.json").write_text(json.dumps({"snapshot": snap.name, **rep}, indent=1, default=str), encoding="utf-8")
+    import hashlib
+    fp = hashlib.sha256((snap / "SHA256SUMS").read_bytes()).hexdigest()
+    (out / "prepare_report.json").write_text(json.dumps({"snapshot": snap.name, "snapshot_sha256": fp, **rep}, indent=1, default=str),
+                                             encoding="utf-8")
     return out / "panel.csv", out / "targets.csv"
 
 
