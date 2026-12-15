@@ -10,7 +10,7 @@ Registries, registered 14 December 2026. https://doi.org/10.17605/OSF.IO/24W5N
 
 Study 2 preregistration: KEYUR SHAILESHKUMAR PATEL (2026). *One open, prospective early-warning model for irregular
 migration routes on three continents (MEWS, study 2)* [Preregistration]. OSF Registries, registered 15 December 2026.
-https://doi.org/10.17605/OSF.IO/6G9H8
+https://doi.org/10.17605/OSF.IO/4TH9D
 
 BibTeX:
 

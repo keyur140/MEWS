@@ -38,7 +38,7 @@ Repository: https://github.com/keyur140/MEWS. One-time setup by the author: Sett
 "GitHub Actions", so the track-record page is published. Data snapshots and full run folders go to OSF or a
 GitHub Release, not into the repository.
 
-## Study 2 (worldwide, 10 routes): REGISTERED 2026-12-15, https://osf.io/6g9h8
+## Study 2 (worldwide, 10 routes): REGISTERED 2026-12-15, https://osf.io/4th9d
 
 | Check | Result |
 |---|---|
@@ -55,7 +55,7 @@ GitHub Release, not into the repository.
 | Study-1 hold-out | not touched before study 1's registered test |
 
 What the registration says plainly: on practice data G1, G3 and G5 were supported and G2 and G4 were not; at 12
-months the model was worse than the simple benchmark; 12 monthly issues are a small sample (issues 31 to 34).
+months the model was worse than the simple benchmark; 12 monthly issues are a small sample (issues 31 to 35).
 
 ## Before any paid licence
 

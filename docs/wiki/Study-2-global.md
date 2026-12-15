@@ -5,7 +5,7 @@
 > before the real numbers exist, then checked in public when they come out. Nobody, the author included, can have
 > seen the answers.
 
-**Status:** registered on OSF on 15 December 2026 at 11:18 UTC, as its own registration, separate from study 1: **[osf.io/6g9h8](https://osf.io/6g9h8)**, DOI [10.17605/OSF.IO/6G9H8](https://doi.org/10.17605/OSF.IO/6G9H8). The plan and the code were frozen before submission; the link and the fingerprint are in `global/config/study2_lock.yaml`. <!-- STUDY2:STATUS -->
+**Status:** registered on OSF on 15 December 2026 at 11:21 UTC, as its own registration, separate from study 1: **[osf.io/4th9d](https://osf.io/4th9d)**, DOI [10.17605/OSF.IO/4TH9D](https://doi.org/10.17605/OSF.IO/4TH9D). The plan and the code were frozen before submission; the link and the fingerprint are in `global/config/study2_lock.yaml`. <!-- STUDY2:STATUS -->
 
 | What | Value |
 |---|---|

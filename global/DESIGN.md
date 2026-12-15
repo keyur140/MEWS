@@ -5,7 +5,7 @@ MSc Artificial Intelligence student, Department of Computer Science, Brunel Univ
 *Conducted independently; not an official Brunel University London project.* · Licence: AGPL-3.0-only (code), CC BY 4.0 (text)
 
 Status: design note of 2026-12-14, kept as the record of the wider idea. **The registered plan is
-[prereg/preregistration_study2.md](prereg/preregistration_study2.md) (registered 2026-12-15, https://osf.io/6g9h8); where the two differ, the plan
+[prereg/preregistration_study2.md](prereg/preregistration_study2.md) (registered 2026-12-15, https://osf.io/4th9d); where the two differ, the plan
 wins.** The main differences: 10 routes are scored (the others are watch only); the models are the study-1 ensemble
 trained worldwide, by region and by route (no new hierarchical model); no range widening is applied (section 5,
 "Honest ranges", was not adopted); all 17 policy-shock dates were checked on 2026-12-14 and are frozen.

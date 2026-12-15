@@ -26,7 +26,7 @@ and every forecast checked in public.</p>
 <a href="#registered-results-confirmatory-test-2019-onward"><img alt="Registered results: H1 and H4 supported, 2 of 5" src="https://img.shields.io/badge/registered%20results-H1%20%2B%20H4%20supported%20(2%20of%205)-1b9e5a"></a>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
 <a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
-<a href="https://osf.io/6g9h8"><img alt="Study 2 OSF preregistration: osf.io/6g9h8" src="https://img.shields.io/badge/study%202%20OSF%20preregistered-osf.io%2F6g9h8-2a9d8f"></a>
+<a href="https://osf.io/4th9d"><img alt="Study 2 OSF preregistration: osf.io/4th9d" src="https://img.shields.io/badge/study%202%20OSF%20preregistered-osf.io%2F4th9d-2a9d8f"></a>
 <img alt="Tests: 74 passing" src="https://img.shields.io/badge/tests-74%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
@@ -50,7 +50,7 @@ timeline
     Oct to Nov 2026 : Software built : Practice runs on 2014 to 2018 (2019 onward locked)
     Dec 2026 : Final practice run on the final code : Global development run (9 routes) : OSF registration (14 Dec)
     15 Dec 2026 : Registered test on the locked years 2019 onward, run once : H1 and H4 supported, H2, H3 and H5 not : Results registered on OSF (osf.io/qrdeg)
-    15 Dec 2026 : Study 2 (10 routes worldwide) registered on OSF (osf.io/6g9h8)
+    15 Dec 2026 : Study 2 (10 routes worldwide) registered on OSF (osf.io/4th9d)
     Dec 2026 : Practice live issue (never counted)
     From Jan 2027, every month : Sealed monthly forecasts : Public track record : Study 2 test on the 12 issues of 2027
     June 2028 : Study 2 registered test, run once
@@ -404,7 +404,7 @@ Registries, registered 14 December 2026. https://doi.org/10.17605/OSF.IO/24W5N
 
 Study 2 preregistration: KEYUR SHAILESHKUMAR PATEL (2026). *One open, prospective early-warning model for irregular
 migration routes on three continents (MEWS, study 2)* [Preregistration]. OSF Registries, registered 15 December 2026.
-https://doi.org/10.17605/OSF.IO/6G9H8
+https://doi.org/10.17605/OSF.IO/4TH9D
 
 Registered results: KEYUR SHAILESHKUMAR PATEL (2026). *MEWS study 1 registered results: early warning of irregular border
 crossings and migrant deaths on six routes, tested once on the locked years 2019 to 2026* [Registered results]. OSF
@@ -431,7 +431,7 @@ Machine-readable citation: [CITATION.cff](CITATION.cff). Add the Zenodo DOI here
 > before the real numbers exist, then checked in public when they come out. Nobody, the author included, can have
 > seen the answers.
 
-**Status:** registered on OSF on 15 December 2026 at 11:18 UTC, as its own registration, separate from study 1: **[osf.io/6g9h8](https://osf.io/6g9h8)**, DOI [10.17605/OSF.IO/6G9H8](https://doi.org/10.17605/OSF.IO/6G9H8). The plan and the code were frozen before submission; the link and the fingerprint are in `global/config/study2_lock.yaml`. <!-- STUDY2:STATUS -->
+**Status:** registered on OSF on 15 December 2026 at 11:21 UTC, as its own registration, separate from study 1: **[osf.io/4th9d](https://osf.io/4th9d)**, DOI [10.17605/OSF.IO/4TH9D](https://doi.org/10.17605/OSF.IO/4TH9D). The plan and the code were frozen before submission; the link and the fingerprint are in `global/config/study2_lock.yaml`. <!-- STUDY2:STATUS -->
 
 | What | Value |
 |---|---|
