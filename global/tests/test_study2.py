@@ -177,3 +177,15 @@ def test_code_is_the_frozen_study2_code():
     frozen = (HERE / "prereg" / "FINGERPRINT_study2.txt").read_text().splitlines()[1].lstrip("# ").strip()
     assert lg.fingerprint()[0] == frozen
     assert frozen in (HERE / "prereg" / "preregistration_study2.md").read_text()
+
+
+def test_g4_is_on_all_scored_routes_as_registered():
+    st2 = study2.settings()
+    assert st2["g4_routes"] == "scored" and st2["secondary_family"] == ["G2", "G3", "G4", "G5"] and st2["g5_test"] == "lower"
+    ms = pd.date_range("2027-01-01", periods=12, freq="MS")
+    rng = np.random.default_rng(7)
+    rows = [{"model": m, "corridor": r, "h": 3, "origin": o, "cov80": 1.0,
+             "wis": (3.0 if (m == "single" and r == "A") else 1.0 if m != "seasonal_naive" else 2.0) + rng.normal(0, 0.02)}
+            for m in ["seasonal_naive", "g_flat", "g_spill", "gr_flat", "single"] for r in "ABCD" for o in ms]
+    res = gtests.run_registered(pd.DataFrame(rows), st2, list("ABCD"), ["A"])
+    assert res["G4_BORROWING"]["routes"] == list("ABCD")          # every scored route, not only the short ones

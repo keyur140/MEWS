@@ -114,15 +114,20 @@ def responses(src: str) -> dict:
                       "Statistical tests (5.4):", sec("5.4"))
     r["72-51"] = ("G1 to G4: the typical error ratio exp(d) of the two compared models, where d is the mean difference in "
                   "log(1 + WIS), reported as 'x% closer' or 'x% further' (section 5.3). G5: the share of real numbers inside "
-                  "the 80% ranges. Each with a 95% moving-block bootstrap interval (6-month blocks, 2,000 resamples; section 5.4).")
+                  "the 80% ranges, with whether the aim of 80% or more was reached and whether it lies in the 70% to 90% band. "
+                  "Each with a 95% moving-block bootstrap interval (6-month blocks, 2,000 resamples; section 5.4).")
     r["72-53"] = sec("3.4")
     r["72-55"] = join(sec("5.5"), "Stopping rule and analysis date (section 3.5):", sec("3.5"))
     r["72-57"] = ("Rules fixed in advance (sections 3.2, 5.1, 5.2, 5.4 to 5.6): a test with fewer than 10 time points is "
-                  "reported as not testable; a negative long-run variance estimate is replaced with Bartlett weights; a "
-                  "regional or route-alone model with fewer than 60 training rows is skipped; a route whose newest month is "
+                  "reported as not testable and leaves the Holm family; a negative long-run variance estimate is replaced with Bartlett weights; a "
+                  "regional model with fewer than 60 training rows is skipped (worldwide plus region then equals the worldwide "
+                  "model) and an own-route model with fewer than 60 rows is the seasonal naive forecast; a route whose newest month is "
                   "more than 6 months older than the newest month of any route is skipped in that issue; a source whose table "
                   "does not match its printed totals is stopped and the route is skipped; incomplete months are dropped by the "
-                  "complete-months rule; a missing issue is not made later; every skip and dropped month is listed.")
+                  "complete-months rule; a forecast whose target month had already ended when its issue was sealed is published "
+                  "but not counted; an issue is sealed only inside its own month and a missing issue is not made later; a "
+                  "model fit that fails is logged and that model is missing for those forecasts; every missing route and "
+                  "dropped month is listed.")
     r["72-59"] = join("Guardrails (5.8):", sec("5.8"))
     r["72-61"] = join("Exploratory analyses, not confirmatory (5.7):", sec("5.7"),
                       "Live forecasts after the test, descriptive (5.9):", sec("5.9"),

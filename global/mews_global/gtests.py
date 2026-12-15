@@ -58,11 +58,12 @@ def coverage_test(sc, model, h, routes, lo=0.70, hi=0.90, mode="lower", block=6,
             "ci95_coverage": st.bootstrap_mean_ci(c, block, B, seed)}
 
 
-def run(sc: pd.DataFrame, primary: str, h: int, scored_routes: list[str], short_routes: list[str],
+def run(sc: pd.DataFrame, primary: str, h: int, scored_routes: list[str], g4_routes: list[str],
         alpha: float = 0.05, block: int = 6, B: int = 2000, seed: int = 20261029, loss: str = "log_wis",
         family: tuple = ("G2", "G3", "G4", "G5"), g5_mode: str = "lower", g5_lo: float = 0.70, g5_hi: float = 0.90,
         g5_aim: float = 0.80) -> dict:
-    """G1 is the main question, tested alone at alpha. The tests named in `family` form one Holm family at alpha;
+    """G1 is the main question, tested alone at alpha. G4 compares the primary model with the own-route model
+    (`single`) on `g4_routes`. The tests named in `family` form one Holm family at alpha;
     a test left out of the family is still computed and marked exploratory.
 
     loss 'log_wis': log(1 + WIS) per route and month, averaged over routes for each forecast month (a typical
@@ -89,7 +90,7 @@ def run(sc: pd.DataFrame, primary: str, h: int, scored_routes: list[str], short_
     tests = {
         "G2_REGION_LEVEL": dm(f"gr_{sig}", f"g_{sig}", scored_routes),
         "G3_SIGNALS": dm("g_spill", "g_flat", scored_routes),
-        "G4_BORROWING": dm(primary, "single", short_routes),
+        "G4_BORROWING": dm(primary, "single", g4_routes),   # worldwide model against the routes' own models
         "G5_HONEST_RANGES": coverage_test(sc, primary, h, scored_routes, g5_lo, g5_hi, g5_mode, block, B, seed, g5_aim),
     }
     infam = [k for k in tests if k.split("_")[0] in family]
@@ -105,6 +106,7 @@ def run(sc: pd.DataFrame, primary: str, h: int, scored_routes: list[str], short_
 
 def run_registered(sc: pd.DataFrame, st2: dict, scored_routes: list[str], short_routes: list[str], **kw) -> dict:
     """The tests exactly as fixed in global/config/study2.yaml."""
-    return run(sc, st2["primary_model"], st2["primary_horizon"], scored_routes, short_routes,
+    g4 = scored_routes if st2["g4_routes"] == "scored" else short_routes
+    return run(sc, st2["primary_model"], st2["primary_horizon"], scored_routes, g4,
                family=tuple(st2["secondary_family"]), g5_mode=st2["g5_test"], g5_lo=st2["g5_low"], g5_hi=st2["g5_high"],
                g5_aim=st2["g5_aim"], **kw)

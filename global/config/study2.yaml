@@ -9,7 +9,9 @@ model_regions:
   AFRICA_ASIA: [SAHEL_AGADEZ, EASTERN_ROUTE_GULF_OF_ADEN, AFGHANISTAN_IRAN_PAKISTAN]
 
 primary_model: g_flat            # one worldwide model (author's choice by card, 2026-12-15, on data to 2026-10)
-short_history_routes: [DARIEN_GAP, UK_CHANNEL]   # test G4: monthly series start 2020 and 2018
+g4_routes: scored                # test G4: worldwide model against each route's own model on every scored route
+                                 # (author's choice by card, 2026-12-15); 'short' would use short_history_routes only
+short_history_routes: [DARIEN_GAP, UK_CHANNEL]   # exploratory view of G4: monthly series start 2020 and 2018
 secondary_family: [G2, G3, G4, G5]   # one Holm family at 5%; G1 is tested alone at 5%
 g5_test: lower                   # G5: one-sided test that the 80% ranges hold more than g5_low of the real numbers
 g5_low: 0.70                     #     (ranges are not overconfident); 'band' would also test below g5_high

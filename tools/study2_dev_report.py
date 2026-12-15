@@ -176,11 +176,15 @@ def own_model_facts(s3, fc, st):
                     "world_vs_own": typical(sr, PRIMARY, b="single", routes=[r], h=3),
                     "months": int(sr[(sr.corridor == r) & (sr.model == PRIMARY)].origin.nunique())}
                 for r in sorted(s3.corridor.unique())}
-    g4_real = gtests.run_registered(sr[sr.corridor.isin(short)], st, short, short)["G4_BORROWING"]
-    n_short = int(s3[s3.corridor.isin(short) & (s3.model == "single")].shape[0])
-    n_real = int(sr[sr.corridor.isin(short) & (sr.model == "single")].shape[0])
-    return {"by_route": by_route, "g4_real_own_model": {k: g4_real.get(k) for k in ("n", "p", "typical_ratio_minus_1")},
-            "short_route_forecasts": n_short, "short_route_forecasts_with_real_own_model": n_real,
+    allr = sorted(s3.corridor.unique())
+    g4r = allr if st["g4_routes"] == "scored" else short
+    g4_real = gtests.run_registered(sr[sr.corridor.isin(g4r)], st, g4r, short)["G4_BORROWING"]
+    g4_short = gtests.run(sr[sr.corridor.isin(short)], PRIMARY, 3, short, short)["G4_BORROWING"]
+    n_all = int(s3[s3.corridor.isin(g4r) & (s3.model == "single")].shape[0])
+    n_real = int(sr[sr.corridor.isin(g4r) & (sr.model == "single")].shape[0])
+    return {"by_route": by_route, "g4_routes": g4r, "g4_real_own_model": {k: g4_real.get(k) for k in ("n", "p", "typical_ratio_minus_1")},
+            "short_history_routes_real_own_model": {k: g4_short.get(k) for k in ("n", "p", "typical_ratio_minus_1")},
+            "g4_forecasts": n_all, "g4_forecasts_with_real_own_model": n_real,
             "world_vs_own_all_routes": typical(sr, PRIMARY, b="single", h=3)}
 
 
@@ -322,7 +326,8 @@ def build(bt: Path, out: Path) -> Path:
     CELL = ParagraphStyle("cell", parent=B, fontSize=8, leading=10)
     rows = [["", "Question", "Practice result", "Clear?"]]
     q = {"G1_BEATS_BENCHMARK": ("G1", "Main model beats the simple guess"), "G2_REGION_LEVEL": ("G2", "Adding a region level beats one worldwide model"),
-         "G3_SIGNALS": ("G3", "Neighbour and policy signals help"), "G4_BORROWING": ("G4", "Short-history routes gain by borrowing (Darién, UK)"),
+         "G3_SIGNALS": ("G3", "Neighbour and policy signals help"), "G4_BORROWING": ("G4", "One worldwide model beats each route's own model (all 10 routes)" if st["g4_routes"] == "scored"
+                          else "Short-history routes gain by borrowing (Darién, UK)"),
          "G5_HONEST_RANGES": ("G5", f"80% ranges hold more than {100 * st['g5_low']:.0f}% of real numbers (not overconfident)"
                               if st["g5_test"] == "lower" else f"80% ranges hold {100 * st['g5_low']:.0f}-{100 * st['g5_high']:.0f}% of real numbers")}
     for k, (g, txt) in q.items():
@@ -338,14 +343,16 @@ def build(bt: Path, out: Path) -> Path:
     for i, k in enumerate(q, start=1):
         tb.setStyle(TableStyle([("TEXTCOLOR", (3, i), (3, i), colors.HexColor(MUTED if res[k].get("reject") is None else GREEN if res[k].get("reject") else RED))]))
     g4r = own["g4_real_own_model"]
-    n_sh, n_re = own["short_route_forecasts"], own["short_route_forecasts_with_real_own_model"]
+    n_sh, n_re = own["g4_forecasts"], own["g4_forecasts_with_real_own_model"]
     g4p = g4r.get("p")
-    g4_note = (f"<b>G4 needs care.</b> In {n_sh - n_re} of the {n_sh} practice forecasts for the two short-history routes, the route had "
-               "too little history for a model of its own, so the worldwide model was compared with the simple guess. "
-               + (f"Against a real own-route model ({g4r['n']} months) the worldwide model was {pct(g4r['typical_ratio_minus_1'])} "
-                  f"(p = {g4p:.2f}, {'clear' if g4p <= 0.05 else 'not clear'}). " if g4p is not None and g4p == g4p else
+    g4_note = (f"<b>G4 needs care.</b> In {n_sh - n_re} of the {n_sh} practice forecasts the route had too little history for a "
+               "model of its own, so its 'own model' was just the simple guess. "
+               + (f"Counting only forecasts with a real own-route model ({g4r['n']} months), the worldwide model was "
+                  f"{pct(g4r['typical_ratio_minus_1'])} than the routes' own models (p = {g4p:.2f}, "
+                  f"{'clear' if g4p <= 0.05 else 'so no gain was shown'}). " if g4p is not None and g4p == g4p else
                   "There were too few months with a real own-route model to test it. ")
-               + "In 2027 both routes have enough history, so the live test is against a real own-route model.")
+               + "In 2027 every route has enough history, so the live test is against real own-route models. "
+               "On practice data this question is open at best; it is registered anyway, as an honest test.")
     fam = ", ".join(st["secondary_family"])
     g5band = res["G5_HONEST_RANGES"]
     story += [tb, Spacer(1, 6),
@@ -358,16 +365,15 @@ def build(bt: Path, out: Path) -> Path:
                         f"{'inside' if g5band['inside_band'] else 'outside'} the {100 * st['g5_low']:.0f}-{100 * st['g5_high']:.0f}% band. "
                         f"The aim of {100 * st['g5_aim']:.0f}% or more was {'reached' if g5band['reached_aim'] else 'just missed'} on practice data "
                         f"({100 * g5band['coverage']:.1f}%).", B),
-              PageBreak(),
               Paragraph("5. One worldwide model, or a model for each route?", H2), Image(str(f_own), width=17 * cm, height=7.8 * cm),
               Paragraph(f"An honest comparison, using only months where a route had enough history for its own model. Over all routes the "
-                        f"worldwide model was {pct(own['world_vs_own_all_routes'])} than the routes' own models. It helps most where history is "
+                        f"worldwide model was {pct(own['g4_real_own_model']['typical_ratio_minus_1'])} than the routes' own models. It helps most where history is "
                         "short or the route changes fast, and it is behind on some long, steady routes. The registered main model is the "
                         "worldwide one because the study asks whether one open model can serve every route, including new ones; "
                         "the own-route models are sealed every month too, so this comparison continues in public.", B),
-              Paragraph("6. Dated policy changes used by the signals", H2), Image(str(f_sh), width=17 * cm, height=8 * cm),
-              Paragraph("14 dates checked against official or reliable sources; 3 have no single official date and are marked approximate.", S),
               PageBreak(),
+              Paragraph("6. Dated policy changes used by the signals", H2), Image(str(f_sh), width=17 * cm, height=8 * cm),
+              Paragraph("14 dates checked against official or reliable sources; 3 have no single official date and are marked approximate. The list is frozen with the code for the 12 scored months.", S),
               Paragraph("7. Honest limits", H2),
               Paragraph("• These are practice results on data that the author has seen; only the sealed live forecasts are a real test.<br/>"
                         "• Official numbers count detections and registrations, not every person who travels.<br/>"
@@ -380,7 +386,7 @@ def build(bt: Path, out: Path) -> Path:
                         "3) From January 2027 every month is sealed and published on the live page (https://keyur140.github.io/MEWS/). "
                         "4) After 12 scored months the five questions are answered in public, misses included; the monthly forecasts keep running.", B),
               Spacer(1, 10), Paragraph(AI_NOTE, S),
-              Paragraph(f"Made {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by global/study2_report.py. Licence CC BY 4.0.", S)]
+              Paragraph(f"Made {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC by tools/study2_dev_report.py. Licence CC BY 4.0.", S)]
 
     pdf = out / "MEWS_study2_development_report.pdf"
 
