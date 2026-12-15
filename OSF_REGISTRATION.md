@@ -51,6 +51,7 @@
 | H5 local AI with names hidden improves the early-warning list | not supported (neither Qwen nor Llama) |
 
 The 12 tests were corrected together (Holm, 5%). Every number is in `results/confirmatory_20261215/tables/hypothesis_tests.json`.
+Check made after the run (issue 29): the frozen UK file stops on 30 October 2026, so the last UK month had 30 of 31 days; with the full month all 12 test decisions and all five answers are the same ([sensitivity check](results/confirmatory_20261215/sensitivity_uk_oct2026.md)).
 The results deposit on OSF (full run, reports, data snapshot) is listed here once it is public.
 
 Any change after registration is recorded in `docs/deviations.md`.

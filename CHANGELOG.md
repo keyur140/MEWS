@@ -23,6 +23,11 @@ the documents and the results.
 - Live page: registered results with specific details, the sealed issue under "Now" (`--now-issue`), mobile layout
   of the answers; six registered routes only until study 2 is registered.
 - 3 new tests (first live month, routes with different newest months, monthly plan); 65 in all with the global tests. Issues 26 to 28 added.
+- Check made after the run (issue 29): the frozen UK file stops on 30 October 2026, so the last UK month had 30
+  of 31 days. `tools/sensitivity_uk_oct2026.py` first reproduces the 12 registered tests exactly, then re-scores
+  with the full month: every test decision and every verdict is the same
+  (`results/confirmatory_20261215/sensitivity_uk_oct2026.md`). Issue 30 (open): incomplete newest months in
+  live downloads, found in the December rehearsal; the author chooses the rule before January 2027.
 
 ## 0.2.5 (2026-12-14)
 

@@ -170,3 +170,15 @@ issues:
     found: "Testing the plain-language issue report on a trial seal of the registered run's forecasts (tools/issue_report.py)."
     action: "The check now compares each route with its own newest data month, and the issue manifest records each route's newest month. Test added. No issue had been sealed yet."
     status: fixed
+  - id: 29
+    date: "2026-12-15"
+    problem: "The UK small-boats file in the frozen data snapshot (Home Office '31 October 2026 Small boats - time series') has daily rows up to 30 October 2026 only. So the registered data had October 2026, the last UK target month, with 30 of its 31 days: 2,673 people. The Home Office file of 11 December 2026 has 31 October (259 people), so the complete month is 2,932."
+    found: "Rehearsing the first monthly issue on a fresh download (15 December 2026) and comparing it with the frozen snapshot month by month; every other month and route in the registered period was the same or differed by small official revisions only (US August 2026: 8,870 frozen, 8,874 fresh)."
+    action: "Disclosed. The registered results use the frozen data, as registered. Sensitivity check tools/sensitivity_uk_oct2026.py (results/confirmatory_20261215/sensitivity_uk_oct2026.md): re-scoring with the registered code first reproduces all 12 registered tests exactly; with the complete month, all 12 accept/reject decisions and all five verdicts are the same (UK 3-month skill 66.1% registered, 66.0% complete; H1_UK_CHANNEL corrected p 0.00049 and 0.00050). No forecast depends on that value; only the scores of the 45 UK forecasts for October 2026 change."
+    status: disclosed
+  - id: 30
+    date: "2026-12-15"
+    problem: "Live stage: on the day of a monthly download a route's newest month can be incomplete. In the rehearsal download of 15 December 2026, UK December 2026 had 10 of 31 days (1,653 people), and the Frontex file of 2 December 2026 shows October 2026 as exactly 0 for the Western Mediterranean and Western African routes (Spain had not reported yet; the 12 months before were all above 0). The registered code uses such months as they are, so the rehearsal forecast for Western Mediterranean started from a false 0 (median for November 200, against about 1,200 to 4,500 a month in the year before)."
+    found: "Local rehearsal of the December 2026 issue on fresh data (run 20261215T021213Z_confirmatory_live_2026-12, not sealed or published)."
+    action: "Open: the author chooses the rule for live issues before the first counted issue (January 2027). The registered code cannot change; any rule goes in tools/live_issue.py, outside the fingerprint, and is recorded in docs/deviations.md."
+    status: open
