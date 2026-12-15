@@ -1,0 +1,61 @@
+{
+ "study": "MEWS study 2 (global)",
+ "issue_month": "2026-12",
+ "practice": true,
+ "sealed_utc": "2026-12-15T17:05:26.009046+00:00",
+ "code_sha256": "7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a",
+ "newest_data_month_by_route": {
+  "CENTRAL_MED": "2026-10",
+  "DARIEN_GAP": "2026-10",
+  "EASTERN_LAND_BORDER": "2026-10",
+  "EASTERN_MED": "2026-10",
+  "MEXICO_SOUTHERN": "2026-10",
+  "UK_CHANNEL": "2026-11",
+  "US_SOUTHWEST": "2026-11",
+  "WESTERN_BALKANS": "2026-10",
+  "WESTERN_MED": "2026-09",
+  "WEST_AFRICAN_ATLANTIC": "2026-09"
+ },
+ "forecast_rows": 400,
+ "primary_model": "g_flat",
+ "snapshot": "20261215T144217Z_study2",
+ "snapshot_sha256": "47c7d0711a15fa1f2630ccb3387be7809045c1a893885912400cd1f92c23cc7d",
+ "panel_sha256": "5d1bb21871f5b0647f0593751917809a2c6b1377908e3660c7f38feac4564847",
+ "targets_sha256": "0d03d7e4128f65cd3039da6feca924ccc14b149cff848dc00492eb44eabe0b19",
+ "routes_expected": [
+  "CENTRAL_MED",
+  "DARIEN_GAP",
+  "EASTERN_LAND_BORDER",
+  "EASTERN_MED",
+  "MEXICO_SOUTHERN",
+  "UK_CHANNEL",
+  "US_SOUTHWEST",
+  "WESTERN_BALKANS",
+  "WESTERN_MED",
+  "WEST_AFRICAN_ATLANTIC"
+ ],
+ "routes_missing": [],
+ "sealed_with_allow_partial": false,
+ "osf_url": "",
+ "dropped_incomplete_months": [
+  {
+   "corridor": "UK_CHANNEL",
+   "month": "2026-12",
+   "value": 1653.0,
+   "why": "month not finished when the data were downloaded"
+  },
+  {
+   "corridor": "WESTERN_MED",
+   "month": "2026-10",
+   "value": 0.0,
+   "why": "0 after 12 months above 0 (not reported yet)"
+  },
+  {
+   "corridor": "WEST_AFRICAN_ATLANTIC",
+   "month": "2026-10",
+   "value": 0.0,
+   "why": "0 after 12 months above 0 (not reported yet)"
+  }
+ ],
+ "note": "Aggregate monthly totals per route only. PRACTICE issue: never counted."
+}
