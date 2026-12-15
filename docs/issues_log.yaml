@@ -182,3 +182,33 @@ issues:
     found: "Local rehearsal of the December 2026 issue on fresh data (run 20261215T021213Z_confirmatory_live_2026-12, not sealed or published)."
     action: "Fixed with the rule the author chose on 15 December 2026, before the first counted issue: complete months only. tools/live_issue.py leaves out a route's newest month when the UK daily file does not reach the month's last day, or when the newest month(s) are exactly 0 while each of the 12 months before is above 0; every left-out month is listed in the issue (months_left_out), its report and the page, and the same rule applies to scoring. The registered code is unchanged (the rule trims the input table before the registered code reads it). Tests added; checked end to end on the December download (UK December 2026 and Western Mediterranean October 2026 left out). Described in docs/LIVE_PROTOCOL.md and docs/deviations.md."
     status: fixed
+  - id: 31
+    date: "2026-12-15"
+    problem: "Study 2, development: the first all-years back-test used incomplete newest months as if they were real values: October 2026 shown as exactly 0 by Frontex for the Western Mediterranean and the Atlantic route (Spain had not reported yet) and the unfinished UK month. It is the same problem as issue 30."
+    found: "The rehearsal of study 1's first monthly issue (issue 30), then a check of the study-2 tables month by month."
+    action: "The author's rule, complete months only, was built into global/run_study2.py before the code was frozen (unfinished month left out; UK daily file must reach the month's last day; newest months that are exactly 0 after 12 months above 0 left out; every month left out is listed in the issue). All back-tests were run again on the corrected data; the plan and the report give only the corrected numbers. Tests added."
+    status: fixed
+  - id: 32
+    date: "2026-12-15"
+    problem: "Study 2, review of the plan against the code before registration found gaps: the issue record did not hold the data snapshot's fingerprint; missing routes were counted against the prepared table, not against the 10 scored routes; two unreported zero months in a row were not left out; nothing required a counted forecast to be for a month that had not ended; an issue could be sealed outside its own month; a source that was down on the first run day would have cost a route its month; the coverage test had no interval; the report generator sat inside the code fingerprint."
+    found: "A line-by-line review of plan and code on 15 December 2026, asked for by the author before registering."
+    action: "All fixed and tested before registration. The study-2 code fingerprint was frozen three times that morning (f464571a...3822, then 3b31b3b8...08ac, then 7e849673...ab4a); only the last one is registered, and no real issue was sealed with an earlier one."
+    status: fixed
+  - id: 33
+    date: "2026-12-15"
+    problem: "Study 2, question G4 (worldwide model against each route's own model): the first practice result looked very good (59% closer on the two short-history routes), but most of those months had fewer than 60 training rows, where the own-route forecast is simply the seasonal naive forecast. Against real own-route models the worldwide model was 8% further on practice data."
+    found: "Checking, forecast by forecast, what the own-route model was (231 of 1,396 practice forecasts were the naive fallback)."
+    action: "Disclosed in the plan (section 6.5) and in the report. The author chose to test G4 on all 10 routes, where every route has a real own-route model throughout 2027, and registers it although it is not supported on practice data."
+    status: disclosed
+  - id: 34
+    date: "2026-12-15"
+    problem: "Study 2: once the registration link was written into global/config/study2_lock.yaml, the monthly workflow would have sealed a normal (non-practice) issue for December 2026, although the plan says December 2026 gets a practice issue only and the scored issues start in January 2027. (The registered test would not have counted it, because it reads only the issues 2027-01 to 2027-12.) The same gap as issue 27 in study 1."
+    found: "Reading the workflow against the plan while filling the lock file, before the workflow had run."
+    action: "The workflow (outside the code fingerprint) now reads first_scored_issue from the lock file and seals any earlier month as a practice issue in live/global/practice/, never counted. The registered code is unchanged. No issue had been sealed yet."
+    status: fixed
+  - id: 35
+    date: "2026-12-15"
+    problem: "Study 2: the first submission of the registration to OSF (11:18 UTC, identifier 6g9h8) failed on OSF's side: OSF emailed that it could not archive the registration 'because there were errors copying files to the registration', and removed it. Two zip files on that draft had been replaced a few minutes before the submission."
+    found: "OSF's email to the author, one minute after the submission."
+    action: "A new draft was made from the same plan with the same six files (same SHA-256 values, same 24 answers), checked, and submitted at 11:21:59 UTC: https://osf.io/4th9d. OSF archived it, and all six archived files were checked equal to the local files. Nothing in the plan, code or files changed between the two submissions; 6g9h8 never became a registration."
+    status: fixed

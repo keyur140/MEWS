@@ -1,0 +1,245 @@
+{
+ "backtest": {
+  "snapshot": "20261215T023722Z_study2",
+  "all_years": true,
+  "study1_registered_run": "20261215T004757Z_confirmatory",
+  "hidden_from": null,
+  "eval_from": "2014-01-01",
+  "eval_to": "2026-11-01",
+  "settings": {
+   "model_regions": {
+    "EUROPE": [
+     "UK_CHANNEL",
+     "CENTRAL_MED",
+     "EASTERN_MED",
+     "WESTERN_MED",
+     "WEST_AFRICAN_ATLANTIC",
+     "WESTERN_BALKANS",
+     "EASTERN_LAND_BORDER"
+    ],
+    "AMERICAS": [
+     "US_SOUTHWEST",
+     "MEXICO_SOUTHERN",
+     "DARIEN_GAP"
+    ],
+    "AFRICA_ASIA": [
+     "SAHEL_AGADEZ",
+     "EASTERN_ROUTE_GULF_OF_ADEN",
+     "AFGHANISTAN_IRAN_PAKISTAN"
+    ]
+   },
+   "primary_model": "gr_flat",
+   "short_history_routes": [
+    "DARIEN_GAP",
+    "UK_CHANNEL"
+   ],
+   "benchmark": "seasonal_naive",
+   "horizons": [
+    3
+   ],
+   "outlook_horizons": [
+    24
+   ],
+   "primary_horizon": 3,
+   "min_rows_group": 60,
+   "shock_half_life_months": 6
+  },
+  "routes": [
+   "CENTRAL_MED",
+   "DARIEN_GAP",
+   "EASTERN_LAND_BORDER",
+   "EASTERN_MED",
+   "MEXICO_SOUTHERN",
+   "UK_CHANNEL",
+   "US_SOUTHWEST",
+   "WESTERN_BALKANS",
+   "WESTERN_MED",
+   "WEST_AFRICAN_ATLANTIC"
+  ]
+ },
+ "tests": {
+  "G1_BEATS_BENCHMARK": {
+   "n": 155,
+   "p": 8.736568242105234e-07,
+   "p_holm": 8.736568242105234e-07,
+   "reject": true,
+   "typical_ratio_minus_1": -0.36398255433595506,
+   "coverage": null,
+   "family": "main (alone)",
+   "mode": null,
+   "inside_band": null,
+   "aim": null,
+   "reached_aim": null,
+   "ci95_coverage": null,
+   "ci95_mean_diff": [
+    -0.64587859419083,
+    -0.28069171434676865
+   ]
+  },
+  "G2_REGION_LEVEL": {
+   "n": 155,
+   "p": 0.6292587987049973,
+   "p_holm": 0.6292587987049973,
+   "reject": false,
+   "typical_ratio_minus_1": 0.01191459795245109,
+   "coverage": null,
+   "family": "secondary (Holm, G2, G3, G4, G5)",
+   "mode": null,
+   "inside_band": null,
+   "aim": null,
+   "reached_aim": null,
+   "ci95_coverage": null,
+   "ci95_mean_diff": [
+    -0.06144168287232191,
+    0.0751745605446053
+   ]
+  },
+  "G3_SIGNALS": {
+   "n": 155,
+   "p": 0.01615453987260368,
+   "p_holm": 0.04846361961781104,
+   "reject": true,
+   "typical_ratio_minus_1": -0.00840385002418953,
+   "coverage": null,
+   "family": "secondary (Holm, G2, G3, G4, G5)",
+   "mode": null,
+   "inside_band": null,
+   "aim": null,
+   "reached_aim": null,
+   "ci95_coverage": null,
+   "ci95_mean_diff": [
+    -0.01631518519048056,
+    -0.001071373823971226
+   ]
+  },
+  "G4_BORROWING": {
+   "n": 155,
+   "p": 0.24746022704930384,
+   "p_holm": 0.4949204540986077,
+   "reject": false,
+   "typical_ratio_minus_1": -0.04421928355009874,
+   "coverage": null,
+   "family": "secondary (Holm, G2, G3, G4, G5)",
+   "mode": null,
+   "inside_band": null,
+   "aim": null,
+   "reached_aim": null,
+   "ci95_coverage": null,
+   "ci95_mean_diff": [
+    -0.15800915001316676,
+    0.09838707561468181
+   ]
+  },
+  "G5_HONEST_RANGES": {
+   "n": 155,
+   "p": 0.000467433464829123,
+   "p_holm": 0.001869733859316492,
+   "reject": true,
+   "typical_ratio_minus_1": null,
+   "coverage": 0.7951254480286738,
+   "family": "secondary (Holm, G2, G3, G4, G5)",
+   "mode": "lower",
+   "inside_band": true,
+   "aim": 0.8,
+   "reached_aim": false,
+   "ci95_coverage": [
+    0.7295649641577061,
+    0.8436245519713261
+   ],
+   "ci95_mean_diff": null
+  }
+ },
+ "primary_model": "g_flat",
+ "typical_all": -0.36398255433595506,
+ "typical_2014_2018": -0.17561000827764295,
+ "typical_2019_on": -0.4638042880592391,
+ "worldwide_vs_own_model": {
+  "by_route": {
+   "CENTRAL_MED": {
+    "world": -0.36919780170742156,
+    "own": -0.49026963679627733,
+    "world_vs_own": 0.23752133250980578,
+    "months": 139
+   },
+   "DARIEN_GAP": {
+    "world": -0.9382061358839261,
+    "own": 0.026530157721107006,
+    "world_vs_own": -0.9398031673484819,
+    "months": 7
+   },
+   "EASTERN_LAND_BORDER": {
+    "world": 0.020867626270797413,
+    "own": -0.2641341911359111,
+    "world_vs_own": 0.3873013448561342,
+    "months": 139
+   },
+   "EASTERN_MED": {
+    "world": -0.6189724918474333,
+    "own": -0.4616588148315206,
+    "world_vs_own": -0.292219286485911,
+    "months": 139
+   },
+   "MEXICO_SOUTHERN": {
+    "world": -0.39490616889296415,
+    "own": -0.40659115187771877,
+    "world_vs_own": 0.019691285395775804,
+    "months": 139
+   },
+   "UK_CHANNEL": {
+    "world": -0.6690171917673418,
+    "own": -0.6917304442993014,
+    "world_vs_own": 0.07367984321491727,
+    "months": 32
+   },
+   "US_SOUTHWEST": {
+    "world": -0.3780142441164892,
+    "own": -0.3414024215570912,
+    "world_vs_own": -0.05559058180255938,
+    "months": 155
+   },
+   "WESTERN_BALKANS": {
+    "world": -0.5796387108872898,
+    "own": -0.5546297246924942,
+    "world_vs_own": -0.05615324502186003,
+    "months": 139
+   },
+   "WESTERN_MED": {
+    "world": 0.08793404868585508,
+    "own": -0.13704834825769163,
+    "world_vs_own": 0.2607126326130844,
+    "months": 138
+   },
+   "WEST_AFRICAN_ATLANTIC": {
+    "world": -0.10811818380454707,
+    "own": -0.3126589708581622,
+    "world_vs_own": 0.2975826822225196,
+    "months": 138
+   }
+  },
+  "g4_routes": [
+   "CENTRAL_MED",
+   "DARIEN_GAP",
+   "EASTERN_LAND_BORDER",
+   "EASTERN_MED",
+   "MEXICO_SOUTHERN",
+   "UK_CHANNEL",
+   "US_SOUTHWEST",
+   "WESTERN_BALKANS",
+   "WESTERN_MED",
+   "WEST_AFRICAN_ATLANTIC"
+  ],
+  "g4_real_own_model": {
+   "n": 155,
+   "p": 0.8896420196179862,
+   "typical_ratio_minus_1": 0.07946489600021911
+  },
+  "short_history_routes_real_own_model": {
+   "n": 32,
+   "p": 0.17578957093379863,
+   "typical_ratio_minus_1": -0.227594556551466
+  },
+  "g4_forecasts": 1396,
+  "g4_forecasts_with_real_own_model": 1165,
+  "world_vs_own_all_routes": 0.05594781592508791
+ }
+}

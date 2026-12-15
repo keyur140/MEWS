@@ -1,0 +1,58 @@
+{
+ "snapshot": "20261215T023722Z_study2",
+ "all_years": true,
+ "study1_registered_run": "20261215T004757Z_confirmatory",
+ "hidden_from": null,
+ "eval_from": "2014-01-01",
+ "eval_to": "2026-11-01",
+ "settings": {
+  "model_regions": {
+   "EUROPE": [
+    "UK_CHANNEL",
+    "CENTRAL_MED",
+    "EASTERN_MED",
+    "WESTERN_MED",
+    "WEST_AFRICAN_ATLANTIC",
+    "WESTERN_BALKANS",
+    "EASTERN_LAND_BORDER"
+   ],
+   "AMERICAS": [
+    "US_SOUTHWEST",
+    "MEXICO_SOUTHERN",
+    "DARIEN_GAP"
+   ],
+   "AFRICA_ASIA": [
+    "SAHEL_AGADEZ",
+    "EASTERN_ROUTE_GULF_OF_ADEN",
+    "AFGHANISTAN_IRAN_PAKISTAN"
+   ]
+  },
+  "primary_model": "gr_flat",
+  "short_history_routes": [
+   "DARIEN_GAP",
+   "UK_CHANNEL"
+  ],
+  "benchmark": "seasonal_naive",
+  "horizons": [
+   3
+  ],
+  "outlook_horizons": [
+   24
+  ],
+  "primary_horizon": 3,
+  "min_rows_group": 60,
+  "shock_half_life_months": 6
+ },
+ "routes": [
+  "CENTRAL_MED",
+  "DARIEN_GAP",
+  "EASTERN_LAND_BORDER",
+  "EASTERN_MED",
+  "MEXICO_SOUTHERN",
+  "UK_CHANNEL",
+  "US_SOUTHWEST",
+  "WESTERN_BALKANS",
+  "WESTERN_MED",
+  "WEST_AFRICAN_ATLANTIC"
+ ]
+}

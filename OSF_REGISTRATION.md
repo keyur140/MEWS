@@ -56,6 +56,26 @@ Check made after the run (issue 29): the frozen UK file stops on 30 October 2026
 
 Any change after registration is recorded in `docs/deviations.md`.
 
+## Study 2: one worldwide model, tested on the future
+
+> **In easy words:** study 2 is a separate registration. Its plan and code were frozen on 15 December 2026, before
+> any of its test data exist: the test uses the 12 monthly forecast issues of 2027, each sealed before the real
+> numbers are published.
+
+| What | Value |
+|---|---|
+| Registration | https://osf.io/4th9d <!-- STUDY2:OSF --> |
+| Registered | 2026-12-15 11:21:59 UTC (submitted by the author's decision; public once the author approves OSF's email, or by itself after 48 hours) |
+| DOI | https://doi.org/10.17605/OSF.IO/4TH9D (active once the registration is public) |
+| Template | OSF Secondary Data Preregistration (version 3), all answers copied from the plan (`tools/osf_prereg_study2.py`) |
+| Plan | `global/prereg/preregistration_study2.md` (version 1.0), SHA-256 `45ad9118c4f536e7b5c23880dbb3180b8b4d8401cd3337e2cd8a30683e6de21e` |
+| Study-2 code fingerprint | `7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a` (`python global/live_global.py fingerprint`; `global/prereg/FINGERPRINT_study2.txt`) |
+| Development snapshot | `20261215T023722Z_study2`, fingerprint `ddfbe7d888398cdcfeed2b91ac752dc3f4ae53a76899f932c6f5fe20e7624ce8`; raw files are not redistributed (some sources forbid it), the hash list is |
+| Files archived with it | the plan, `FINGERPRINT_study2.txt`, the snapshot hash list, the colour development report (PDF), the practice tables and figures (zip) and the repository at commit `615e06f` (zip): 6 files, each SHA-256 on OSF checked equal to the local file |
+| Scored issues | 2027-01 to 2027-12, 3 months ahead, 10 routes; registered test run once on or after 1 June 2028 |
+| Lock file | `global/config/study2_lock.yaml` (outside the code fingerprint); a real issue is refused without it |
+| Licence | code AGPL-3.0-only or commercial; documents and data outputs CC BY 4.0 |
+
 ## Use of AI tools
 
 The research idea, questions, hypotheses and design choices are the author's. The code and the plan were

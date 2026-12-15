@@ -1,0 +1,34 @@
+# MEWS global study 2: routes added to the 6 study-1 routes for the model (official monthly crossing series
+# with a tested parser). SPDX-License-Identifier: AGPL-3.0-only
+# KP26 Research Lab. Author: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043X).
+corridors:
+  WEST_AFRICAN_ATLANTIC:
+    label: "EU: Atlantic route to the Canary Islands"
+    kind: sea
+    target_source: frontex
+    frontex_route: "Western African"
+    deaths_route: ["Atlantic route to the Canary Islands"]
+    origins: [MAR, SEN, MLI, GMB, GIN, CIV, MRT]
+    weather_points: [[27.90, -15.50], [20.90, -17.00]]
+  EASTERN_LAND_BORDER:
+    label: "EU: eastern land border"
+    kind: land
+    target_source: frontex
+    frontex_route: "Eastern Borders"
+    deaths_route: ["Belarus-EU border"]
+    origins: [IRQ, SYR, AFG, YEM, SOM, VNM, RUS, UKR]
+    weather_points: [[52.60, 23.60]]
+  MEXICO_SOUTHERN:
+    label: "Mexico: people in an irregular situation presented to the migration authority"
+    kind: land
+    target_source: mexico_upm
+    deaths_route: []
+    origins: [GTM, HND, SLV, NIC, VEN, CUB, HTI, ECU]
+    weather_points: [[14.90, -92.26]]
+  DARIEN_GAP:
+    label: "Panama: irregular transit through the Darién"
+    kind: land
+    target_source: panama_snm
+    deaths_route: []
+    origins: [VEN, ECU, HTI, COL, CHN, CUB]
+    weather_points: [[8.25, -77.65]]

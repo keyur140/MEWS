@@ -8,10 +8,19 @@ model_regions:
   AMERICAS: [US_SOUTHWEST, MEXICO_SOUTHERN, DARIEN_GAP]
   AFRICA_ASIA: [SAHEL_AGADEZ, EASTERN_ROUTE_GULF_OF_ADEN, AFGHANISTAN_IRAN_PAKISTAN]
 
-primary_model: TO_BE_FIXED       # chosen once on development data, before registration (see global/DESIGN.md)
+primary_model: g_flat            # one worldwide model (author's choice by card, 2026-12-15, on data to 2026-10)
+g4_routes: scored                # test G4: worldwide model against each route's own model on every scored route
+                                 # (author's choice by card, 2026-12-15); 'short' would use short_history_routes only
+short_history_routes: [DARIEN_GAP, UK_CHANNEL]   # exploratory view of G4: monthly series start 2020 and 2018
+secondary_family: [G2, G3, G4, G5]   # one Holm family at 5%; G1 is tested alone at 5%
+g5_test: lower                   # G5: one-sided test that the 80% ranges hold more than g5_low of the real numbers
+g5_low: 0.70                     #     (ranges are not overconfident); 'band' would also test below g5_high
+g5_high: 0.90                    #     the band g5_low..g5_high is always reported
+g5_aim: 0.80                     #     the aim (80% or more inside) is always reported: reached or not
 benchmark: seasonal_naive
 horizons: [1, 3, 6, 12]          # 24 months is published as an outlook only (not scored in the test)
 outlook_horizons: [24]           # published, never scored in the registered test
 primary_horizon: 3
-min_rows_group: 60               # a regional or single-route model needs this many training rows, else it is skipped
+min_rows_group: 60               # a regional or own-route model needs this many training rows; else worldwide+region
+                                 # equals the worldwide model and the own-route forecast is the seasonal naive one
 shock_half_life_months: 6
