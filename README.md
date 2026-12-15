@@ -25,7 +25,7 @@ and every forecast checked in public.</p>
 <a href="https://osf.io/24w5n"><img alt="OSF preregistration: osf.io/24w5n" src="https://img.shields.io/badge/OSF%20preregistered-osf.io%2F24w5n-2a9d8f"></a>
 <a href="#registered-results-confirmatory-test-2019-onward"><img alt="Registered results: H1 and H4 supported, 2 of 5" src="https://img.shields.io/badge/registered%20results-H1%20%2B%20H4%20supported%20(2%20of%205)-1b9e5a"></a>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
-<img alt="Tests: 65 passing" src="https://img.shields.io/badge/tests-65%20passing-0ca30c">
+<img alt="Tests: 67 passing" src="https://img.shields.io/badge/tests-67%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>
@@ -216,6 +216,8 @@ and whether the real number fell inside the range. Build it with
 `python tools/build_site.py --out site RUN_DIR [RUN_DIR ...]`; it is published with GitHub Pages
 (`.github/workflows/pages.yml`). After the registered test, the forecasts of each month are sealed with
 `python tools/live_issue.py issue --month YYYY-MM` and checked two months after each forecast month.
+Only complete months are used: a route's newest month is left out while it is still in progress or shows 0
+before the country has reported, and every left-out month is listed in the issue (the author's rule, issue 30).
 Rules: [docs/LIVE_PROTOCOL.md](docs/LIVE_PROTOCOL.md).
 
 ![The track-record page (Easy view). Practice years 2014 to 2018; not findings.](docs/img/track_record_easy.png)

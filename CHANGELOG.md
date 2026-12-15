@@ -27,7 +27,11 @@ the documents and the results.
   of 31 days. `tools/sensitivity_uk_oct2026.py` first reproduces the 12 registered tests exactly, then re-scores
   with the full month: every test decision and every verdict is the same
   (`results/confirmatory_20261215/sensitivity_uk_oct2026.md`). Issue 30 (open): incomplete newest months in
-  live downloads, found in the December rehearsal; the author chooses the rule before January 2027.
+  live downloads, found in the December rehearsal.
+- **Complete months only** (issue 30, the author's rule, chosen 15 December 2026 before the first counted issue): a live
+  issue leaves out a route's newest month while the UK daily file does not reach its last day, or while it shows 0 after
+  12 months above 0 (not reported yet). Listed in each issue (`months_left_out`), its report and the page; the same
+  rule applies to scoring. In `tools/live_issue.py`; registered code unchanged. 2 new tests.
 
 ## 0.2.5 (2026-12-14)
 
