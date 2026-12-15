@@ -66,7 +66,7 @@ code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;c
 <header><div><h1>MEWS track record</h1>
 <div class="muted">Open, preregistered early warning for irregular migration routes. Every monthly forecast is shown next to what really happened, misses included.</div></div>
 <div class="switch" role="group" aria-label="Easy or expert view"><button id="bEasy" class="on" aria-pressed="true">Easy</button><button id="bExp" aria-pressed="false">Expert</button></div></header>
-<nav class="tabs" aria-label="Sections"><div><a href="#now">Now</a><a href="#record">Track record</a><a href="#ledger">Ledger</a><a href="#results" id="navres">Results</a><a href="#pairs-s">Countries</a><a href="#proof">Proof</a><a href="global/" style="color:var(--fc)">Worldwide: 10 routes →</a></div></nav>
+<nav class="tabs" aria-label="Sections"><div><a href="#now">Now</a><a href="#record">Track record</a><a href="#compare">Last vs new</a><a href="#ledger">Ledger</a><a href="#results" id="navres">Results</a><a href="#pairs-s">Countries</a><a href="#proof">Proof</a><a href="global/" style="color:var(--fc)">Worldwide: 10 routes →</a></div></nav>
 <main id="main">
 <div class="banner" id="banner"></div>
 <div class="easy"><p><b>What this page shows.</b> For each route and each month, the system gave a forecast in advance: a middle number and a range. Later the official number arrived. Green means the real number fell inside the range. Red means it came out higher, violet means lower. Totals per route and month only. Nothing here is about any single person.</p></div>
@@ -98,6 +98,10 @@ code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;c
 </div>
 
 </section>
+
+<section id="compare"><h2>Last time and now</h2>
+<div class="muted" style="margin-bottom:6px">What the last issue expected, what the new one expects, and what really happened. Every number comes from the sealed issues in the ledger below; nothing is changed afterwards.</div>
+<div id="cmp"></div></section>
 
 <section id="ledger"><h2>Ledger: every sealed monthly issue</h2>
 <div class="muted" style="margin-bottom:6px">Each month the forecasts are locked with a SHA-256 fingerprint and published before the real numbers exist. A sealed issue is never changed. When the official number is old enough, it is written next to the forecast, misses included.</div>
@@ -207,6 +211,29 @@ function ledger(){const L=D.ledger||[];if(!L.length){$("led").innerHTML=`<div cl
   <div><div class="muted">Sealed ${esc(s.sealed)} UTC with data to ${s.data_to?ym(s.data_to):"?"}. Seal: <code>${esc(s.root)}</code> (folder <code>live/${s.practice?"practice":"issues"}/${esc(s.month)}</code>, check with <code>python tools/live_issue.py verify</code>)${s.osf?` · Registered on OSF: <a href="${esc(s.osf)}">${esc(s.osf.replace("https://",""))}</a>`:""}</div>
   <div class="scroll"><table><caption class="muted" style="text-align:left;padding:6px 0">Forecasts in this issue</caption><tr><th>Route</th><th>For month</th><th>Ahead</th><th>Forecast</th><th>Range (8 in 10)</th><th>Real number</th><th>Result</th></tr>`
   +s.rows.map(r=>{const st=r[6]==null?"na":r[6]>r[5]?"hi":r[6]<r[3]?"lo":"in";return `<tr><td>${esc(RL(r[0]))}</td><td>${ym(r[2])}</td><td>${r[1]} mo</td><td>${fmt(r[4])}</td><td>${fmt(r[3])} to ${fmt(r[5])}</td><td>${r[6]==null?"waiting":fmt(r[6])}</td><td>${SYM[st]} ${WORD[st]}</td></tr>`;}).join("")+"</table></div></div></details>";}).join("");}
+function compareHTML(L,RL){const SYM={in:"✓",hi:"▲",lo:"▼"},WORD={in:"inside the range",hi:"higher than the range",lo:"lower than the range"};
+ if(!L.length)return `<div class="card">This part starts with the first sealed monthly issue.</div>`;
+ const N=L[0],P=L[1],add=(m,k)=>{let[y,mo]=m.split("-").map(Number);mo+=k;while(mo>12){mo-=12;y++}return y+"-"+String(mo).padStart(2,"0")};
+ const nm=s=>ym(s.month)+(s.practice?" (practice)":""),rng=r=>`${fmt(r[3])} to ${fmt(r[5])}`;
+ const chg=(a,b)=>{if(!a)return"–";const c=(b-a)/a,st=c>0.2?"up":c<-0.2?"dn":"eq";return `<span class="pill ${st}">${st==="up"?"▲ higher":st==="dn"?"▼ lower":"● about the same"}</span> ${c>=0?"+":"−"}${Math.abs(Math.round(100*c))}%`;};
+ const routes=[...new Set(N.rows.map(r=>r[0]))],find=(s,c,f)=>s.rows.find(r=>r[0]===c&&f(r));
+ let h=`<h3>1. Last forecast against the new one (3 months ahead)</h3>`;
+ if(!P)h+=`<div class="card">Only one issue is sealed so far (${nm(N)}). When the next issue (${ym(add(N.month,1))}) is sealed, this table shows both side by side for every route.</div>`;
+ else h+=`<div class="card"><div class="muted">Each issue looks 3 months ahead from its own newest data, so the two forecasts are for different months. The change shows where the outlook moved.</div><div class="scroll"><table><tr><th>Route</th><th>Last issue: ${nm(P)}</th><th>Its range (8 in 10)</th><th>New issue: ${nm(N)}</th><th>Its range (8 in 10)</th><th>Change</th></tr>`
+  +routes.map(c=>{const a=find(P,c,r=>r[1]===3),b=find(N,c,r=>r[1]===3);return `<tr><td>${esc(RL(c))}</td><td>${a?`<b>${fmt(a[4])}</b> for ${ym(a[2])}`:"–"}</td><td>${a?rng(a):"–"}</td><td>${b?`<b>${fmt(b[4])}</b> for ${ym(b[2])}`:"–"}</td><td>${b?rng(b):"–"}</td><td>${a&&b?chg(a[4],b[4]):"–"}</td></tr>`;}).join("")+`</table></div></div>`;
+ const tw=[];N.rows.forEach(b=>{for(const s of L.slice(1)){const a=find(s,b[0],r=>r[2]===b[2]);if(a){tw.push([b,a,s]);break;}}});
+ h+=`<h3 style="margin-top:14px">2. Same month, forecast twice</h3>`;
+ h+=tw.length?`<div class="card"><div class="muted">Months that an earlier issue and the new issue both forecast. A closer forecast uses newer data, so it may move.</div><div class="scroll"><table><tr><th>Route</th><th>For month</th><th>Earlier forecast</th><th>From issue</th><th>New forecast</th><th>Change</th></tr>`
+  +tw.map(([b,a,s])=>`<tr><td>${esc(RL(b[0]))}</td><td>${ym(b[2])}</td><td><b>${fmt(a[4])}</b> (${rng(a)}), ${a[1]} mo ahead</td><td>${nm(s)}</td><td><b>${fmt(b[4])}</b> (${rng(b)}), ${b[1]} mo ahead</td><td>${chg(a[4],b[4])}</td></tr>`).join("")+`</table></div></div>`
+  :`<div class="card">No month has been forecast by two issues yet. The first ones appear with the third monthly issue (a month forecast 3 months ahead is forecast again 1 month ahead, two issues later).</div>`;
+ const ch=[];L.forEach(s=>s.rows.forEach(r=>{if(r[6]!=null)ch.push([r,s]);}));ch.sort((x,y)=>y[0][2].localeCompare(x[0][2])||x[0][0].localeCompare(y[0][0])||x[0][1]-y[0][1]);
+ h+=`<h3 style="margin-top:14px">3. What happened</h3>`;
+ if(!ch.length){const first=L.flatMap(s=>s.rows.map(r=>r[2])).sort()[0];h+=`<div class="card">No sealed forecast is old enough to be checked yet. A forecast for a month is checked with official data fetched three months after that month, so early numbers that are later corrected cannot flatter the result. The first real numbers arrive in ${ym(add(first,3))}.</div>`;}
+ else{const ins=ch.filter(([r])=>r[6]>=r[3]&&r[6]<=r[5]).length,show=ch.slice(0,60);
+  h+=`<div class="card"><div class="muted"><b>${ins} of ${ch.length}</b> checked forecasts fell inside their 8-in-10 range (aim: 8 in 10). Newest months first${ch.length>show.length?`; the ${show.length} newest are shown, the rest are in the ledger`:""}. Misses are shown as clearly as hits.</div><div class="scroll"><table><tr><th>Route</th><th>Month</th><th>From issue</th><th>Ahead</th><th>Forecast</th><th>Range (8 in 10)</th><th>Real number</th><th>Forecast off by</th><th>Result</th></tr>`
+  +show.map(([r,s])=>{const st=r[6]>r[5]?"hi":r[6]<r[3]?"lo":"in",off=r[6]?Math.round(100*(r[4]-r[6])/r[6]):null;return `<tr><td>${esc(RL(r[0]))}</td><td>${ym(r[2])}</td><td>${nm(s)}</td><td>${r[1]} mo</td><td>${fmt(r[4])}</td><td>${rng(r)}</td><td><b>${fmt(r[6])}</b></td><td>${off==null?"–":(off>=0?"+":"−")+Math.abs(off)+"%"}</td><td><span class="pill ${st==="in"?"yes":st==="hi"?"up":"dn"}">${SYM[st]} ${WORD[st]}</span></td></tr>`;}).join("")+`</table></div></div>`;}
+ return h;}
+function compare(){const el=$("cmp");if(el)el.innerHTML=compareHTML(D.ledger||[],RL);}
 function results(){const R=D.results;if(!R){$("res").innerHTML=`<div class="card">The registered test on the locked years has not been published on this page yet.${D.osf_url?` The plan is registered here: <a href="${esc(D.osf_url)}">${esc(D.osf_url)}</a>.`:""}</div>`;return;}
  const sk=x=>x==null?"–":`<span class="${x>0?"up":"dn"}">${x>0?"▲":"▼"}</span> ${Math.abs(Math.round(100*x))}% ${x>0?"better":"worse"}`;
  $("res").innerHTML=`<div class="card"><div class="muted">Each question was written down and registered before the locked years were opened${D.osf_url?` (<a href="${esc(D.osf_url)}">${esc(D.osf_url.replace("https://",""))}</a>${D.doi?`, DOI ${esc(D.doi)}`:""})`:""}. All 12 tests are corrected together. A "not supported" answer is still a result: it shows what the system cannot do.${D.report_url?` <a href="${esc(D.report_url)}">Read the full report (PDF)</a>.`:""}${D.results_osf?` Every file of the test (full run, reports, raw data, checks) is registered on OSF: <a href="${esc(D.results_osf)}">${esc(D.results_osf.replace("https://",""))}</a>${D.results_doi?`, DOI ${esc(D.results_doi)}`:""}.`:""}</div>
@@ -228,5 +255,5 @@ function all(){chart();}
 $("route").onchange=()=>{hz();all();};$("hz").onchange=all;$("q").oninput=pairs;
 function view(x){document.body.classList.toggle("exp",x);$("bExp").classList.toggle("on",x);$("bEasy").classList.toggle("on",!x);$("bExp").setAttribute("aria-pressed",x);$("bEasy").setAttribute("aria-pressed",!x);all();}
 $("bEasy").onclick=()=>view(false);$("bExp").onclick=()=>view(true);
-banner();tiles();fill();now();board();ledger();results();pairs();proof();foot();all();tabs();
+banner();tiles();fill();now();board();compare();ledger();results();pairs();proof();foot();all();tabs();
 </script></body></html>

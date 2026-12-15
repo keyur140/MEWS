@@ -107,6 +107,15 @@ year (inside the range, higher, lower), a scoreboard for all routes, the latest 
 the fingerprints it was built from. Until the registered test is done it shows the practice years 2014 to
 2018 only and says so in a banner; the builder stops if an exploratory run ever contains a locked outcome.
 
+From the first sealed issue the page also has a **Ledger** (every issue with its seal, its OSF registration and
+its forecasts, the newest one marked) and **Last time and now**: (1) the last issue's 3-month forecast next to the
+new one for every route, (2) months that an earlier issue and the new issue both forecast, side by side, and
+(3) every checked forecast next to the real number, with how far off it was and whether the real number fell inside
+the range. These tables are drawn only from the sealed files and the checked scores; they are descriptive and are
+not part of any registered test. The worldwide page (`site/global/`) has the same part for the main model, and
+each monthly report (`tools/issue_report.py`) carries the same comparison. Page address:
+https://keyur140.github.io/MEWS/ (worldwide routes: https://keyur140.github.io/MEWS/global/).
+
 ## Safety rules for the live stage
 
 - Monthly totals per route or country pair only. Never individuals, never places where people are.

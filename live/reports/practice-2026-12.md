@@ -20,6 +20,10 @@
 - **US southwest border**, February 2027 (3 months after its newest data month, Nov 2026): about **8,655** people, 8-in-10 range 3,611 to 15,367.
 - Early-warning list: **7** of 142 origin-to-destination pairs flagged as a possible surge (above that pair's own surge line) in the next 6 to 24 months.
 
+## Last time and now
+
+This is the first sealed issue, so there is no earlier issue to compare with yet. From the next issue this part shows the last forecast next to the new one, and each earlier forecast next to the real number.
+
 ## Months left out because they were not complete yet
 
 The rule of complete months (chosen by the author before the first counted issue): a route's newest month is left out while it is still in progress, or while it shows 0 after 12 months above 0 (not reported yet). That route's forecasts then start from its newest complete month.

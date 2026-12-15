@@ -62,6 +62,70 @@ def pair_name(o: str, d: str) -> str:
     return f"{ORIGINS.get(o, o)} to {DESTS.get(d, d)}"
 
 
+def comparison(folder: Path, fc: pd.DataFrame) -> list[str]:
+    """Last issue against this one, and what happened to earlier forecasts (from the sealed files and the checked scores)."""
+    live = folder.parent.parent
+    earlier = sorted((d for k in ("issues", "practice") for d in ((live / k).iterdir() if (live / k).exists() else [])
+                      if d.is_dir() and (d / "SHA256SUMS").exists() and d.name < folder.name), key=lambda d: d.name)
+    L = ["", "## Last time and now", ""]
+    if not earlier:
+        return L + ["This is the first sealed issue, so there is no earlier issue to compare with yet. From the next issue "
+                    "this part shows the last forecast next to the new one, and each earlier forecast next to the real number."]
+    prev = earlier[-1]
+    pf = pd.read_csv(prev / "forecasts.csv", parse_dates=["origin", "target_month"])
+    a, b = pf[pf["h"] == 3].set_index("corridor"), fc[fc["h"] == 3].set_index("corridor")
+    pname = f"{prev.name}{' (practice)' if prev.parent.name == 'practice' else ''}"
+    L += [f"**Last forecast against the new one, 3 months ahead.** Each issue looks 3 months ahead from its own newest data, "
+          "so the two forecasts are for different months; the change shows where the outlook moved.", "",
+          f"| Route | Last issue ({pname}) | Its 8-in-10 range | This issue ({folder.name}) | Its 8-in-10 range | Change |", "|---|---|---|---|---|---|"]
+    for c in [c for c in ROUTES if c in b.index]:
+        y = b.loc[c]
+        if c in a.index:
+            x = a.loc[c]
+            ch = (y["q0.5"] - x["q0.5"]) / x["q0.5"] if x["q0.5"] else float("nan")
+            word = "" if ch != ch else ("higher" if ch > 0.2 else "lower" if ch < -0.2 else "about the same")
+            L.append(f"| {ROUTES[c]} | **{n0(x['q0.5'])}** for {x['target_month']:%b %Y} | {n0(x['q0.1'])} to {n0(x['q0.9'])} | "
+                     f"**{n0(y['q0.5'])}** for {y['target_month']:%b %Y} | {n0(y['q0.1'])} to {n0(y['q0.9'])} | "
+                     f"{'' if ch != ch else f'{word} ({ch:+.0%})'} |")
+        else:
+            L.append(f"| {ROUTES[c]} | no forecast | | **{n0(y['q0.5'])}** for {y['target_month']:%b %Y} | {n0(y['q0.1'])} to {n0(y['q0.9'])} | |")
+    twice = []
+    for _, y in fc.sort_values(["corridor", "h"]).iterrows():
+        for d in reversed(earlier):
+            ef = pd.read_csv(d / "forecasts.csv", parse_dates=["origin", "target_month"])
+            m = ef[(ef["corridor"] == y["corridor"]) & (ef["target_month"] == y["target_month"])]
+            if len(m):
+                twice.append((y, m.iloc[0], d))
+                break
+    if twice:
+        L += ["", "**Same month, forecast twice.** Months that an earlier issue and this issue both forecast.", "",
+              "| Route | For month | Earlier forecast | From issue | New forecast | Change |", "|---|---|---|---|---|---|"]
+        for y, x, d in twice:
+            ch = (y["q0.5"] - x["q0.5"]) / x["q0.5"] if x["q0.5"] else float("nan")
+            L.append(f"| {ROUTES.get(y['corridor'], y['corridor'])} | {y['target_month']:%b %Y} | **{n0(x['q0.5'])}** "
+                     f"({n0(x['q0.1'])} to {n0(x['q0.9'])}), {int(x['h'])} mo ahead | {d.name} | **{n0(y['q0.5'])}** "
+                     f"({n0(y['q0.1'])} to {n0(y['q0.9'])}), {int(y['h'])} mo ahead | {'' if ch != ch else f'{ch:+.0%}'} |")
+    sc = [pd.read_csv(f, parse_dates=["target_month"]) for d in earlier
+          for f in [live / "scores" / f"scores_{d.parent.name}_{d.name}.csv"] if f.exists()]
+    sc = pd.concat(sc, ignore_index=True) if sc else pd.DataFrame()
+    L += ["", "**What happened to earlier forecasts.**", ""]
+    if sc.empty:
+        return L + ["No earlier forecast is old enough to be checked yet (a forecast for a month is checked with official data "
+                    "fetched three months after that month)."]
+    sc = sc.sort_values(["target_month", "corridor", "h"], ascending=[False, True, True])
+    L += [f"{int(sc['inside80'].sum())} of {len(sc)} checked forecasts fell inside their 8-in-10 range (aim: 8 in 10). Newest "
+          f"months first{'; the 40 newest are shown' if len(sc) > 40 else ''}. Misses are shown as clearly as hits.", "",
+          "| Route | Month | From issue | Ahead | Forecast | 8-in-10 range | Real number | Forecast off by | Simple guess off by | Result |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for _, r in sc.head(40).iterrows():
+        res = "inside the range" if r["inside80"] else ("**higher than the range**" if r["y"] > r["q0.9"] else "**lower than the range**")
+        be = r["abs_err_benchmark"]
+        L.append(f"| {ROUTES.get(r['corridor'], r['corridor'])} | {r['target_month']:%b %Y} | {r['issue']}{' (practice)' if r['practice'] else ''} | "
+                 f"{int(r['h'])} mo | {n0(r['q0.5'])} | {n0(r['q0.1'])} to {n0(r['q0.9'])} | **{n0(r['y'])}** | {n0(r['abs_err'])} | "
+                 f"{'n/a' if be != be else n0(be)} | {res} |")
+    return L
+
+
 def markdown(folder: Path, d: dict) -> str:
     tag, practice = tag_of(folder)
     man, fc, ew, od = d["man"], d["fc"], d["ew"], d["od"]
@@ -90,6 +154,7 @@ def markdown(folder: Path, d: dict) -> str:
         fl = ew[ew["flag"].astype(str).str.lower() == "true"]
         L.append(f"- Early-warning list: **{fl['corridor'].nunique()}** of {ew['corridor'].nunique()} origin-to-destination pairs "
                  "flagged as a possible surge (above that pair's own surge line) in the next 6 to 24 months.")
+    L += comparison(folder, fc)
     lo = man.get("months_left_out") or []
     if lo:
         L += ["", "## Months left out because they were not complete yet", "",

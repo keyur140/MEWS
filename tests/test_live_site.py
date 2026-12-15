@@ -177,3 +177,42 @@ def test_ledger_shows_the_osf_link_of_an_issue_and_refresh_changes_nothing_else(
     after = json.loads((site / "data/site_data.json").read_text())
     assert {k for k in before if before[k] != after[k]} <= {"ledger", "built_utc"}
     assert dec["osf"] in (site / "index.html").read_text()
+
+
+def test_page_has_the_last_time_and_now_part():
+    """The comparison part (last issue against the new one, same month twice, what happened) is drawn from the ledger only."""
+    root = Path(__file__).resolve().parent.parent
+    for f in (root / "tools/site_template.html", root / "site/index.html"):
+        t = f.read_text()
+        assert '<section id="compare">' in t and 'href="#compare"' in t and "function compare()" in t
+        assert "compare();ledger();" in t
+
+
+def test_issue_report_compares_with_the_last_issue_and_shows_what_happened(tmp_path):
+    """The monthly report: last forecast next to the new one, a month forecast twice, and checked forecasts with misses."""
+    import issue_report
+    live = tmp_path / "live"
+
+    def issue(kind, name, origin, mid):
+        d = live / kind / name
+        d.mkdir(parents=True)
+        (d / "SHA256SUMS").write_text("x")
+        o = pd.Timestamp(origin)
+        pd.DataFrame([{"corridor": "UK_CHANNEL", "origin": o, "h": h, "target_month": o + pd.DateOffset(months=h),
+                       "q0.1": mid * 0.5, "q0.5": mid, "q0.9": mid * 2} for h in (1, 3)]).to_csv(d / "forecasts.csv", index=False)
+        return d
+
+    issue("practice", "2026-12", "2026-11-01", 1000)
+    issue("issues", "2027-01", "2026-12-01", 1100)
+    new = issue("issues", "2027-02", "2027-01-01", 1500)
+    (live / "scores").mkdir()
+    pd.DataFrame([{"issue": "2026-12", "practice": True, "corridor": "UK_CHANNEL", "h": 1, "target_month": "2026-12-01", "y": 2500.0,
+                   "q0.1": 500.0, "q0.5": 1000.0, "q0.9": 2000.0, "inside80": False, "abs_err": 1500.0,
+                   "abs_err_benchmark": 300.0}]).to_csv(live / "scores" / "scores_practice_2026-12.csv", index=False)
+    fc = pd.read_csv(new / "forecasts.csv", parse_dates=["origin", "target_month"])
+    text = "\n".join(issue_report.comparison(new, fc))
+    assert "Last issue (2027-01)" in text and "**1,100** for Mar 2027" in text and "**1,500** for Apr 2027" in text and "higher (+36%)" in text
+    assert "Same month, forecast twice" in text and "| Feb 2027 | **1,000**" in text and "| 2026-12 |" in text   # Dec h=3 and Feb h=1
+    assert "0 of 1 checked forecasts" in text and "**higher than the range**" in text and "| 1,500 | 300 |" in text
+    first = "\n".join(issue_report.comparison(live / "practice" / "2026-12", fc))
+    assert "first sealed issue" in first
