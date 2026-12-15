@@ -10,6 +10,7 @@
   python global/live_global.py verify
   python global/live_global.py score --targets TARGETS.csv --fetched YYYY-MM-DD
   python global/live_global.py ledger
+  python global/live_global.py ready                  (exit 0 only if study 2 is registered and the code matches)
   python global/live_global.py test [--interim]      (the registered G1-G5 analysis of the scored issues)
 
 A sealed issue (live/global/issues/YYYY-MM/) is never made again or changed. A practice issue
@@ -238,6 +239,7 @@ def main() -> int:
     sub.add_parser("verify")
     s = sub.add_parser("score"); s.add_argument("--targets", type=Path, required=True); s.add_argument("--fetched", required=True)
     sub.add_parser("ledger")
+    sub.add_parser("ready")
     tt = sub.add_parser("test"); tt.add_argument("--interim", action="store_true")
     args = ap.parse_args()
     if args.cmd == "fingerprint":
@@ -252,6 +254,13 @@ def main() -> int:
         score(pd.read_csv(args.targets, parse_dates=["month"]), args.fetched)
     elif args.cmd == "ledger":
         print(ledger().to_string(index=False))
+    elif args.cmd == "ready":
+        try:
+            lk = guard_registered()
+        except SystemExit as e:
+            print(e)
+            return 1
+        print(f"ready: registered at {lk['osf_url']}, code matches")
     elif args.cmd == "test":
         r = registered_test(interim=args.interim)
         print(json.dumps({k: v for k, v in r.items() if k != "tests"}, indent=1))
