@@ -1,0 +1,38 @@
+{
+  "report": "MEWS registered results, easy-language report",
+  "practice_layout_test": false,
+  "authors": {
+    "name": "KEYUR SHAILESHKUMAR PATEL",
+    "orcid": "https://orcid.org/0009-0008-5261-043X",
+    "affiliations": [
+      "MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK",
+      "KP26 Research Lab, London, UK"
+    ],
+    "note": "Conducted independently; not an official Brunel University London project.",
+    "ai_use": "The research questions, hypotheses and design choices are the author's. The code and draft documents were written with help from an AI assistant (Claude, by Anthropic) under the author's direction and checked by the author. Separately, the system tests two local open AI models (Qwen2.5 7B and Llama 3.1 8B) as one of its components (hypothesis H5)."
+  },
+  "made_utc": "2026-12-15T02:21:49.677773+00:00",
+  "run_id": "20261215T004757Z_confirmatory",
+  "osf": "https://osf.io/24w5n",
+  "doi": "10.17605/OSF.IO/24W5N",
+  "script_sha256": "204daac011effaaff76a4d6480c3182867819dc6f018c74078b0b53176667939",
+  "python": "3.13.18",
+  "files": {
+    "MEWS_registered_results_report.pdf": "434930784a1700de1accda1b4cfd090c5a8553a12cfda0154b57222985774efc",
+    "reality_check.csv": "f932d8e4f2143cdffecd2aa2b220894b14707e380d1f7a072087d933c816f350",
+    "reality_check_all_horizons.csv": "a3ba3966eaeddc216efff59c8d686c3c56143222e7a02894dba4e1bfb93501b3",
+    "all_benchmarks_pooled.csv": "e888e78a85094a6c0ce8614d953003fe419d2140e2c5d3453d1fbd7f5ec10577",
+    "figures/all_benchmarks.png": "d400aec2f47292a04289bf6957d6bc91661e656c4f62e5884f87307bd8c66f31",
+    "figures/deaths_vs_crossings.png": "c13e5a357cff954d32469337b7421f1acaccb8a962e5868b1b8e330a0f13f9b2",
+    "figures/early_warning_scores.png": "a85a78daf8eb554b73ff1630e3721689adf1d68055fc2720fdd1a6566966f926",
+    "figures/range_coverage_by_distance.png": "7400b284d81d77974002866f9466983dd0b4d79949f09d2d5f51e5d28fc24667",
+    "figures/route_CENTRAL_MED.png": "c3993455ac445a36313f83687326f92646ffa4c695f2248ec22d109213d5e275",
+    "figures/route_EASTERN_MED.png": "6ce0633a53d8fda273c9507c34fb964950f6e00762b397cf79104ef9c924e891",
+    "figures/route_UK_CHANNEL.png": "8071f7fa5452513732ac12184e13bb24f2ff3503a856ff5bf15fe4b559a7e315",
+    "figures/route_US_SOUTHWEST.png": "6b72ced350c1e4e8f540c1e308cb09903a77a6ea1030aa6a5278a078660a5cde",
+    "figures/route_WESTERN_BALKANS.png": "e462a948d5e317b7003650431ad2d8633fe0ad2cddd660df37d7f492aa4e15cf",
+    "figures/route_WESTERN_MED.png": "1bc2d315d6d5fc7d8984daf7663000e0f4e150fe70c14b2af15e28f9cc90d960",
+    "figures/skill.png": "acbd7251e24ddbce9c73cccaae01b32ea72320e4fa648e550b42741c3c5b953a",
+    "figures/twelve_tests.png": "bc04a60ba132101e2c1b5ba75854e6b79ed59ec226e90676292ac2ecf4ff3f96"
+  }
+}

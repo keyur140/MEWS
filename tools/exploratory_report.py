@@ -176,12 +176,15 @@ def fig_route(bt: pd.DataFrame, c: str, model: str, h: int, events: list, out: P
                     label="model's 80% range")
     ax.plot(g.target_month, g["q0.5"], color="#2171b5", lw=1.4, label=f"model's best guess ({h} months ahead)")
     ax.plot(g.target_month, g["y"], color="#d94801", lw=1.6, marker="o", ms=2.2, label="what really happened")
-    for ev in events:
+    placed: list[pd.Timestamp] = []
+    for ev in sorted(events, key=lambda e: str(e["date"])):
         t = pd.Timestamp(ev["date"])
         if c in ev.get("corridors", []) and g.target_month.min() <= t < LOCK_START:
             ax.axvline(t, color="#555", ls=":", lw=1)
-            ax.text(t, ax.get_ylim()[1] * 0.95, " " + EVENT_NAMES.get(ev["id"], ev["id"]), fontsize=6.5,
+            near = sum(abs((t - q).days) < 400 for q in placed)  # labels of close events go one line lower
+            ax.text(t, ax.get_ylim()[1] * (0.95 - 0.11 * near), " " + EVENT_NAMES.get(ev["id"], ev["id"]), fontsize=6.5,
                     va="top", color="#333")
+            placed.append(t)
     ax.set_title(ROUTE_NAMES.get(c, c), fontsize=9, loc="left")
     ax.set_ylabel("people per month", fontsize=7.5)
     ax.tick_params(labelsize=7)

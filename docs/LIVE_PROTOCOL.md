@@ -17,9 +17,9 @@
 | Step | What | Status |
 |---|---|---|
 | 1 | Build and practise on 2014 to 2018 only (2019 onward locked) | done |
-| 2 | Register the study plan on OSF | the author's next step |
-| 3 | Registered test: one run on the locked years 2019 onward | after step 2 |
-| 4 | Live stage: sealed monthly issues and the public track record | starts the month after step 3 |
+| 2 | Register the study plan on OSF | done: https://osf.io/24w5n, 14 Dec 2026 |
+| 3 | Registered test: one run on the locked years 2019 onward | done: run `20261215T004757Z_confirmatory`, 15 Dec 2026 |
+| 4 | Live stage: sealed monthly issues and the public track record | counted issues from January 2027, the month after step 3; one practice issue in December 2026 (never counted) |
 
 The live stage is **descriptive**. It is not one of the 12 registered tests and cannot change them. It is
 described in the preregistration (section 5.10) so that doing it is not a deviation.
@@ -34,8 +34,38 @@ snapshot and writes `live/issues/YYYY-MM/`:
 | `forecasts.csv` | every route, 1, 3, 6, 12 and 24 months ahead: middle forecast and ranges |
 | `forecasts_country_pairs.csv` | asylum applications by origin and destination country, 6, 12 and 24 months ahead |
 | `early_warning.csv` | which country pairs are flagged as a possible surge |
-| `issue_manifest.json` | issue month, run, code fingerprint, data fingerprint, newest data month |
+| `issue_manifest.json` | issue month, run, code fingerprint, data fingerprint, newest data month of each route, the months left out as not complete yet |
 | `SHA256SUMS`, `ISSUE_ROOT.txt` | the seal: SHA-256 of every file, and one fingerprint of the whole issue |
+
+Next to the sealed folder, outside the seal: `ISSUE_ROOT.txt.ots` (OpenTimestamps proof of the seal),
+`YYYY-MM_osf_registration.json` (its OSF registration) and the plain-language report `live/reports/live-YYYY-MM.md`
+and `.pdf` (`tools/issue_report.py`). A practice issue (`live/practice/YYYY-MM/`, tag `practice-YYYY-MM`) is allowed
+only in the month of the registered test; it rehearses the whole routine and is never counted.
+
+### Complete months only (the author's rule, 15 December 2026, issue 30)
+
+> **In easy words:** on the day of the monthly download the newest month of a route can be unfinished: the UK
+> publishes day by day, so the current month is only partly counted, and a country can show a month as 0 before it
+> has reported. Forecasts made from such a month would be far too low. So a month that is not complete yet is left
+> out, and that route's forecasts start from its newest complete month.
+
+Before the registered code reads the data, `tools/live_issue.py` leaves out a route's newest month when
+
+1. the route's numbers are sums of daily rows (UK small boats) and the daily file does not reach the last day of
+   that month (a month in progress, or a file that stops before the month's end); or
+2. the newest month (or a run of newest months) is exactly 0 while each of the 12 months before it is above 0
+   (a month not reported yet; in the download of 15 December 2026, Frontex showed the Western Mediterranean route's
+   October 2026 as 0 before Spain had reported).
+
+Nothing else is changed: a zero with another zero among the 12 months before it is kept as published, and so is
+any month that is not among a route's newest. Every left-out month is listed in `issue_manifest.json`
+(`months_left_out`, with the number as published and the reason), in the issue report and on the page. The same
+rule is applied to the numbers used for checking (below), so a forecast is never checked against a month that is
+not complete; it is checked at a later run instead. The registered code and its fingerprint are unchanged.
+
+The rule was chosen by the author on 15 December 2026, after the December rehearsal showed both problems and before
+the first counted issue (January 2027); it is listed in `docs/deviations.md`. Checked on the frozen snapshot of the
+registered test, it would have left out exactly one month: UK October 2026, whose file stops on 30 October (issue 29).
 
 The command refuses to run when: the study is not registered, the registered test has not been run, the
 code is not the registered code, the newest data are more than 6 months old, or the month is already
@@ -44,11 +74,15 @@ sealed. **A sealed issue is never made again or changed.**
 ## Publishing the seal (before the month ends)
 
 1. Commit `live/issues/YYYY-MM/` to the public GitHub repository (the commit time is public).
-2. Optional and recommended: time-stamp the seal with OpenTimestamps
-   (`pip install opentimestamps-client`, then `ots stamp live/issues/YYYY-MM/ISSUE_ROOT.txt`), and upload the
-   folder to the OSF project.
-3. Rebuild the page: `python tools/build_site.py --out site RUN_DIR ...` and publish `site/` with GitHub Pages
-   (workflow `.github/workflows/pages.yml`).
+2. Time-stamp the seal with OpenTimestamps (`ots stamp live/issues/YYYY-MM/ISSUE_ROOT.txt`).
+3. Keep a copy as the GitHub release `live-YYYY-MM` (zip of the folder, its SHA-256, `ISSUE_ROOT.txt` and the report).
+4. Register the folder on OSF as its own public registration (`python tools/osf_register_issue.py live/issues/YYYY-MM`;
+   OSF no longer creates projects). The tool first asks OSF whether the same issue is already registered, so an issue
+   is never registered twice.
+5. Rebuild the page: `python tools/build_site.py --out site RUN_DIR --results-run results/confirmatory_20261215
+   --now-issue live/issues/YYYY-MM ...` and publish `site/` with GitHub Pages.
+
+The monthly workflow does all five by itself (below).
 
 ## Checking the forecasts (vintage rule)
 
@@ -60,6 +94,7 @@ sealed. **A sealed issue is never made again or changed.**
 
 - A forecast for month T is checked only with data fetched on or after the first day of T + 3 months.
 - Every seal is re-checked first; a changed issue is not scored.
+- A month that is not complete yet (rule above) is not used; the forecast is checked at a later run.
 - The first valid check of a forecast is kept and never replaced.
 - Results go to `live/scores/` and the summary to `live/LIVE_RESULTS.md`: forecasts checked, share inside
   the 8-in-10 range, and error compared with the simple benchmark (the same month one year earlier).
@@ -87,12 +122,20 @@ the fingerprints it was built from. Until the registered test is done it shows t
 > retry on the 20th) it downloads new data, seals the month's forecasts, checks older forecasts that are old
 > enough, rebuilds the public page and commits the record. You get an email if anything fails.
 
-The workflow is `.github/workflows/live-monthly.yml`. It is already in the repository, and it is safe to
-leave switched on: its first step asks `python tools/live_issue.py ready`, which says no until (1)
-`config/prereg_lock.yaml` holds the OSF registration link, (2) the registered test has been run and its run id
-is written there as `confirmatory_run`, and (3) the code is the registered code. Until all three are true the
-workflow stops without downloading or forecasting anything, so no forecast for the locked years can be made
-by accident.
+The workflow is `.github/workflows/live-monthly.yml`. It restores every issue kept as a release (so no month is
+ever made twice, even if a commit failed), re-checks every seal, and asks `python tools/live_issue.py plan --month
+YYYY-MM` what to do: nothing until (1) `config/prereg_lock.yaml` holds the OSF registration link, (2) the
+registered test has been run and its run id is written there as `confirmatory_run`, and (3) the code is the
+registered code; then a practice issue in the month of the registered test (December 2026) and a counted issue in
+every month from the next one (January 2027). It then fetches fresh data, seals, time-stamps, writes the report,
+keeps the release, registers the issue on OSF, checks old-enough forecasts, rebuilds the page and commits the
+public record. No forecast for the locked years can be made by accident.
+
+**OSF registration needs one repository secret.** Settings, Secrets and variables, Actions, New repository
+secret: name `OSF_TOKEN`, value a personal access token from https://osf.io/settings/tokens with the scopes
+`osf.full_read` and `osf.full_write`. Without it, a counted issue is still sealed, released and committed, and
+the run fails at the end so you get an email and can register it by hand before the month ends; a practice
+issue only gets a warning.
 
 The local AI step is not part of the live routine: it only re-orders the early-warning list and its models do
 not fit a free runner. Live issues keep the order of the boosting step and say so.

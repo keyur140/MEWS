@@ -107,6 +107,59 @@ def ladder_table(run: Path) -> str:
     return "\n".join(out)
 
 
+def pfmt(p) -> str:
+    return "n/a" if p is None else ("< 0.001" if p < 0.001 else f"{p:.3f}")
+
+
+def verdict_detail(h: str, v: dict, tests: dict) -> str:
+    """Short, specific detail for one registered question, read from its tests (never the bare smallest p)."""
+    T = {k.split("_", 1)[1]: t for k, t in tests.items() if k.startswith(h + "_")}
+    if "significant_corridors" in v:
+        no = [k.replace("_", " ").title() for k, t in T.items() if not t.get("reject")]
+        return f"{v['significant_corridors']} of {v['of']} routes significant" + (f"; not significant: {', '.join(no)}" if no else "")
+    if h == "H2" and "POOLED" in T:
+        rc = T["POOLED"].get("rel_change") or 0.0
+        return f"shared model {abs(round(100 * rc))}% {'worse' if rc > 0 else 'better'} on surge months; corrected p {pfmt(T['POOLED'].get('p_holm'))}"
+    if h == "H3" and {"SEA", "LAND"} <= set(T):
+        return (f"sea routes: no gain, corrected p {pfmt(T['SEA'].get('p_holm'))}; land routes: no change as predicted, "
+                f"corrected p {pfmt(T['LAND'].get('p_holm'))}; both parts needed")
+    if h == "H4" and "elasticity" in T.get("ELASTICITY", {}):
+        t = T["ELASTICITY"]; ci = t.get("ci95") or [float("nan")] * 2
+        return f"elasticity {t['elasticity']:.2f}, 95% CI {ci[0]:.2f} to {ci[1]:.2f}; corrected p {pfmt(t.get('p_holm'))}"
+    if h == "H5":
+        return "; ".join(f"{k.title()}: NDCG@25 gain {t.get('ndcg_gain', float('nan')):+.3f}, corrected p {pfmt(t.get('p_holm'))}"
+                         for k, t in T.items())
+    ps = [t.get("p_holm") for t in T.values() if t.get("p_holm") is not None]
+    return f"smallest corrected p {pfmt(min(ps))}" if ps else "not testable"
+
+
+def easy_words(run: Path, ht: dict, h_main: int = 3) -> list[str]:
+    """A few plain sentences, every number computed from the run files."""
+    s = pd.read_csv(run / "tables" / "scores_summary.csv")
+    e = s[(s["model"] == "ensemble") & (s["h"] == h_main)]
+    better = e[e["skill_vs_naive"] > 0]
+    v = ht["verdicts"]
+    cov = float((e["cov80"] * e["n"]).sum() / e["n"].sum())
+    out = ["**In easy words:**", "",
+           f"- {h_main} months ahead, the main model's error was smaller than the simple 'same month last year' guess on "
+           f"{len(better)} of {len(e)} routes, by {round(100 * better['skill_vs_naive'].min())}% to "
+           f"{round(100 * better['skill_vs_naive'].max())}%"
+           + (f"; on {v['H1']['significant_corridors']} of them the evidence was strong enough to count (H1 needed 4)." if "H1" in v else "."),
+           f"- Its 8-in-10 ranges held the real number {round(100 * cov)}% of the time (the aim is 80%)."]
+    t4 = ht["tests"].get("H4_ELASTICITY", {})
+    if "elasticity" in t4:
+        ci = t4.get("ci95") or [float("nan")] * 2
+        out.append(f"- Months with 10% more crossings had about {10 * t4['elasticity']:.1f}% more recorded dead and missing "
+                   f"(range {10 * ci[0]:.1f}% to {10 * ci[1]:.1f}%): a link in recorded data, not proof of cause (H4).")
+    no = {"H2": "one model trained on all routes together was not better at spotting surge months than one model per route",
+          "H3": "sea-weather data did not improve 1-month forecasts on sea routes",
+          "H5": "neither local AI model improved the early-warning list"}
+    nos = [f"{txt} ({h})" for h, txt in no.items() if h in v and not v[h]["supported"]]
+    if nos:
+        out.append("- Not supported: " + "; ".join(nos) + ". These are results too: they say what the system cannot do.")
+    return out
+
+
 def confirmatory_block(run: Path, osf: str) -> str:
     man = json.loads((run / "manifest.json").read_text())
     ht = json.loads((run / "tables" / "hypothesis_tests.json").read_text())
@@ -116,19 +169,23 @@ def confirmatory_block(run: Path, osf: str) -> str:
     sup = [h for h, v in ht["verdicts"].items() if v["supported"]]
     no = [h for h, v in ht["verdicts"].items() if not v["supported"]]
     L = [f"> **Registered result** (preregistered on OSF: {osf}; run `{man['run_id']}`; forecasts for target months from 2019-01 "
-         f"onward, never seen while the system was built). Verification: {ver['n_run']} checks run, {ver['n_failed']} failed, "
-         f"{ver['n_skipped']} skipped. Supported: {', '.join(sup) or 'none'}. Not supported: {', '.join(no) or 'none'}.", "",
+         f"onward, never seen while the system was built). Verification: {ver['n_checks']} checks, {ver['n_run'] - ver['n_failed']} passed, "
+         f"{ver['n_failed']} failed, {ver['n_skipped']} not applicable. Supported: {', '.join(sup) or 'none'}. "
+         f"Not supported: {', '.join(no) or 'none'}.", "",
+         *easy_words(run, ht), "",
          "**The five registered questions** (12 tests, Holm-corrected together at 5%):", "",
          "| | Question | Registered result |", "|---|---|---|"]
     for h, v in ht["verdicts"].items():
-        ps = [t.get("p_holm") for kk, t in ht["tests"].items() if kk.startswith(h + "_") and t.get("p_holm") is not None]
-        extra = f"{v['significant_corridors']} of {v['of']} routes significant" if "significant_corridors" in v else (f"smallest corrected p = {min(ps):.3f}" if ps else "not testable")
+        extra = verdict_detail(h, v, ht["tests"])
         L.append(f"| {h} | {HTXT.get(h, v['statement'])} | {'**supported**' if v['supported'] else 'not supported'} ({extra}) |")
     L += ["", "**Main model against the benchmark, by route and distance ahead** (\"better\" = smaller weighted interval score than the same month last year):", "", tab,
           "", "**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better):", "",
           benchmark_table(run), "", "**All 12 registered tests in full:**", "", tests_table(ht), "",
           "**Model ladder for the early-warning list** (which origin-to-destination pairs will surge; 1 is perfect):", "", ladder_table(run), "",
-          f"Every number above is read from the run files by `tools/readme_results.py`; nothing is typed by hand. Full tables: "
+          (f"**Easy-language colour report with graphs and impact:** [results/{run.name}/report/MEWS_registered_results_report.pdf]"
+           f"(results/{run.name}/report/MEWS_registered_results_report.pdf)\n\n"
+           if (run / "report" / "MEWS_registered_results_report.pdf").exists() else "")
+          + f"Every number above is read from the run files by `tools/readme_results.py`; nothing is typed by hand. Full tables: "
           f"[results/{run.name}](results/{run.name}). Practice results on 2014 to 2018 are kept below for comparison."]
     return "\n".join(L)
 
@@ -178,7 +235,8 @@ def block(run: Path, grun: Path | None, guard: Path | None) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("run", type=Path); ap.add_argument("--global-run", type=Path); ap.add_argument("--guard", type=Path)
+    ap.add_argument("run", type=Path, nargs="?", help="practice (exploratory) run; leave out to keep the practice block as it is")
+    ap.add_argument("--global-run", type=Path); ap.add_argument("--guard", type=Path)
     ap.add_argument("--readme", type=Path, default=Path("README.md"))
     ap.add_argument("--confirmatory", type=Path, help="registered (confirmatory) run folder: its block goes above the practice results")
     ap.add_argument("--osf", default="https://osf.io/24w5n")
@@ -192,9 +250,13 @@ def main() -> int:
         else:
             h = s.index("## Results so far")
             s = s[:h] + "## Registered results (confirmatory test, 2019 onward)\n\n" + new + "\n\n" + s[h:]
-    i, j = s.index(A), s.index(B)
-    a.readme.write_text(s[:i + len(A)] + "\n" + block(a.run, a.global_run, a.guard) + "\n" + s[j:], encoding="utf-8")
-    print("README results block rewritten from", a.run.name)
+    if a.run:
+        i, j = s.index(A), s.index(B)
+        s = s[:i + len(A)] + "\n" + block(a.run, a.global_run, a.guard) + "\n" + s[j:]
+        print("README practice block rewritten from", a.run.name)
+    a.readme.write_text(s, encoding="utf-8")
+    if a.confirmatory:
+        print("README registered-results block rewritten from", a.confirmatory.name)
     return 0
 
 

@@ -2,6 +2,42 @@
 
 Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
 
+## Registered results and live routine (2026-12-15), code still 0.2.5
+
+The registered code is unchanged (fingerprint `e4c76cb1...1659`); everything below is in `tools/`, the workflows,
+the documents and the results.
+
+- **Registered test done:** run `20261215T004757Z_confirmatory` on the frozen snapshot with both local AI models
+  (Ollama 0.40.22); 14 integrity checks, 13 passed, 0 failed, 1 not applicable. H1 and H4 supported; H2, H3 and H5
+  not. Results in `results/confirmatory_20261215/` (tables, figures, run reports, `COPIED_FROM_RUN.txt`), a colour
+  easy-language report (`report/MEWS_registered_results_report.pdf`), the README and the live page. The run was
+  started three times because the cloud machine paused twice (issue 26, `docs/deviations.md`).
+- `config/prereg_lock.yaml`: `confirmatory_run` and its output fingerprint.
+- New tools: `tools/collect_results.py` (copies the public files of a run; source-data tables stay in the run zip),
+  `tools/confirmatory_report.py` (colour report), `tools/issue_report.py` (plain-language report of each sealed
+  issue), `tools/osf_register_issue.py` (each sealed issue as its own OSF registration, never twice).
+- Live routine (`.github/workflows/live-monthly.yml`) brought up to the lab's EARLY-ACT routine: restores issues
+  from releases, `tools/live_issue.py plan` (practice issue in December 2026, counted issues from January 2027,
+  issue 27), OpenTimestamps, a release and an OSF registration per issue, a report per issue, scoring on retry days.
+- Sealing check fixed for routes with different newest months (issue 28).
+- Live page: registered results with specific details, the sealed issue under "Now" (`--now-issue`), mobile layout
+  of the answers; six registered routes only until study 2 is registered.
+- 3 new tests (first live month, routes with different newest months, monthly plan); 65 in all with the global tests. Issues 26 to 28 added.
+- Check made after the run (issue 29): the frozen UK file stops on 30 October 2026, so the last UK month had 30
+  of 31 days. `tools/sensitivity_uk_oct2026.py` first reproduces the 12 registered tests exactly, then re-scores
+  with the full month: every test decision and every verdict is the same
+  (`results/confirmatory_20261215/sensitivity_uk_oct2026.md`). Issue 30 (open): incomplete newest months in
+  live downloads, found in the December rehearsal.
+- **Complete months only** (issue 30, the author's rule, chosen 15 December 2026 before the first counted issue): a live
+  issue leaves out a route's newest month while the UK daily file does not reach its last day, or while it shows 0 after
+  12 months above 0 (not reported yet). Listed in each issue (`months_left_out`), its report and the page; the same
+  rule applies to scoring. In `tools/live_issue.py`; registered code unchanged. 2 new tests.
+- **Results registered on OSF:** https://osf.io/qrdeg (DOI 10.17605/OSF.IO/QRDEG), 15 files, each SHA-256 checked
+  on OSF. New `.github/workflows/release-study1-results.yml` copies them to GitHub (the data snapshot to release
+  v0.2.5; every file to the new release `study1-results`), downloading each from OSF and checking its SHA-256.
+  Linked from the README (badge, results note, how to cite), `OSF_REGISTRATION.md`, `CITATION.cff` and the live
+  page (`tools/build_site.py --results-osf/--results-doi`, also used by the monthly routine).
+
 ## 0.2.5 (2026-12-14)
 
 The version prepared for OSF registration. No change to the method, the models or any test.
