@@ -27,7 +27,11 @@ workflows and the documents.
 - **Practice results** on all years, at 1, 3, 6 and 12 months: `global/results/dev_all_years_20261215/` with a
   colour report (`tools/study2_dev_report.py`).
 - `tools/osf_prereg_study2.py` builds the OSF draft from the plan (it never submits).
-- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 74 tests. Issues 31 to 35 added.
+- **Live page of the worldwide routes:** https://keyur140.github.io/MEWS/global/ (`tools/build_site_global.py`, `tools/site_global_template.html`; Easy and
+  Expert views; Now cards with the official numbers and the sealed forecast, track record, ledger, the 12 issues of the
+  test, proof). Built only from the sealed public files, rebuilt and deployed by the monthly routine, linked from the
+  main page. Test added.
+- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 75 tests. Issues 31 to 35 added.
 
 ## Registered results and live routine (2026-12-15), code still 0.2.5
 

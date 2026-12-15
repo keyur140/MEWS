@@ -2,7 +2,8 @@
 
 # Live page and ledger
 
-**Link:** https://keyur140.github.io/MEWS/ (also at the top right of the repository, under "About").
+**Link:** https://keyur140.github.io/MEWS/ (also at the top right of the repository, under "About").  
+**Worldwide routes (study 2):** https://keyur140.github.io/MEWS/global/ (also the last tab of the main page).
 
 > **In easy words:** once a month MEWS makes its forecasts, locks them with a fingerprint and publishes them **before** the real numbers exist. When the official number comes out, the page shows the forecast next to it: inside the range, higher, or lower. Misses stay on the page for ever.
 
@@ -25,7 +26,7 @@
 ## Which routes
 
 - **Study 1 (registered):** UK Channel, Central, Eastern and Western Mediterranean, Western Balkans, US southwest border. Rules: [docs/LIVE_PROTOCOL.md](https://github.com/keyur140/MEWS/blob/main/docs/LIVE_PROTOCOL.md).
-- **Study 2 (worldwide, registered 15 December 2026, [osf.io/4th9d](https://osf.io/4th9d)):** 10 scored routes: the six of study 1 plus the Atlantic route to the Canary Islands, the EU eastern land border, Mexico and the Darién Gap. Its sealed issues are in `live/global/` (a practice issue for December 2026, counted issues from January 2027). Routes without monthly crossing numbers are shown as "watch only". The monthly forecasts keep running without a break when study 2 joins.
+- **Study 2 (worldwide, registered 15 December 2026, [osf.io/4th9d](https://osf.io/4th9d)):** 10 scored routes: the six of study 1 plus the Atlantic route to the Canary Islands, the EU eastern land border, Mexico and the Darién Gap. Its own page, https://keyur140.github.io/MEWS/global/, has the same parts: Now, Track record, Ledger, The test (the 12 issues of 2027 and the five registered questions) and Proof. Its sealed issues are in `live/global/` (a practice issue for December 2026, counted issues from January 2027). Routes without monthly crossing numbers are shown as "watch only". The monthly forecasts keep running without a break when study 2 joins.
 
 ## Tools
 

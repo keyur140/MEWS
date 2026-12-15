@@ -27,7 +27,7 @@ and every forecast checked in public.</p>
 <a href="https://doi.org/10.17605/OSF.IO/24W5N"><img alt="DOI 10.17605/OSF.IO/24W5N" src="https://img.shields.io/badge/DOI-10.17605%2FOSF.IO%2F24W5N-2a9d8f"></a>
 <a href="https://osf.io/qrdeg"><img alt="OSF results registration: osf.io/qrdeg" src="https://img.shields.io/badge/OSF%20results-osf.io%2Fqrdeg-2a9d8f"></a>
 <a href="https://osf.io/4th9d"><img alt="Study 2 OSF preregistration: osf.io/4th9d" src="https://img.shields.io/badge/study%202%20OSF%20preregistered-osf.io%2F4th9d-2a9d8f"></a>
-<img alt="Tests: 74 passing" src="https://img.shields.io/badge/tests-74%20passing-0ca30c">
+<img alt="Tests: 75 passing" src="https://img.shields.io/badge/tests-75%20passing-0ca30c">
 <img alt="Data: free and public" src="https://img.shields.io/badge/data-free%20public%20sources-0ca30c">
 <a href="https://orcid.org/0009-0008-5261-043X"><img alt="ORCID 0009-0008-5261-043X" src="https://img.shields.io/badge/ORCID-0009--0008--5261--043X-a6ce39"></a>
 </p>
@@ -441,6 +441,7 @@ Machine-readable citation: [CITATION.cff](CITATION.cff). Add the Zenodo DOI here
 | The test | the 12 sealed monthly issues **2027-01 to 2027-12**, 3 months ahead; run once, on or after 1 June 2028 |
 | Main model | `g_flat`: one worldwide model trained on every route (the author's choice) |
 | Code fingerprint | `7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a` (`python global/live_global.py fingerprint`; per-file list in [FINGERPRINT_study2.txt](global/prereg/FINGERPRINT_study2.txt)) |
+| Live page | **[keyur140.github.io/MEWS/global/](https://keyur140.github.io/MEWS/global/)**: this month's sealed forecasts for the 10 routes, the track record, the ledger of every issue and the 12 months of the test |
 | Monthly routine | [live-global-monthly.yml](.github/workflows/live-global-monthly.yml): runs on the 11th, 16th, 21st and 26th; refuses to seal a real issue unless the code matches the registered fingerprint |
 | After 2027 | the monthly sealed forecasts continue without a break (descriptive, never part of the test) |
 

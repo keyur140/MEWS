@@ -10,7 +10,8 @@
 #      down for a few days does not cost a route its month; from the 21st it seals what there is and lists the
 #      missing routes. A sealed month is never made again;
 #   5. scores every sealed forecast that is old enough (vintage rule: data fetched on or after T + 3 months);
-#   6. updates the ledger and commits the small public record.
+#   6. updates the ledger, rebuilds the public page of the worldwide routes (site/global/) and commits the small
+#      public record; the page is then deployed with the rest of site/.
 name: live-global-monthly
 
 on:
@@ -47,6 +48,8 @@ jobs:
   live-global:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -113,13 +116,40 @@ jobs:
         run: |
           python global/live_global.py score --targets work/global/targets.csv --fetched "$(date -u +%Y-%m-%d)"
           python global/live_global.py ledger
+      - name: Build the public page of the worldwide routes (site/global)
+        if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
+        run: python tools/build_site_global.py --recent work/global/targets.csv
       - name: Commit the public record
+        id: commit
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add live/global
+          git add live/global site/global
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "live (study 2): issue ${{ steps.plan.outputs.month }} sealed, scores and ledger updated"
+          git commit -m "live (study 2): ${{ steps.plan.outputs.kind }} ${{ steps.plan.outputs.month }}: scores, ledger and page updated"
           git pull --rebase
           git push
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  pages:
+    needs: live-global
+    if: always() && needs.live-global.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

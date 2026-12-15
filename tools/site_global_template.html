@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEWS worldwide: sealed monthly forecasts for 10 migration routes, checked in public</title>
+<meta name="description" content="MEWS study 2: one open model forecasts irregular crossings on 10 routes on three continents. Every monthly forecast is sealed before the real numbers exist and checked in public, misses included.">
+<!-- MEWS study 2 page. Author: KEYUR SHAILESHKUMAR PATEL, ORCID 0009-0008-5261-043X. Built by tools/build_site_global.py. Licence: AGPL-3.0-only (code), CC BY 4.0 (text). -->
+<style>
+:root{--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--line:#e3e3e3;
+--fc:#257de0;--band:#cce3fd;--bench:#8a8a8a;--good:#0aac23;--high:#dc3c3d;--low:#6a4ce2;--warnbg:#fff4d6;--warnfg:#4a3b00;--warnln:#e8d48a;--okbg:#e3f6e6;--okfg:#0b4d17;--okln:#a9dcb2}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--line:#303030;
+--fc:#338ced;--band:#0e3d7e;--bench:#8a8a8a;--good:#0aac23;--high:#eb6263;--low:#9887ef;--warnbg:#3a3000;--warnfg:#ffe9a8;--warnln:#6b5a10;--okbg:#0d2c13;--okfg:#bfeec8;--okln:#1f5a2a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink)}
+.top{height:6px;background:linear-gradient(90deg,#257de0,#00b894,#f2a600,#f47230)}
+header{padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:26px 0 8px}h3{font-size:15px;margin:0 0 6px}
+.muted{color:var(--ink2);font-size:13px}a{color:var(--fc)}
+.switch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.switch button{border:0;background:transparent;color:var(--ink);padding:8px 16px;font:inherit;cursor:pointer}
+.switch button.on{background:var(--fc);color:#fff}
+.back{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card)}
+main{max-width:1200px;margin:0 auto;padding:0 16px 48px}
+.banner{background:var(--okbg);color:var(--okfg);border:1px solid var(--okln);padding:10px 12px;border-radius:8px;margin:4px 0 10px;font-size:14px}
+.banner.warn{background:var(--warnbg);color:var(--warnfg);border-color:var(--warnln)}.banner a{color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile b{display:block;font-size:26px;line-height:1.15}.tile span{font-size:13px;color:var(--ink2)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0 10px}
+label{font-size:13px;color:var(--ink2);display:block}select{font:inherit;padding:7px 9px;border:1px solid var(--axis);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin:4px 0 6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:5px}
+.legend i.b{border:0;height:10px;background:var(--band);border-radius:2px}
+svg text{fill:var(--ink2);font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal}th{color:var(--ink2);font-weight:600}
+.scroll{overflow:auto;max-height:440px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.expert{display:none}body.exp .expert{display:block}body.exp .easy{display:none}body.exp span.expert{display:inline}
+details summary{cursor:pointer;color:var(--fc);font-size:13px;margin-top:8px}
+.two>div,.card,section{min-width:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--fc);color:#fff;padding:8px 12px;border-radius:0 0 8px 0;z-index:20}.skip:focus{left:0}
+:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--page);border-bottom:1px solid var(--line)}
+nav.tabs div{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow:auto}
+nav.tabs a{padding:11px 12px;text-decoration:none;color:var(--ink2);font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a:hover{color:var(--ink);border-color:var(--fc)}
+@media(max-width:700px){nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;background:var(--card)}
+ nav.tabs div{justify-content:space-around;padding:0 2px}nav.tabs a{padding:12px 6px;font-size:12.5px;border-bottom:0;border-top:3px solid transparent}main{padding-bottom:84px}.tile b{font-size:21px}}
+section{scroll-margin-top:56px}
+.now{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:980px){.now{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.now{grid-template-columns:1fr}}
+.rc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--axis);border-radius:10px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.rc:hover,.rc.sel{border-color:var(--fc)}.rc.up{border-left-color:var(--high)}.rc.dn{border-left-color:var(--low)}.rc.eq{border-left-color:var(--good)}
+.rc h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rc .big{font-size:24px;font-weight:700;line-height:1.2}
+.rc svg{width:100%;height:56px;display:block;margin-top:6px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.up,.pill.hi,.pill.no{background:var(--high)}.pill.dn,.pill.lo{background:var(--low)}.pill.eq,.pill.in,.pill.yes{background:var(--good)}.pill.na{background:var(--bench)}
+.iss{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}.iss>summary{padding:12px 14px;margin:0;color:var(--ink);font-size:14px;list-style-position:inside}
+.iss>div{padding:0 14px 12px}
+.m12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}@media(max-width:860px){.m12{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:480px){.m12{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.m12 div{border:1px dashed var(--axis);border-radius:8px;padding:8px 4px;text-align:center;font-size:12px;color:var(--ink2)}
+.m12 div b{display:block;font-size:13px;color:var(--ink)}.m12 .ok{border:1px solid var(--good);background:var(--okbg);color:var(--okfg)}.m12 .ok b{color:var(--okfg)}.m12 .miss{border:1px solid var(--high)}
+code{font-size:12px;word-break:break-all}footer{margin-top:28px;font-size:12px;color:var(--ink2)}
+ol.steps{margin:6px 0 0;padding-left:20px}ol.steps li{margin:4px 0}
+</style></head><body>
+<a class="skip" href="#main">Skip to the forecasts</a>
+<div class="top"></div>
+<header><div><h1>MEWS worldwide: 10 routes, checked in public</h1>
+<div class="muted">One open model for irregular migration routes on three continents. Every monthly forecast is sealed before the real numbers exist, then checked against them, misses included.</div>
+<a class="back" href="../">← The six registered routes (study 1)</a></div>
+<div class="switch" role="group" aria-label="Easy or expert view"><button id="bEasy" class="on" aria-pressed="true">Easy</button><button id="bExp" aria-pressed="false">Expert</button></div></header>
+<nav class="tabs" aria-label="Sections"><div><a href="#now">Now</a><a href="#record">Track record</a><a href="#ledger">Ledger</a><a href="#test">The test</a><a href="#proof">Proof</a></div></nav>
+<main id="main">
+<div class="banner" id="banner"></div>
+<div class="easy"><p><b>What this page shows.</b> Every month the system says, for each route, how many irregular crossings to expect in the coming months: a middle number and a range that should hold the real number 8 times out of 10. The forecasts are locked and published first. Later the official number arrives and is written next to the forecast. Totals per route and month only. Nothing here is about any single person.</p></div>
+<div class="tiles" id="tiles"></div>
+
+<section id="now"><h2 id="nowt">Now: what to expect on each route</h2>
+<div class="muted" id="nows" style="margin-bottom:8px"></div><div class="now" id="nowc"></div>
+<div class="card" style="margin-top:14px"><h3 id="dtitle"></h3><div class="muted" id="dsub"></div>
+ <div class="legend"><span><i></i>Official number</span><span><i style="border-color:var(--fc)"></i>Forecast, middle</span><span><i class="b"></i>Forecast range (8 in 10)</span></div>
+ <svg id="chart" viewBox="0 0 1100 340" role="img" aria-label="Official monthly numbers and the sealed forecast" style="width:100%;height:auto;display:block"></svg>
+ <div class="scroll" style="margin-top:8px"><table id="dtable"></table></div>
+ <div id="dnote" class="muted" style="margin-top:6px"></div>
+</div></section>
+
+<section id="record"><h2>Track record: forecast against the real number</h2>
+<div class="muted">A forecast is checked once, with the official numbers downloaded 3 months after its month, so late corrections cannot be used to look better. The first check is kept for ever.</div>
+<div class="filters"><div><label for="hz">How far ahead</label><select id="hz"></select></div>
+<div class="expert"><label for="mdl">Model</label><select id="mdl"></select></div></div>
+<div class="card"><div id="recsum" class="muted" style="margin-bottom:8px"></div><div class="scroll"><table id="rec"></table></div></div></section>
+
+<section id="ledger"><h2>Ledger: every sealed monthly issue</h2>
+<div class="muted" style="margin-bottom:6px">Each month the forecasts are locked with a SHA-256 fingerprint and published at once. A sealed issue is never made again or changed. Routes that could not be forecast and months that were left out because they were not complete are listed in the issue.</div>
+<div id="led"></div></section>
+
+<section id="test"><h2>The test: the 12 monthly issues of 2027</h2>
+<div class="card"><div class="muted" id="testsub" style="margin-bottom:10px"></div><div class="m12" id="m12"></div></div>
+<h3 style="margin-top:16px">The five registered questions (3 months ahead)</h3>
+<div class="card"><div style="overflow:auto"><table id="qs"></table></div>
+<div class="muted" style="margin-top:8px" id="qnote"></div></div>
+<h3 style="margin-top:16px">Practice results at every horizon (not findings)</h3>
+<div class="card"><div style="overflow:auto"><table id="hzt"></table></div><div class="muted" style="margin-top:8px" id="hznote"></div></div>
+</section>
+
+<section id="proof"><h2>Proof: how to check this page</h2><div class="card" id="proofc"></div></section>
+<footer id="foot"></footer>
+</main>
+<script>
+const D=/*__DATA__*/null;
+const $=id=>document.getElementById(id),fmt=x=>x==null?"–":Math.round(x).toLocaleString("en-GB");
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ym=s=>MN[+s.slice(5,7)-1]+" "+s.slice(0,4);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const addM=(s,n)=>{let y=+s.slice(0,4),m=+s.slice(5,7)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+"-"+String(m+1).padStart(2,"0")};
+const diffM=(a,b)=>(+a.slice(0,4)-+b.slice(0,4))*12+(+a.slice(5,7)-+b.slice(5,7));
+const REPO="https://github.com/keyur140/MEWS";
+const MODEL={g_flat:"Worldwide model (main)",seasonal_naive:"Simple guess (same month last year)",single:"The route's own model",g_spill:"Worldwide + neighbour and policy signals",
+ reg_flat:"Regional model",reg_spill:"Regional + signals",gr_flat:"Worldwide + region",gr_spill:"Worldwide + region + signals"};
+const ORDER=["g_flat","seasonal_naive","single","g_spill","gr_flat","gr_spill","reg_flat","reg_spill"];
+const WHY=w=>/not finished/.test(w)?"month still in progress":/not reported/.test(w)?"shown as 0, not reported yet":/last day/.test(w)?"daily file did not reach the month's end":w;
+const ids=Object.keys(D.routes).sort((a,b)=>D.routes[a].label.localeCompare(D.routes[b].label));
+const cur=D.issues[0]||null, PRIM=cur?cur.primary:"g_flat";
+const rowsOf=(iss,c,model)=>iss.rows.filter(r=>r[0]===c&&r[1]===model).sort((a,b)=>a[2]-b[2]);
+let selRoute=null;
+
+function banner(){
+ const reg=D.osf_url?`<b>Registered study.</b> The plan and the code were frozen and registered on OSF before any of the test months exist (<a href="${esc(D.osf_url)}">${esc(D.osf_url.replace("https://",""))}</a>). `:`<b>Not registered yet.</b> `;
+ let t=reg+`The test uses the 12 monthly issues from ${ym(D.first)} to ${ym(D.last)}, 3 months ahead, and is run once on or after ${esc(D.final)}.`;
+ if(cur) t+=cur.practice?` <b>Shown now:</b> the practice issue of ${ym(cur.month)}. It works exactly like a real issue and is never counted.`:` <b>Shown now:</b> the sealed issue of ${ym(cur.month)}.`;
+ else t+=" No issue has been sealed yet.";
+ $("banner").innerHTML=t; if(!D.osf_url) $("banner").classList.add("warn");
+}
+
+function tiles(){
+ const real=D.issues.filter(i=>!i.practice&&i.month>=D.first&&i.month<=D.last).length, prac=D.issues.filter(i=>i.practice).length;
+ const sc=D.scores.filter(s=>s[2]===PRIM&&s[3]===3), inside=sc.filter(s=>s[5]>=s[7]&&s[5]<=s[8]).length;
+ const T=[[ids.length,"routes on three continents"],[D.issues.length,"sealed issues"+(prac?` (${prac} practice)`:"")],[real+" of "+D.months.length,"issues of the 2027 test sealed"],
+  [sc.length?Math.round(100*inside/sc.length)+"%":"–",sc.length?`of ${sc.length} checked 3-month forecasts inside the range`:"checked forecasts so far (first checks: 3 months after a forecast month)"]];
+ $("tiles").innerHTML=T.map(t=>`<div class="card tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join("");
+}
+
+function spark(c,W,H,detail){
+ if(!cur) return "";
+ const fr=rowsOf(cur,c,PRIM); if(!fr.length) return "";
+ const origin=fr[0][3], hist=(D.recent[c]||[]).filter(r=>diffM(origin,r[0])>=0&&diffM(origin,r[0])<24);
+ const maxH=Math.max(...fr.map(r=>r[2])), span=24+maxH, L=detail?56:2, R=detail?12:2, T=detail?12:4, B=detail?30:4;
+ const X=m=>L+(W-L-R)*(23-diffM(origin,m))/(span-1);
+ let top=Math.max(1,...hist.map(r=>r[1]||0),...fr.map(r=>r[7]||0)); const Y=v=>T+(H-T-B)*(1-v/top);
+ let s="";
+ if(detail){const step=Math.pow(10,Math.floor(Math.log10(top)));let g=top/step>5?step*2:top/step>2?step:step/2;
+  for(let v=0;v<=top;v+=g) s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  for(let k=-23;k<=maxH;k++){const m=addM(origin,k);if(m.slice(5,7)==="01"||k===-23) s+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle">${ym(m)}</text>`;}
+  s+=`<line x1="${X(origin)}" x2="${X(origin)}" y1="${T}" y2="${H-B}" stroke="var(--axis)" stroke-dasharray="4 4"/><text x="${X(origin)+5}" y="${T+10}">forecast from here</text>`;}
+ const last=hist.length?hist[hist.length-1]:null;
+ const pts=fr.map(r=>[X(r[4]),Y(r[5]),Y(r[6]),Y(r[7])]);
+ if(pts.length){const a=last?[[X(last[0]),Y(last[1]),Y(last[1]),Y(last[1])]]:[],P=a.concat(pts);
+  s+=`<polygon points="${P.map(p=>p[0]+","+p[3]).join(" ")} ${P.slice().reverse().map(p=>p[0]+","+p[1]).join(" ")}" fill="var(--band)"/>`;
+  s+=`<polyline points="${P.map(p=>p[0]+","+p[2]).join(" ")}" fill="none" stroke="var(--fc)" stroke-width="${detail?2.2:1.8}"/>`;
+  s+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[2]}" r="${detail?3.5:2.2}" fill="var(--fc)"/>`).join("");}
+ if(hist.length) s+=`<polyline points="${hist.map(r=>X(r[0])+","+Y(r[1])).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="${detail?2:1.5}"/>`;
+ return s;
+}
+
+function now(){
+ if(!cur){$("nowc").innerHTML='<div class="card">No issue has been sealed yet.</div>';return;}
+ $("nowt").textContent="Now: what to expect on each route ("+(cur.practice?"practice issue ":"issue ")+ym(cur.month)+")";
+ $("nows").innerHTML=`Sealed ${esc(cur.sealed)} UTC. The big number is the middle forecast 3 months after the newest official month; the range should hold the real number 8 times out of 10. Tap a route for every horizon.`+
+  (cur.missing.length?` <b>No fresh forecast this month:</b> ${cur.missing.map(c=>esc((D.routes[c]||{label:c}).label)).join(", ")}.`:"");
+ $("nowc").innerHTML=ids.map(c=>{const fr=rowsOf(cur,c,PRIM),f3=fr.find(r=>r[2]===3)||fr[0];
+  if(!f3) return `<button class="rc" disabled><h3><span>${esc(D.routes[c].label)}</span><span class="pill na">no forecast</span></h3><div class="muted">No fresh official data for this issue.</div></button>`;
+  const hist=D.recent[c]||[],last=hist.length?hist[hist.length-1]:null;
+  let cls="",pill="";
+  if(last&&last[1]!=null){cls=last[1]>f3[7]?"dn":last[1]<f3[5]?"up":"eq";pill=`<span class="pill ${cls}">${cls==="up"?"likely higher":cls==="dn"?"likely lower":"no clear change"}</span>`;}
+  return `<button class="rc ${cls}" data-c="${c}" aria-label="${esc(D.routes[c].label)}: details"><h3><span>${esc(D.routes[c].label)}</span>${pill}</h3>
+   <div class="big">${fmt(f3[6])}</div><div class="muted">${ym(f3[4])} · range ${fmt(f3[5])} to ${fmt(f3[7])}${last?` · newest official month ${ym(last[0])}: ${fmt(last[1])}`:` · data to ${ym(f3[3])}`}</div>
+   <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">${spark(c,300,56,false)}</svg></button>`;}).join("");
+ document.querySelectorAll(".rc[data-c]").forEach(b=>b.onclick=()=>{detail(b.dataset.c);$("dtitle").scrollIntoView({behavior:"smooth",block:"nearest"});});
+ const first=ids.find(c=>rowsOf(cur,c,PRIM).length); if(first) detail(first);
+}
+
+function detail(c){
+ selRoute=c; document.querySelectorAll(".rc").forEach(b=>b.classList.toggle("sel",b.dataset.c===c));
+ const fr=rowsOf(cur,c,PRIM); $("dtitle").textContent=D.routes[c].long;
+ $("dsub").textContent=`Forecast made from the official numbers up to ${ym(fr[0][3])}, sealed ${cur.sealed} UTC`+(cur.practice?" (practice issue, never counted).":".");
+ $("chart").innerHTML=spark(c,1100,340,true);
+ const exp=document.body.classList.contains("exp"), models=exp?ORDER.filter(m=>rowsOf(cur,c,m).length):[PRIM,"seasonal_naive"];
+ const hs=[...new Set(fr.map(r=>r[2]))];
+ $("dtable").innerHTML=`<tr><th>Months ahead</th><th>Month</th>${models.map(m=>`<th>${esc(MODEL[m]||m)}<br><span class="muted">middle (range)</span></th>`).join("")}</tr>`+
+  hs.map(h=>`<tr><td>${h}${h>12?" (outlook only)":""}</td><td>${ym(fr.find(r=>r[2]===h)[4])}</td>${models.map(m=>{const r=rowsOf(cur,c,m).find(x=>x[2]===h);return `<td>${r?`<b>${fmt(r[6])}</b> (${fmt(r[5])} to ${fmt(r[7])})`:"–"}</td>`;}).join("")}</tr>`).join("");
+ const lo=cur.left_out.filter(x=>x[0]===c);
+ $("dnote").innerHTML=(lo.length?`Left out of this issue because not complete: ${lo.map(x=>ym(x[1])+" ("+esc(WHY(x[2]))+")").join(", ")}. `:"")+(D.recent[c]?"":"The official numbers appear here after the next monthly run. ")+(exp?"":"Switch to Expert to see all eight sealed models.");
+}
+
+function record(){
+ const hs=[1,3,6,12]; $("hz").innerHTML=hs.map(h=>`<option value="${h}"${h===3?" selected":""}>${h} month${h>1?"s":""} ahead</option>`).join("");
+ $("mdl").innerHTML=ORDER.map(m=>`<option value="${m}">${esc(MODEL[m])}</option>`).join(""); $("mdl").value=PRIM;
+ const draw=()=>{const h=+$("hz").value,m=document.body.classList.contains("exp")?$("mdl").value:PRIM;
+  const sc=D.scores.filter(s=>s[2]===m&&s[3]===h).sort((a,b)=>a[4]<b[4]?1:a[4]>b[4]?-1:a[1].localeCompare(b[1]));
+  if(!sc.length){const f=cur?addM(cur.rows.reduce((a,r)=>r[2]===h&&r[4]<a?r[4]:a,"9999-12"),3):null;
+   $("recsum").innerHTML=`No forecast is old enough to be checked yet. ${f&&f<"9999"?`The first check at this horizon is due from <b>${ym(f)}</b>: a forecast for a month is checked with the official numbers downloaded 3 months later.`:""}`;$("rec").innerHTML="";return;}
+  const st=s=>s[5]>s[8]?"hi":s[5]<s[7]?"lo":"in", W={in:"inside the range",hi:"real number higher",lo:"real number lower"};
+  const inside=sc.filter(s=>st(s)==="in").length;
+  let closer=0,cmp=0; sc.forEach(s=>{const b=D.scores.find(x=>x[0]===s[0]&&x[1]===s[1]&&x[2]==="seasonal_naive"&&x[3]===s[3]&&x[4]===s[4]);if(b&&m!=="seasonal_naive"){cmp++;if(Math.abs(s[6]-s[5])<Math.abs(b[6]-b[5]))closer++;}});
+  $("recsum").innerHTML=`<b>${sc.length}</b> checked forecasts · <b>${Math.round(100*inside/sc.length)}%</b> inside the range (aim: 80%)`+(cmp?` · closer than the simple guess in <b>${closer} of ${cmp}</b>`:"");
+  $("rec").innerHTML=`<tr><th>Route</th><th>Month</th><th>Issue</th><th>Forecast, middle</th><th>Range</th><th>Real number</th><th>Result</th></tr>`+
+   sc.map(s=>`<tr><td>${esc((D.routes[s[1]]||{label:s[1]}).label)}</td><td>${ym(s[4])}</td><td>${esc(s[0].replace("practice/","practice "))}</td><td>${fmt(s[6])}</td><td>${fmt(s[7])} to ${fmt(s[8])}</td><td><b>${fmt(s[5])}</b></td><td><span class="pill ${st(s)}">${W[st(s)]}</span></td></tr>`).join("");};
+ $("hz").onchange=draw;$("mdl").onchange=draw;draw();return draw;
+}
+
+function ledger(){
+ if(!D.issues.length){$("led").innerHTML='<div class="card">No issue has been sealed yet.</div>';return;}
+ $("led").innerHTML=D.issues.map((i,k)=>{const rs=i.rows.filter(r=>r[1]===i.primary&&r[2]===3);
+  return `<details class="iss"${k===0?" open":""}><summary><b>${ym(i.month)}</b> ${i.practice?'<span class="pill na">practice, never counted</span>':(i.month>=D.first&&i.month<=D.last?'<span class="pill yes">counted in the test</span>':'<span class="pill na">after the test, descriptive</span>')} · sealed ${esc(i.sealed)} UTC · ${Object.keys(i.data_to).length} routes${i.missing.length?` · <span class="pill no">${i.missing.length} missing</span>`:""}</summary><div>
+  <div class="muted">Seal (SHA-256 of the issue's file list): <code>${esc(i.root)}</code></div>
+  <div class="muted expert">Code fingerprint: <code>${esc(i.code||"")}</code><br>Data snapshot: <code>${esc(i.snapshot||"")}</code> <code>${esc(i.snapshot_sha||"")}</code></div>
+  ${i.missing.length?`<div class="muted">No fresh forecast: ${i.missing.map(c=>esc((D.routes[c]||{label:c}).label)).join(", ")}${i.partial?" (sealed from the 21st with the routes available)":""}.</div>`:""}
+  ${i.left_out.length?`<div class="muted">Months left out because not complete: ${i.left_out.map(x=>esc((D.routes[x[0]]||{label:x[0]}).label)+" "+ym(x[1])+" ("+esc(WHY(x[2]))+")").join("; ")}.</div>`:""}
+  <div class="scroll" style="margin-top:8px"><table><tr><th>Route</th><th>Official data to</th><th>Month forecast (3 ahead)</th><th>Middle</th><th>Range (8 in 10)</th></tr>
+  ${rs.map(r=>`<tr><td>${esc((D.routes[r[0]]||{label:r[0]}).label)}</td><td>${ym(r[3])}</td><td>${ym(r[4])}</td><td><b>${fmt(r[6])}</b></td><td>${fmt(r[5])} to ${fmt(r[7])}</td></tr>`).join("")}</table></div>
+  <div class="muted" style="margin-top:6px"><a href="${REPO}/tree/main/live/global/${i.practice?"practice":"issues"}/${esc(i.month)}">All files of this issue</a> (every model and horizon, the seal and the manifest).</div></div></details>`;}).join("");
+}
+
+function test(){
+ const today=D.built_utc.slice(0,7), by={}; D.issues.filter(i=>!i.practice).forEach(i=>by[i.month]=i);
+ $("testsub").innerHTML=`Only these 12 issues count. Each is sealed inside its own month and never made again; a missed month stays missed. The registered analysis is run once, on or after <b>${esc(D.final)}</b>, when the last forecast can be checked.`;
+ $("m12").innerHTML=D.months.map(m=>by[m]?`<div class="ok"><b>${ym(m)}</b>sealed ✓</div>`:m<today?`<div class="miss"><b>${ym(m)}</b>missed</div>`:`<div><b>${ym(m)}</b>${m===today?"this month":"to come"}</div>`).join("");
+ const P=D.practice;
+ $("qs").innerHTML=`<tr><th>Question</th><th>How it is tested</th><th>On practice data (not findings)</th><th>Registered result</th></tr>`+
+  D.questions.map(q=>{const t=P.tests[q[0]];return `<tr><td><b>${q[0]}</b> ${esc(q[1])}</td><td>${esc(q[2])}</td><td>${esc(t.txt)} <span class="pill ${t.ok?"yes":"no"}">${t.ok?"supported":"not supported"}</span></td><td>${D.test&&D.test.file==="TEST_RESULT.json"?"see the results file":"waits for "+esc(D.final.slice(0,4))}</td></tr>`;}).join("");
+ $("qnote").innerHTML=`Practice data: ${P.routes} routes, ${P.months} forecast months from 2014 to 2026, which the author has seen. They cannot count as evidence; only the sealed 2027 forecasts do. G1 is tested alone at 5%; G2 to G5 are corrected together (Holm, 5%). G2 and G4 were not supported in practice and are registered anyway, as honest tests.`;
+ $("hzt").innerHTML=`<tr><th>Months ahead</th><th>Worldwide model against the simple guess</th><th>Each route's own model</th><th>Real numbers inside the 8-in-10 range</th></tr>`+
+  P.horizons.map(r=>`<tr><td>${r[0]}${r[0]===3?" (registered)":""}</td><td>${r[0]===3?"<b>":""}${esc(r[1])}${r[0]===3?"</b>":""}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+ $("hznote").innerHTML=`At 12 months the model was worse than the simple guess. That is why the test uses 3 months, and it is said here before the test. Full tables, figures and the colour report: <a href="${REPO}/tree/main/global/results/dev_all_years_20261215">practice results</a>.`;
+}
+
+function proof(){
+ $("proofc").innerHTML=`<div>Nothing on this page has to be believed. Every step can be repeated by anyone:</div><ol class="steps">
+ <li><b>The plan was public first.</b> ${D.osf_url?`Registration: <a href="${esc(D.osf_url)}">${esc(D.osf_url)}</a>${D.doi?` (DOI ${esc(D.doi)})`:""}.`:"Registration pending."} Plan: <a href="${REPO}/blob/main/global/prereg/preregistration_study2.md">preregistration_study2.md</a>.</li>
+ <li><b>The code cannot change quietly.</b> Registered code fingerprint: <code>${esc(D.code_sha256)}</code>. A real issue is refused unless the running code gives this value (<code>python global/live_global.py fingerprint</code>).</li>
+ <li><b>Each issue is sealed.</b> The seal in the ledger is the SHA-256 of the issue's file list; the commit time on GitHub shows when it was published. Re-compute every seal with <code>python global/live_global.py verify</code>.</li>
+ <li><b>Scores use first official numbers.</b> A forecast for a month is scored only with data downloaded 3 months later, and that first score is kept (<a href="${REPO}/tree/main/live/global">live/global</a>).</li>
+ <li><b>Problems are written down.</b> <a href="${REPO}/blob/main/ISSUES.md">Issues log</a> and <a href="${REPO}/blob/main/docs/deviations.md">deviations</a>.</li></ol>
+ <div class="muted" style="margin-top:8px">Humanitarian early warning, not surveillance: monthly totals per route only, from free official sources. A forecast means "get ready", not "it will happen".</div>`;
+ $("foot").innerHTML=`<b>MEWS</b>, an official project of KP26 Research Lab. Author: KEYUR SHAILESHKUMAR PATEL, ORCID <a href="https://orcid.org/0009-0008-5261-043X">0009-0008-5261-043X</a>. MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; KP26 Research Lab, London, UK. Conducted independently; not an official Brunel University London project.<br>
+ The research questions and design choices are the author's; code and documents were written with help from an AI assistant (Claude, by Anthropic) under the author's direction. Code AGPL-3.0-only, text and data outputs CC BY 4.0. <a href="${REPO}">Source</a> · <a href="../">Study 1 page</a> · page built ${esc(D.built_utc)}.`;
+}
+
+banner();tiles();now();const redraw=record();ledger();test();proof();
+const setMode=e=>{document.body.classList.toggle("exp",e);$("bExp").classList.toggle("on",e);$("bEasy").classList.toggle("on",!e);$("bExp").setAttribute("aria-pressed",e);$("bEasy").setAttribute("aria-pressed",!e);if(cur&&selRoute)detail(selRoute);redraw();};
+$("bEasy").onclick=()=>setMode(false);$("bExp").onclick=()=>setMode(true);
+</script></body></html>
