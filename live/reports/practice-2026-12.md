@@ -39,6 +39,7 @@ The rule of complete months (chosen by the author before the first counted issue
 | Run | `20261215T091849Z_confirmatory_live_2026-12` |
 | GitHub release | [practice-2026-12](https://github.com/keyur140/MEWS/releases/tag/practice-2026-12) |
 | OSF registration | https://osf.io/hzkad/ |
+| Live page (this issue, every earlier issue and the track record) | https://keyur140.github.io/MEWS/ |
 
 Check it yourself: download the release zip, unzip it and run `sha256sum -c SHA256SUMS` inside the folder, or run `python tools/live_issue.py verify` in the repository.
 

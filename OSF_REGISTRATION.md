@@ -37,6 +37,9 @@
    its own public registration, **https://osf.io/hzkad** (9 files, each checked by SHA-256; record in
    `live/practice/2026-12_osf_registration.json`). From January 2027 the routine registers each issue by itself
    with the repository secret `OSF_TOKEN` (set, and checked by a dry run on 15 December 2026).
+   **Live page:** https://keyur140.github.io/MEWS/ shows the newest sealed forecasts, every earlier issue with its
+   seal and OSF link (Ledger) and the track record month by month. The link is written into every issue's report,
+   GitHub release and OSF registration, so anyone who finds one issue finds all of them.
 
 ## Registered results (15 December 2026)
 

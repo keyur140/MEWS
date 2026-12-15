@@ -5,6 +5,8 @@ version: 0.2.5
 date-released: 2026-12-14
 license: AGPL-3.0-only
 type: software
+url: "https://keyur140.github.io/MEWS/"
+repository-code: "https://github.com/keyur140/MEWS"
 identifiers:
   - type: doi
     value: "10.17605/OSF.IO/24W5N"

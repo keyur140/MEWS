@@ -112,6 +112,7 @@ def summary_for(folder: Path, month: str, practice: bool, reports: list[Path]) -
          f"data snapshot fingerprint {man.get('data_snapshot_sha256')}. Every file is listed with its SHA-256 in SHA256SUMS. "
          "These files are never changed. They are checked later under the registered vintage rule (a forecast for month T "
          "only with data fetched from the first day of T + 3 months; https://github.com/keyur140/MEWS, docs/LIVE_PROTOCOL.md). "
+         "Live page with this issue, every earlier issue and the track record: https://keyur140.github.io/MEWS/ . "
          "Monthly totals only, never anything about a person.")
     if practice:
         s += " Practice issue: it rehearses the monthly routine and is never counted; counted issues start in January 2027."
@@ -142,6 +143,7 @@ def summary_study2(folder: Path, month: str, practice: bool) -> tuple[str, str]:
          "Every file is listed with its SHA-256 in SHA256SUMS. These files are never changed. They are checked later under the "
          "registered vintage rule (a forecast for month T only with data fetched from the first day of T + 3 months; "
          "https://github.com/keyur140/MEWS, global/prereg/preregistration_study2.md, section 5.3). "
+         "Live page with this issue, every earlier issue and the track record: https://keyur140.github.io/MEWS/global/ . "
          "Monthly totals only, never anything about a person.")
     if practice:
         s += " Practice issue: it rehearses the monthly routine and is never counted; the counted issues are 2027-01 to 2027-12."
