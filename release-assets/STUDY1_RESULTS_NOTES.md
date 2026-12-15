@@ -21,6 +21,9 @@ recorded dead and missing (H4). One shared model for all routes (H2), sea weathe
   the forecast tables are identical); and a check made after the run (the UK file of the frozen data stops on
   30 October 2026; with the full month every test decision and every answer is the same). See `deviations.md`.
 
+The results were published in this repository at commit `b138851` (pull request 5: results and the check made after the
+run); this release's tag points at the main branch when the copy was made, which holds the same results.
+
 **Every attached file was downloaded from the public OSF registration by this repository's workflow
 (`.github/workflows/release-study1-results.yml`) and matched its SHA-256 there.** Check it yourself:
 `sha256sum -c SHA256SUMS` in a folder with all the files. The raw data files keep their publishers' terms
