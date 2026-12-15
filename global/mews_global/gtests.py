@@ -3,12 +3,13 @@
 # Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; (2) KP26 Research Lab, London, UK
 # Conducted independently; not an official Brunel University London project.
 # SPDX-License-Identifier: AGPL-3.0-only
-"""The five study-2 tests (G1 to G5), one Holm family. Uses the study-1 test functions unchanged.
+"""The five study-2 tests. G1 (main) alone at 5%; G2 to G5 one Holm family. Uses the study-1 test functions.
 
-Input: a score table (one row per model, route, forecast month, horizon) as made by mews.evaluate.score.
-Loss for G1 to G4: scaled weighted interval score (WIS divided by the route's MASE scale), averaged over
-routes for each forecast month, then a Diebold-Mariano test with the Harvey-Leybourne-Newbold correction.
-G5: the share of outcomes inside the published 80% range, tested for being inside 70% to 90%.
+Input: a score table (one row per model, route, forecast month, horizon) as made by mews.evaluate.score
+(back-test) or live_global.test_table (registered live test).
+Loss for G1 to G4: log(1 + WIS) per route and month, averaged over routes for each forecast month, then a
+one-sided Diebold-Mariano test with the Harvey-Leybourne-Newbold correction.
+G5: the share of outcomes inside the published 80% range, tested for being inside 70% to 90% (two one-sided tests).
 """
 from __future__ import annotations
 

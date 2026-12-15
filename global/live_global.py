@@ -10,6 +10,7 @@
   python global/live_global.py verify
   python global/live_global.py score --targets TARGETS.csv --fetched YYYY-MM-DD
   python global/live_global.py ledger
+  python global/live_global.py test [--interim]      (the registered G1-G5 analysis of the scored issues)
 
 A sealed issue (live/global/issues/YYYY-MM/) is never made again or changed. A practice issue
 (live/global/practice/) is never counted. Without --practice the tool refuses to run until the study-2
@@ -168,13 +169,54 @@ def ledger(base: Path = LIVE) -> pd.DataFrame:
     return out
 
 
-def make_issue(month: str, targets_csv: Path, panel_csv: Path, practice: bool) -> Path:
-    if issue_dir(month, practice).exists():
+def test_table(scores: pd.DataFrame, first: str, last: str, h: int = 3) -> pd.DataFrame:
+    """The registered analysis table: real (not practice) issues first..last, horizon h.
+
+    If a route's newest data month did not move between two issues, the same forecast would be counted
+    twice: only the earliest issue keeps it. Forecasts are then aligned by issue month (one time point per
+    issue), so the 12 scored issues give at most 12 points for each test."""
+    s = scores[~scores["issue"].astype(str).str.startswith("practice/") & (scores["h"] == h)].copy()
+    s = s[(s["issue"] >= first) & (s["issue"] <= last)]
+    s = s.sort_values("issue").drop_duplicates(["corridor", "model", "h", "origin"], keep="first")
+    s["true_origin"] = s["origin"]
+    s["origin"] = pd.PeriodIndex(s["issue"], freq="M").to_timestamp()
+    return s
+
+
+def registered_test(base: Path = LIVE, interim: bool = False, today: dt.date | None = None) -> dict:
+    """G1 to G5 on the scored issues, exactly as registered. Before the final analysis date (first day of
+    the 6th month after the last scored issue) it refuses unless --interim, and an interim result says so."""
+    from mews_global import gtests, study2
+    lk = guard_registered()
+    first, last = lk["first_scored_issue"], lk["last_scored_issue"]
+    final_date = (pd.Period(last, freq="M") + 6).to_timestamp().date()
+    today = today or dt.date.today()
+    if today < final_date and not interim:
+        raise SystemExit(f"the registered analysis runs on or after {final_date}; use --interim for a labelled preview")
+    st = study2.settings()
+    sc = pd.read_csv(base / "scores.csv", parse_dates=["origin", "target_month"])
+    t = test_table(sc, first, last, st["primary_horizon"])
+    expected = [str(p) for p in pd.period_range(first, last, freq="M")]
+    sealed = {d.name for d in all_issues(base, ("issues",))}
+    res = gtests.run(t, st["primary_model"], st["primary_horizon"], lk["scored_routes"], lk["short_history_routes"])
+    out = {"status": "INTERIM (not the registered result)" if today < final_date else "REGISTERED RESULT",
+           "run_on": str(today), "final_analysis_date": str(final_date), "osf_url": lk["osf_url"],
+           "code_sha256": fingerprint()[0], "issues_expected": expected,
+           "issues_missing": [m for m in expected if m not in sealed],
+           "scored_forecasts_primary": int(((t["model"] == st["primary_model"]) & t["corridor"].isin(lk["scored_routes"])).sum()),
+           "tests": res}
+    base.mkdir(parents=True, exist_ok=True)
+    (base / ("TEST_INTERIM.json" if today < final_date else "TEST_RESULT.json")).write_text(json.dumps(out, indent=1, default=str))
+    return out
+
+
+def make_issue(month: str, targets_csv: Path, panel_csv: Path, practice: bool, base: Path = LIVE) -> Path:
+    if issue_dir(month, practice, base).exists():
         raise SystemExit("this month is already sealed")
     lk = {} if practice else guard_registered()
-    import run_global_exploratory as rge
+    import run_study2 as r2
     from mews_global import study2
-    cfg, st = rge.load_config_global(), study2.settings()
+    cfg, st = r2.load_config_study2(), study2.settings()
     if st["primary_model"] not in study2.VARIANTS:
         raise SystemExit("blocked: primary_model is not fixed in global/config/study2.yaml")
     panel = pd.read_csv(panel_csv, parse_dates=["month"])
@@ -183,7 +225,7 @@ def make_issue(month: str, targets_csv: Path, panel_csv: Path, practice: bool) -
     meta = {"primary_model": st["primary_model"], "panel_sha256": _sha(panel_csv.read_bytes()),
             "targets_sha256": _sha(targets_csv.read_bytes()), "routes_skipped_stale_or_short": skipped,
             "osf_url": lk.get("osf_url", "")}
-    return seal(fc, month, practice, meta)
+    return seal(fc, month, practice, meta, base)
 
 
 def main() -> int:
@@ -196,6 +238,7 @@ def main() -> int:
     sub.add_parser("verify")
     s = sub.add_parser("score"); s.add_argument("--targets", type=Path, required=True); s.add_argument("--fetched", required=True)
     sub.add_parser("ledger")
+    tt = sub.add_parser("test"); tt.add_argument("--interim", action="store_true")
     args = ap.parse_args()
     if args.cmd == "fingerprint":
         print(fingerprint()[0])
@@ -209,6 +252,11 @@ def main() -> int:
         score(pd.read_csv(args.targets, parse_dates=["month"]), args.fetched)
     elif args.cmd == "ledger":
         print(ledger().to_string(index=False))
+    elif args.cmd == "test":
+        r = registered_test(interim=args.interim)
+        print(json.dumps({k: v for k, v in r.items() if k != "tests"}, indent=1))
+        for k, v in r["tests"].items():
+            print(f"{k}: p={v.get('p')} p_holm={v.get('p_holm')} reject={v.get('reject')} n={v.get('n')}")
     return 0
 
 

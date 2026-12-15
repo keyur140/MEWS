@@ -3,9 +3,11 @@
 # Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; (2) KP26 Research Lab, London, UK
 # Conducted independently; not an official Brunel University London project.
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Study-2 development back-test (exploratory). Targets from the study-1 lock month onward stay hidden.
+"""Study 2: data fetch, data preparation for the monthly issue, and the development back-test.
 
-  python global/run_study2.py backtest SNAPSHOT OUT_DIR [--horizons 3]
+  python global/run_study2.py fetch [RAW_ROOT]                 -> new snapshot data/raw/<UTC>_study2 (SHA-256 sealed)
+  python global/run_study2.py prepare SNAPSHOT OUT_DIR         -> OUT_DIR/panel.csv and OUT_DIR/targets.csv
+  python global/run_study2.py backtest SNAPSHOT OUT_DIR [--horizons 3] [--all-years --study1-run ID] [--from YYYY-MM]
 """
 from __future__ import annotations
 
@@ -68,12 +70,58 @@ def harmonise_study2(snapshot: Path, cfg: dict, out_dir: Path, last_year: int | 
     return rep
 
 
+def fetch(raw_root: Path) -> Path:
+    """Every study-1 source (with its fallbacks), then the Mexico and Panama sources. Failures are logged, never hidden."""
+    import datetime as dt
+
+    from mews.data import sources as msrc
+    from mews.integrity import write_sha256sums
+    from mews_global import fetchers
+    cfg = load_config_study2()
+    now = dt.datetime.now(dt.timezone.utc)
+    snap = raw_root / f"{now:%Y%m%dT%H%M%SZ}_study2"
+    snap.mkdir(parents=True)
+    msrc.fetch_all(cfg, snap)
+    log = {}
+    for name, fn in (("mexico_upm", lambda: fetchers.fetch_mexico_upm(2009, now.year, snap / "mexico_upm")),
+                     ("panama_snm", lambda: fetchers.fetch_panama_darien(snap / "panama_snm"))):
+        try:
+            log[name] = fn()
+        except Exception as exc:  # noqa: BLE001 - recorded; the route is then skipped as stale
+            log[name] = {"status": "failed", "error": repr(exc)[:300]}
+    (snap / "fetch_log_study2.json").write_text(json.dumps(log, indent=1, default=str), encoding="utf-8")
+    print("snapshot", snap, "fingerprint", write_sha256sums(snap))
+    return snap
+
+
+def prepare(snap: Path, out: Path) -> tuple[Path, Path]:
+    """Harmonise a sealed snapshot into the panel (crossings + predictors) and the targets table for scoring."""
+    ok, problems = verify_sha256sums(snap)
+    if not ok:
+        raise SystemExit(f"snapshot seal check failed: {problems[:3]}")
+    cfg = load_config_study2()
+    proc = ROOT / "data" / "processed" / snap.name
+    rep = harmonise_study2(snap, cfg, proc)
+    panel = corridor_panel(load_processed(proc), cfg)
+    out.mkdir(parents=True, exist_ok=True)
+    panel.to_csv(out / "panel.csv", index=False)
+    panel[["corridor", "month", "crossings"]].dropna().to_csv(out / "targets.csv", index=False)
+    (out / "prepare_report.json").write_text(json.dumps({"snapshot": snap.name, **rep}, indent=1, default=str), encoding="utf-8")
+    return out / "panel.csv", out / "targets.csv"
+
+
 def main(argv):
     """backtest SNAPSHOT OUT [--horizons 1,3] [--all-years [--study1-run RUN_ID]] [--from YYYY-MM]
 
     Without --all-years: study-1 configuration with the 3 exploratory routes, targets from the study-1 lock
     month onward hidden (the December 2026 development run). With --all-years (allowed only after study 1's
     registered test was run): the study-2 routes, every month in the snapshot, evaluation from --from."""
+    if argv and argv[0] == "fetch":
+        fetch(Path(argv[1]).resolve() if len(argv) > 1 else ROOT / "data" / "raw")
+        return 0
+    if len(argv) == 3 and argv[0] == "prepare":
+        print(*prepare(Path(argv[1]).resolve(), Path(argv[2]).resolve()))
+        return 0
     if len(argv) < 3 or argv[0] != "backtest":
         print(__doc__)
         return 2

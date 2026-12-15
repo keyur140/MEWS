@@ -102,3 +102,16 @@ def test_real_issue_needs_registration(tmp_path):
 def test_spanish_month_names_with_typos():
     from mews_global.parsers import _month_of
     assert [_month_of(m) for m in ["Enero", "Dciembre", "Diciembre ", "septiembre", "Total", "Subtotal", "x"]] == [1, 12, 12, 9, None, None, None]
+
+
+def test_registered_table_drops_repeats_and_practice():
+    import live_global as lg
+    o1, o2 = pd.Timestamp("2026-11-01"), pd.Timestamp("2026-12-01")
+    rows = [  # route A did not update between issues 2027-01 and 2027-02: its repeat must be dropped
+        ("2027-01", "A", o1), ("2027-02", "A", o1), ("2027-02", "B", o2), ("practice/2026-12", "A", o1), ("2028-01", "B", o2)]
+    sc = pd.DataFrame([{"issue": i, "corridor": c, "model": "gr_flat", "h": 3, "origin": o, "wis": 1.0, "cov80": 1}
+                       for i, c, o in rows])
+    t = lg.test_table(sc, "2027-01", "2027-12")
+    assert sorted(t["issue"]) == ["2027-01", "2027-02"]
+    assert (t[t.corridor == "A"]["issue"] == "2027-01").all()
+    assert set(t["origin"]) == {pd.Timestamp("2027-01-01"), pd.Timestamp("2027-02-01")}
