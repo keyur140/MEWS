@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 REPO = "https://github.com/keyur140/MEWS"
 DOI = "10.17605/OSF.IO/24W5N"
+PAGE = "https://keyur140.github.io/MEWS/"  # the live page: this issue, every earlier one and the track record
 ROUTES = {"UK_CHANNEL": "UK Channel (small boats)", "CENTRAL_MED": "Central Mediterranean",
           "EASTERN_MED": "Eastern Mediterranean", "WESTERN_MED": "Western Mediterranean",
           "WESTERN_BALKANS": "Western Balkans", "US_SOUTHWEST": "US southwest border"}
@@ -106,7 +107,8 @@ def markdown(folder: Path, d: dict) -> str:
           f"| Data snapshot fingerprint | `{man.get('data_snapshot_sha256')}` |",
           f"| Run | `{man['run_id']}` |",
           f"| GitHub release | [{tag}]({REPO}/releases/tag/{tag}) |",
-          f"| OSF registration | {osf_url or 'listed here once registered'} |", "",
+          f"| OSF registration | {osf_url or 'listed here once registered'} |",
+          f"| Live page (this issue, every earlier issue and the track record) | {PAGE} |", "",
           "Check it yourself: download the release zip, unzip it and run `sha256sum -c SHA256SUMS` inside the folder, or run "
           "`python tools/live_issue.py verify` in the repository.", "",
           "## Route forecasts", "",

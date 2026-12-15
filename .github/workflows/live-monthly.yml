@@ -158,7 +158,7 @@ jobs:
           rep=$(ls live/reports/${tag}.md live/reports/${tag}.pdf 2>/dev/null || true)
           gh release create "$tag" "/tmp/${tag}.zip" "/tmp/${tag}.zip.sha256" "live/$kind/$m/ISSUE_ROOT.txt" $rep \
             --title "MEWS $tag" --latest=false \
-            --notes "Sealed forecasts for $m ($( [ "$kind" = practice ] && echo 'practice issue, never counted' || echo 'counted live issue' )). $(tr '\n' ' ' < live/$kind/$m/ISSUE_ROOT.txt) Never edited after sealing; checked later under the vintage rule (docs/LIVE_PROTOCOL.md). Preregistration: https://doi.org/${DOI}"
+            --notes "Sealed forecasts for $m ($( [ "$kind" = practice ] && echo 'practice issue, never counted' || echo 'counted live issue' )). $(tr '\n' ' ' < live/$kind/$m/ISSUE_ROOT.txt) Never edited after sealing; checked later under the vintage rule (docs/LIVE_PROTOCOL.md). Live page with every past and new issue and the track record: https://keyur140.github.io/MEWS/ Preregistration: https://doi.org/${DOI}"
       - name: Register sealed issues on OSF (any not yet registered, including this month's)
         id: osf
         if: steps.go.outputs.work == 'yes'
