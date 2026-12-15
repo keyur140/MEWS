@@ -25,7 +25,7 @@
 ## Which routes
 
 - **Study 1 (registered):** UK Channel, Central, Eastern and Western Mediterranean, Western Balkans, US southwest border. Rules: [docs/LIVE_PROTOCOL.md](https://github.com/keyur140/MEWS/blob/main/docs/LIVE_PROTOCOL.md).
-- **Study 2 (global, joining after its own OSF registration):** the routes worldwide with official monthly numbers, for example the Atlantic route to the Canary Islands, the EU eastern land border, Mexico's southern border and the Darién Gap. Routes without monthly crossing numbers are shown as "watch only". The monthly forecasts keep running without a break when study 2 joins.
+- **Study 2 (worldwide, registered 15 December 2026, [osf.io/6g9h8](https://osf.io/6g9h8)):** 10 scored routes: the six of study 1 plus the Atlantic route to the Canary Islands, the EU eastern land border, Mexico and the Darién Gap. Its sealed issues are in `live/global/` (a practice issue for December 2026, counted issues from January 2027). Routes without monthly crossing numbers are shown as "watch only". The monthly forecasts keep running without a break when study 2 joins.
 
 ## Tools
 

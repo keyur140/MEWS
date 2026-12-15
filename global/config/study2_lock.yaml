@@ -1,7 +1,8 @@
-# Fill in AFTER the study-2 preregistration is public on OSF. This file is not part of the study-2 fingerprint.
-osf_url: ""                 # the study-2 registration
-code_sha256: ""             # printed by `python global/live_global.py fingerprint`
-first_scored_issue: ""      # e.g. 2027-01
-last_scored_issue: ""       # e.g. 2027-12
-scored_routes: []           # fixed list named in the registration
-short_history_routes: []    # the routes of test G4
+# Filled AFTER submitting the study-2 preregistration on OSF. This file is not part of the study-2 fingerprint.
+# Registered 2026-12-15 11:18:21 UTC (OSF Secondary Data Preregistration). Author: KEYUR SHAILESHKUMAR PATEL.
+osf_url: "https://osf.io/6g9h8"                 # the study-2 registration
+code_sha256: "7e84967304d7aa74677fbef2bd8dbf2d483e3933aec5b9cb34bc4eb5753fab4a"             # printed by `python global/live_global.py fingerprint`
+first_scored_issue: "2027-01"
+last_scored_issue: "2027-12"
+scored_routes: [UK_CHANNEL, CENTRAL_MED, EASTERN_MED, WESTERN_MED, WESTERN_BALKANS, WEST_AFRICAN_ATLANTIC, EASTERN_LAND_BORDER, US_SOUTHWEST, MEXICO_SOUTHERN, DARIEN_GAP]   # the 10 routes named in the registration (section 3.3)
+short_history_routes: [DARIEN_GAP, UK_CHANNEL]    # exploratory view of G4 (section 5.7); the registered G4 uses all scored routes

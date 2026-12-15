@@ -2,9 +2,11 @@
 
 Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
 
-## Study 2 frozen for registration (2026-12-15), study-1 code still 0.2.5
+## Study 2 registered (2026-12-15), study-1 code still 0.2.5
 
-Study 2 (one worldwide model, 10 routes, prospective test on the 12 monthly issues of 2027) is complete and frozen.
+Study 2 (one worldwide model, 10 routes, prospective test on the 12 monthly issues of 2027) was frozen and registered
+on OSF on 15 December 2026 at 11:18 UTC: https://osf.io/6g9h8 (DOI 10.17605/OSF.IO/6G9H8). `global/config/study2_lock.yaml` holds the link,
+the fingerprint, the scored issues and the scored routes.
 The study-1 code fingerprint is unchanged (`e4c76cb1...1659`); everything below is in `global/`, `tools/`, the
 workflows and the documents.
 
@@ -20,11 +22,12 @@ workflows and the documents.
 - **Live routine** (`global/live_global.py`, `.github/workflows/live-global-monthly.yml`): sealed monthly issues,
   each inside its own month and only once, scoring 3 months later with the first official numbers, ledger, and the
   registered test (`test`, with `--interim` for labelled previews). Does nothing until the lock file holds the OSF
-  link and the matching fingerprint.
+  link and the matching fingerprint. A month before the first scored issue (December 2026) is sealed as a practice
+  issue, never counted.
 - **Practice results** on all years, at 1, 3, 6 and 12 months: `global/results/dev_all_years_20261215/` with a
   colour report (`tools/study2_dev_report.py`).
 - `tools/osf_prereg_study2.py` builds the OSF draft from the plan (it never submits).
-- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 74 tests. Issues 31 to 33 added.
+- README, wiki, `READINESS.md`, `OSF_REGISTRATION.md` and `global/DESIGN.md` brought up to date. 74 tests. Issues 31 to 34 added.
 
 ## Registered results and live routine (2026-12-15), code still 0.2.5
 

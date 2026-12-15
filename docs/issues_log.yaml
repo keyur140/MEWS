@@ -200,3 +200,9 @@ issues:
     found: "Checking, forecast by forecast, what the own-route model was (231 of 1,396 practice forecasts were the naive fallback)."
     action: "Disclosed in the plan (section 6.5) and in the report. The author chose to test G4 on all 10 routes, where every route has a real own-route model throughout 2027, and registers it although it is not supported on practice data."
     status: disclosed
+  - id: 34
+    date: "2026-12-15"
+    problem: "Study 2: once the registration link was written into global/config/study2_lock.yaml, the monthly workflow would have sealed a normal (non-practice) issue for December 2026, although the plan says December 2026 gets a practice issue only and the scored issues start in January 2027. (The registered test would not have counted it, because it reads only the issues 2027-01 to 2027-12.) The same gap as issue 27 in study 1."
+    found: "Reading the workflow against the plan while filling the lock file, before the workflow had run."
+    action: "The workflow (outside the code fingerprint) now reads first_scored_issue from the lock file and seals any earlier month as a practice issue in live/global/practice/, never counted. The registered code is unchanged. No issue had been sealed yet."
+    status: fixed

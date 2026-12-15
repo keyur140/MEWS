@@ -8,6 +8,10 @@ Preregistration: KEYUR SHAILESHKUMAR PATEL (2026). *An open, preregistered multi
 policy-scenario system for irregular migration and migrant deaths (MEWS, study 1)* [Preregistration]. OSF
 Registries, registered 14 December 2026. https://doi.org/10.17605/OSF.IO/24W5N
 
+Study 2 preregistration: KEYUR SHAILESHKUMAR PATEL (2026). *One open, prospective early-warning model for irregular
+migration routes on three continents (MEWS, study 2)* [Preregistration]. OSF Registries, registered 15 December 2026.
+https://doi.org/10.17605/OSF.IO/6G9H8
+
 BibTeX:
 
 ```bibtex

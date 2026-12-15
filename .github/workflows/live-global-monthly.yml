@@ -4,7 +4,8 @@
 #   1. runs the tests and checks every earlier study-2 seal;
 #   2. stops unless study 2 is registered on OSF and the code is the registered code (global/config/study2_lock.yaml);
 #   3. downloads a fresh SHA-256 sealed snapshot (study-1 sources + Mexico UPM + Panama Darién);
-#   4. seals this month's forecasts (live/global/issues/YYYY-MM/) and publishes the seal at once (the commit time is
+#   4. seals this month's forecasts (live/global/issues/YYYY-MM/; a month before the first scored issue, December
+#      2026, goes to live/global/practice/ and is never counted) and publishes the seal at once (the commit time is
 #      public). On the 11th and 16th it seals only if every scored route has a fresh forecast, so a source that is
 #      down for a few days does not cost a route its month; from the 21st it seals what there is and lists the
 #      missing routes. A sealed month is never made again;
@@ -70,8 +71,13 @@ jobs:
         run: |
           MONTH=$(date -u +%Y-%m)
           echo "month=$MONTH" >> "$GITHUB_OUTPUT"
-          if [ -d "live/global/issues/$MONTH" ]; then echo "sealed=true" >> "$GITHUB_OUTPUT"; else echo "sealed=false" >> "$GITHUB_OUTPUT"; fi
-          echo "issue month $MONTH; ready=${{ steps.ready.outputs.ok }}; dry_run=${{ inputs.dry_run }}"
+          # A month before the first scored issue (lock file) gets a practice issue only, which is never counted.
+          FIRST=$(python -c "import yaml; print((yaml.safe_load(open('global/config/study2_lock.yaml')) or {}).get('first_scored_issue') or '')")
+          if [ -n "$FIRST" ] && [[ "$MONTH" < "$FIRST" ]]; then KIND=practice; FLAG="--practice"; else KIND=issues; FLAG=""; fi
+          echo "kind=$KIND" >> "$GITHUB_OUTPUT"
+          echo "flag=$FLAG" >> "$GITHUB_OUTPUT"
+          if [ -d "live/global/$KIND/$MONTH" ]; then echo "sealed=true" >> "$GITHUB_OUTPUT"; else echo "sealed=false" >> "$GITHUB_OUTPUT"; fi
+          echo "issue month $MONTH ($KIND; first scored issue $FIRST); ready=${{ steps.ready.outputs.ok }}; dry_run=${{ inputs.dry_run }}"
       - name: Download and prepare a fresh snapshot
         id: data
         if: steps.ready.outputs.ok == 'true' && inputs.dry_run != true
@@ -87,7 +93,7 @@ jobs:
           PART=""
           if [ "$(date -u +%-d)" -ge 21 ] || [ "${{ inputs.allow_partial }}" = "true" ]; then PART="--allow-partial"; fi
           set +e
-          python global/live_global.py issue --month "${{ steps.plan.outputs.month }}" --targets work/global/targets.csv --panel work/global/panel.csv $PART
+          python global/live_global.py issue --month "${{ steps.plan.outputs.month }}" --targets work/global/targets.csv --panel work/global/panel.csv ${{ steps.plan.outputs.flag }} $PART
           rc=$?
           set -e
           if [ "$rc" -eq 4 ]; then echo "sealed_now=false" >> "$GITHUB_OUTPUT"; echo "Not sealed yet: a scored route has no fresh forecast. The next run this month tries again."; exit 0; fi
@@ -99,7 +105,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live/global
-          git commit -m "live (study 2): issue ${{ steps.plan.outputs.month }} sealed"
+          git commit -m "live (study 2): ${{ steps.plan.outputs.kind }} ${{ steps.plan.outputs.month }} sealed"
           git pull --rebase
           git push
       - name: Score forecasts that are old enough, update the ledger
