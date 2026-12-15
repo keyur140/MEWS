@@ -25,31 +25,88 @@ from mews.features import apply_holdout, corridor_panel  # noqa: E402
 from mews.integrity import verify_sha256sums  # noqa: E402
 from mews.pipeline import ROOT, load_processed  # noqa: E402
 from mews_global import study2  # noqa: E402
+from mews_global.parsers import parse_mexico_upm, parse_panama_darien  # noqa: E402
+
+import yaml  # noqa: E402
+
+ROUTES2 = yaml.safe_load((HERE / "config" / "study2_routes.yaml").read_text(encoding="utf-8"))["corridors"]
+
+
+def load_config_study2() -> dict:
+    """Study-1 configuration plus the study-2 routes (in memory; study-1 files are not changed)."""
+    from mews import config as mconfig
+    cfg = mconfig.load_config()
+    cfg["corridors"].update(ROUTES2)
+    cfg["study2"] = {"added_routes": sorted(ROUTES2)}
+    return cfg
+
+
+def harmonise_study2(snapshot: Path, cfg: dict, out_dir: Path, last_year: int | None = None) -> dict:
+    """Study-1 harmonisation, then the Mexico and Darién series appended to targets.csv."""
+    from mews.data import harmonise as mh
+    rep = mh.harmonise(snapshot, cfg, out_dir)
+    t = pd.read_csv(out_dir / "targets.csv", parse_dates=["month"])
+    for route, folder, fn in (("MEXICO_SOUTHERN", "mexico_upm", parse_mexico_upm), ("DARIEN_GAP", "panama_snm", parse_panama_darien)):
+        if not (snapshot / folder).exists():
+            rep.setdefault("issues", []).append({"source": folder, "severity": "error", "message": "folder missing"})
+            continue
+        s, problems = fn(snapshot / folder, last_year=last_year)
+        for msg in problems:
+            rep.setdefault("issues", []).append({"source": folder, "severity": "warning", "message": msg})
+        if not s.empty:
+            s.insert(0, "corridor", route)
+            t = pd.concat([t[t["corridor"] != route], s], ignore_index=True)
+    t.to_csv(out_dir / "targets.csv", index=False)
+    return rep
 
 
 def main(argv):
+    """backtest SNAPSHOT OUT [--horizons 1,3] [--all-years [--study1-run RUN_ID]] [--from YYYY-MM]
+
+    Without --all-years: study-1 configuration with the 3 exploratory routes, targets from the study-1 lock
+    month onward hidden (the December 2026 development run). With --all-years (allowed only after study 1's
+    registered test was run): the study-2 routes, every month in the snapshot, evaluation from --from."""
     if len(argv) < 3 or argv[0] != "backtest":
         print(__doc__)
         return 2
     snap, out = Path(argv[1]).resolve(), Path(argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    cfg, st = rge.load_config_global(), study2.settings()
+    allyears = "--all-years" in argv
+    st = study2.settings()
     if "--horizons" in argv:
         st["horizons"] = [int(x) for x in argv[argv.index("--horizons") + 1].split(",")]
     ok, problems = verify_sha256sums(snap)
     assert ok, problems[:3]
     proc = ROOT / "data" / "processed" / snap.name
-    rge.harmonise_global(snap, cfg, proc)
-    panel, cutoff = apply_holdout(corridor_panel(load_processed(proc), cfg), cfg["holdout"]["start"])
-    dev_from = pd.Timestamp(cfg["evaluation"]["dev_first_target"] + "-01")
-    fc = study2.backtest(panel, cfg, st, dev_from, cutoff - pd.DateOffset(months=1), cfg["project"]["seed"])
-    tag = "h" + "-".join(map(str, st["horizons"]))
+    if allyears:
+        lock = yaml.safe_load((ROOT / "config" / "prereg_lock.yaml").read_text()) or {}
+        s1 = lock.get("confirmatory_run") or (argv[argv.index("--study1-run") + 1] if "--study1-run" in argv else "")
+        if not s1:
+            raise SystemExit("blocked: name study 1's finished registered run (config/prereg_lock.yaml or --study1-run)")
+        cfg = load_config_study2()
+        harmonise_study2(snap, cfg, proc)
+        panel = corridor_panel(load_processed(proc), cfg)
+        dev_from = pd.Timestamp((argv[argv.index("--from") + 1] if "--from" in argv else "2014-01") + "-01")
+        eval_to = panel.dropna(subset=["crossings"])["month"].max()
+        hidden = None
+    else:
+        cfg = rge.load_config_global()
+        rge.harmonise_global(snap, cfg, proc)
+        panel, hidden = apply_holdout(corridor_panel(load_processed(proc), cfg), cfg["holdout"]["start"])
+        dev_from = pd.Timestamp(cfg["evaluation"]["dev_first_target"] + "-01")
+        eval_to = hidden - pd.DateOffset(months=1)
+    fc = study2.backtest(panel, cfg, st, dev_from, eval_to, cfg["project"]["seed"])
+    tag = ("all_" if allyears else "") + "h" + "-".join(map(str, st["horizons"]))
     fc.to_csv(out / f"forecasts_{tag}.csv.gz", index=False)
     sc = evaluate.score(fc, cfg, evaluate.corridor_scales(panel, dev_from))
     sc.to_csv(out / f"scores_{tag}.csv.gz", index=False)
     summ = evaluate.summary_table(sc)
     summ.to_csv(out / f"summary_{tag}.csv", index=False)
-    (out / f"meta_{tag}.json").write_text(json.dumps({"snapshot": snap.name, "hidden_from": str(cutoff.date()),
+    panel.to_csv(out / f"panel_{tag}.csv.gz", index=False)
+    (out / f"meta_{tag}.json").write_text(json.dumps({"snapshot": snap.name, "all_years": allyears,
+                                                    "study1_registered_run": s1 if allyears else None,
+                                                    "hidden_from": str(hidden.date()) if hidden is not None else None,
+                                                    "eval_from": str(dev_from.date()), "eval_to": str(eval_to.date()),
                                                     "settings": st, "routes": sorted(panel["corridor"].unique())}, indent=1))
     print(summ.pivot_table(index=["h", "corridor"], columns="model", values="skill_vs_naive").round(3).to_string())
     return 0

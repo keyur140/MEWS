@@ -95,3 +95,8 @@ def test_real_issue_needs_registration(tmp_path):
         with pytest.raises(SystemExit):
             lg.guard_registered()
     assert len(lg.fingerprint()[0]) == 64
+
+
+def test_spanish_month_names_with_typos():
+    from mews_global.parsers import _month_of
+    assert [_month_of(m) for m in ["Enero", "Dciembre", "Diciembre ", "septiembre", "Total", "Subtotal", "x"]] == [1, 12, 12, 9, None, None, None]
