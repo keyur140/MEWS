@@ -1,0 +1,149 @@
+{
+ "snapshot": "20261216T171132Z_study2",
+ "snapshot_sha256": "84b180aee094cb272d9ca2bc65d14646fc3680e88c30be626f394734252183ed",
+ "series": {
+  "targets": {
+   "rows": 1718,
+   "start": "1999-10-01",
+   "end": "2026-12-01",
+   "missing_values": 0,
+   "missing_months_by_group": {
+    "CENTRAL_MED": 0,
+    "EASTERN_LAND_BORDER": 0,
+    "EASTERN_MED": 0,
+    "UK_CHANNEL": 0,
+    "US_SOUTHWEST": 0,
+    "WESTERN_BALKANS": 0,
+    "WESTERN_MED": 0,
+    "WEST_AFRICAN_ATLANTIC": 0
+   }
+  },
+  "deaths": {
+   "rows": 948,
+   "start": "2014-01-01",
+   "end": "2024-12-01",
+   "missing_values": 0,
+   "missing_months_by_group": {
+    "CENTRAL_MED": 0,
+    "EASTERN_LAND_BORDER": 0,
+    "EASTERN_MED": 0,
+    "UK_CHANNEL": 0,
+    "US_SOUTHWEST": 0,
+    "WESTERN_BALKANS": 0,
+    "WESTERN_MED": 0,
+    "WEST_AFRICAN_ATLANTIC": 0
+   }
+  },
+  "weather": {
+   "rows": 2150,
+   "start": "2009-01-01",
+   "end": "2026-11-01",
+   "missing_values": 0,
+   "missing_months_by_group": {
+    "CENTRAL_MED": 0,
+    "DARIEN_GAP": 0,
+    "EASTERN_LAND_BORDER": 0,
+    "EASTERN_MED": 0,
+    "MEXICO_SOUTHERN": 0,
+    "UK_CHANNEL": 0,
+    "US_SOUTHWEST": 0,
+    "WESTERN_BALKANS": 0,
+    "WESTERN_MED": 0,
+    "WEST_AFRICAN_ATLANTIC": 0
+   }
+  },
+  "wb": {
+   "rows": 1014,
+   "start": "2000",
+   "end": "2025",
+   "missing_values": 165
+  },
+  "conflict": {
+   "rows": 15401,
+   "start": "1989-01-01",
+   "end": "2026-10-01",
+   "missing_values": 0
+  },
+  "food": {
+   "rows": 443,
+   "start": "1990-01-01",
+   "end": "2026-11-01",
+   "missing_values": 0
+  },
+  "od_asylum": {
+   "rows": 30192,
+   "start": "2008-01-01",
+   "end": "2026-10-01",
+   "missing_values": 0
+  },
+  "permits": {
+   "rows": 2592,
+   "start": "2008",
+   "end": "2025",
+   "missing_values": 0
+  },
+  "uk_asylum_year": {
+   "rows": 3101,
+   "start": "2000",
+   "end": "2026",
+   "missing_values": 0
+  }
+ },
+ "issues": [
+  {
+   "source": "iom_missing_migrants",
+   "severity": "warning",
+   "message": "MEXICO_SOUTHERN: route names [] not found"
+  },
+  {
+   "source": "iom_missing_migrants",
+   "severity": "warning",
+   "message": "DARIEN_GAP: route names [] not found"
+  },
+  {
+   "source": "panama_snm",
+   "severity": "warning",
+   "message": "IRREGULARES-2010-2019-actualizado.pdf: skipped (no month headings)"
+  },
+  {
+   "source": "panama_snm",
+   "severity": "warning",
+   "message": "IRREGULARES-DETENIDOS-2023-1.pdf: skipped (not a Dari\u00e9n monthly table)"
+  },
+  {
+   "source": "targets",
+   "severity": "info",
+   "message": "dropped UK_CHANNEL 2026-12: month not finished when the data were downloaded"
+  },
+  {
+   "source": "targets",
+   "severity": "info",
+   "message": "dropped WESTERN_MED 2026-10: 0 after 12 months above 0 (not reported yet)"
+  },
+  {
+   "source": "targets",
+   "severity": "info",
+   "message": "dropped WEST_AFRICAN_ATLANTIC 2026-10: 0 after 12 months above 0 (not reported yet)"
+  }
+ ],
+ "dropped_months": [
+  {
+   "corridor": "UK_CHANNEL",
+   "month": "2026-12",
+   "value": 1653.0,
+   "why": "month not finished when the data were downloaded"
+  },
+  {
+   "corridor": "WESTERN_MED",
+   "month": "2026-10",
+   "value": 0.0,
+   "why": "0 after 12 months above 0 (not reported yet)"
+  },
+  {
+   "corridor": "WEST_AFRICAN_ATLANTIC",
+   "month": "2026-10",
+   "value": 0.0,
+   "why": "0 after 12 months above 0 (not reported yet)"
+  }
+ ]
+}

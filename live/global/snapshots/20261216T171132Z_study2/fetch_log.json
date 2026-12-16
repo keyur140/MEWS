@@ -1,0 +1,137 @@
+{
+  "started_utc": "2026-12-16T17:11:32.480086+00:00",
+  "sources": {
+    "uk_small_boats": {
+      "mode": "live",
+      "files": [
+        "11_December_2026_Small_boats_-_time_series.ods"
+      ],
+      "status": "ok"
+    },
+    "frontex": {
+      "mode": "live",
+      "files": [
+        "Monthly_detections_of_IBC_20261202.xlsx"
+      ],
+      "status": "ok"
+    },
+    "cbp": {
+      "mode": "live",
+      "files": [
+        "sbo-encounters-fy24-fy27-nov.csv",
+        "sbo-encounters-fy24-fy27-oct.csv",
+        "sbo-encounters-fy23-fy26-sep.csv",
+        "sbo-encounters-fy22-fy25.csv",
+        "sbo-encounters-fy21-fy24.csv",
+        "sbo-encounters-fy20-fy23.csv",
+        "sbo-encounters-fy19-fy22.csv",
+        "usbp_monthly_apprehensions_fy2000_fy2019.pdf"
+      ],
+      "status": "ok"
+    },
+    "iom_missing_migrants": {
+      "mode": "live",
+      "files": [
+        "pub"
+      ],
+      "status": "ok"
+    },
+    "weather": {
+      "mode": "live",
+      "files": [
+        "UK_CHANNEL_0.json",
+        "CENTRAL_MED_0.json",
+        "CENTRAL_MED_1.json",
+        "EASTERN_MED_0.json",
+        "EASTERN_MED_1.json",
+        "WESTERN_MED_0.json",
+        "WESTERN_BALKANS_0.json",
+        "US_SOUTHWEST_0.json",
+        "US_SOUTHWEST_1.json",
+        "US_SOUTHWEST_2.json",
+        "WEST_AFRICAN_ATLANTIC_0.json",
+        "WEST_AFRICAN_ATLANTIC_1.json",
+        "EASTERN_LAND_BORDER_0.json",
+        "MEXICO_SOUTHERN_0.json",
+        "DARIEN_GAP_0.json",
+        "weather_source.json"
+      ],
+      "status": "ok"
+    },
+    "world_bank": {
+      "mode": "live",
+      "files": [
+        "gdp_pc_growth.json",
+        "unemployment.json",
+        "inflation.json",
+        "population.json",
+        "political_stability.json",
+        "rule_of_law.json"
+      ],
+      "status": "ok"
+    },
+    "eurostat": {
+      "mode": "live",
+      "files": [
+        "asylum_DE.json",
+        "permits_DE.json",
+        "asylum_FR.json",
+        "permits_FR.json",
+        "asylum_IT.json",
+        "permits_IT.json",
+        "asylum_ES.json",
+        "permits_ES.json",
+        "asylum_EL.json",
+        "permits_EL.json",
+        "asylum_NL.json",
+        "permits_NL.json",
+        "asylum_BE.json",
+        "permits_BE.json",
+        "asylum_AT.json",
+        "permits_AT.json",
+        "asylum_SE.json",
+        "permits_SE.json"
+      ],
+      "status": "ok"
+    },
+    "unhcr": {
+      "mode": "live",
+      "files": [
+        "asylum_applications_GBR.json"
+      ],
+      "status": "ok"
+    },
+    "ucdp": {
+      "mode": "live",
+      "files": [
+        "ged261-csv.zip",
+        "GEDEvent_v26_0_10.csv"
+      ],
+      "status": "ok"
+    },
+    "fao": {
+      "mode": "live",
+      "files": [
+        "food_price_indices_data.csv"
+      ],
+      "status": "ok"
+    },
+    "overstay": {
+      "mode": "live",
+      "files": [
+        "26_1015_cbp_entry-exit-overstay-report-fiscal-year-2025-508-CHL-update.pdf",
+        "25_0912_cbp_entry-exit-overstay-report-fiscal-year-2024.pdf",
+        "24_1011_CBP-Entry-Exit-Overstay-Report-FY23-Data.pdf",
+        "23_0707_FY22_FY23_CBP_Integrated_Entry_Exit_Overstay_Report.pdf",
+        "CBP_-_FY_2020_Entry_Exit_Overstay_Report_0.pdf",
+        "20_0513_fy19-entry-and-exit-overstay-report.pdf",
+        "19_0417_fy18-entry-and-exit-overstay-report.pdf",
+        "18_1009_S1_Entry-Exit-Overstay_Report.pdf",
+        "Entry_and_Exit_Overstay_Report_Fiscal_Year_2016.pdf",
+        "FY_15_DHS_Entry_and_Exit_Overstay_Report.pdf"
+      ],
+      "status": "ok"
+    }
+  },
+  "finished_utc": "2026-12-16T20:00:07.912280+00:00"
+}
