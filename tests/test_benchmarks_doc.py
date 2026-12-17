@@ -12,3 +12,15 @@ def test_benchmarks_md_is_up_to_date():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert (ROOT / "BENCHMARKS.md").read_text() == mod.build(), "run python tools/benchmarks_table.py"
+
+
+def test_readme_registered_results_block_is_what_the_run_files_give(tmp_path):
+    """Regenerating the README's registered-results block from the run files must change nothing."""
+    import shutil
+    import subprocess
+    import sys
+    copy = tmp_path / "README.md"
+    shutil.copy(ROOT / "README.md", copy)
+    subprocess.run([sys.executable, str(ROOT / "tools/readme_results.py"), "--readme", str(copy),
+                    "--confirmatory", str(ROOT / "results/confirmatory_20261215")], check=True, capture_output=True)
+    assert copy.read_text() == (ROOT / "README.md").read_text()
