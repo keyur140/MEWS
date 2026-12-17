@@ -34,7 +34,7 @@
    start in January 2027, the month after the registered test; the monthly workflow checks this by itself
    (`python tools/live_issue.py ready --month YYYY-MM`). December 2026 gets a practice issue only, which is never counted.
    Done: the December 2026 practice issue was sealed by the routine on 15 December 2026 and registered on OSF as
-   its own public registration, **https://osf.io/hzkad** (9 files, each checked by SHA-256; record in
+   its own public registration, **https://osf.io/hzkad** (DOI 10.17605/OSF.IO/HZKAD; 9 files, each checked by SHA-256; record in
    `live/practice/2026-12_osf_registration.json`). From January 2027 the routine registers each issue by itself
    with the repository secret `OSF_TOKEN` (set, and checked by a dry run on 15 December 2026).
    **Live page:** https://keyur140.github.io/MEWS/ shows the newest sealed forecasts, every earlier issue with its

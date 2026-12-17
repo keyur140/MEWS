@@ -179,7 +179,7 @@ def confirmatory_block(run: Path, osf: str) -> str:
         extra = verdict_detail(h, v, ht["tests"])
         L.append(f"| {h} | {HTXT.get(h, v['statement'])} | {'**supported**' if v['supported'] else 'not supported'} ({extra}) |")
     L += ["", "**Main model against the benchmark, by route and distance ahead** (\"better\" = smaller weighted interval score than the same month last year):", "", tab,
-          "", "**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better):", "",
+          "", "**All benchmarks: every model, all routes pooled** (error compared with the benchmark; range coverage should be near 80% and 95%; lower Brier is better) Every model on every route and every horizon, for both studies: **[BENCHMARKS.md](BENCHMARKS.md)**.", "",
           benchmark_table(run), "", "**All 12 registered tests in full:**", "", tests_table(ht), "",
           "**Model ladder for the early-warning list** (which origin-to-destination pairs will surge; 1 is perfect):", "", ladder_table(run), "",
           (f"**Easy-language colour report with graphs and impact:** [results/{run.name}/report/MEWS_registered_results_report.pdf]"

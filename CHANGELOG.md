@@ -21,7 +21,10 @@ Author: KEYUR SHAILESHKUMAR PATEL · ORCID [0009-0008-5261-043X](https://orcid.o
   the new one, months forecast by two issues side by side, and every checked forecast next to the real number with
   hit or miss), drawn from the sealed issues. Each monthly report carries the same comparison
   (`tools/issue_report.py`), with the error of the simple guess next to the model's.
-- Study-1 and study-2 code fingerprints unchanged. 80 tests.
+- Check of 17 December 2026: the README's registered-results block is exactly what `tools/readme_results.py` makes
+  from the run files (now a test; the tool also writes the BENCHMARKS.md link); the practice issue's DOI
+  (10.17605/OSF.IO/HZKAD) is in the README and OSF_REGISTRATION.md.
+- Study-1 and study-2 code fingerprints unchanged. 81 tests.
 
 ## Study 2 registered (2026-12-15), study-1 code still 0.2.5
 
