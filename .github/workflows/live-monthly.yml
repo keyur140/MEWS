@@ -201,7 +201,7 @@ jobs:
           # the tables are made by the sealing run; on a retry day without a new issue, make them here (same code)
           [ -f "$P/targets.csv" ] || python -c "import sys; sys.path.insert(0, 'src'); from pathlib import Path; from mews.config import load_config; from mews.data.harmonise import harmonise; harmonise(Path(sys.argv[1]), load_config(), Path(sys.argv[2]))" "$RAW" "$P"
           python tools/live_issue.py score --targets "$P/targets.csv" --fetched "$(date -u +%Y-%m-%d)"
-          for f in live/issues/*/ISSUE_ROOT.txt.ots live/practice/*/ISSUE_ROOT.txt.ots; do [ -f "$f" ] && (ots upgrade "$f" || true); done
+          for f in live/issues/*/ISSUE_ROOT.txt.ots live/practice/*/ISSUE_ROOT.txt.ots; do [ -f "$f" ] && (ots upgrade "$f" || true); rm -f "$f.bak"; done
       - name: Rebuild the track-record page
         if: steps.go.outputs.work == 'yes'
         continue-on-error: true
