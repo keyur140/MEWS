@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/keyur140/keyur140/main/assets/kp26-banner.png" alt="KP26 Research Lab — Keyur Patel" width="720"></p> <p align="center"><img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:00B894,100:F2A600&height=150&section=header&text=MEWS&fontColor=ffffff&fontSize=48&desc=Open%2C%20preregistered%20early%20warning%20for%20irregular%20migration%20routes&descSize=15&descAlignY=72" alt="MEWS" width="100%"/>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:00B894,100:F2A600&height=150&section=header&text=MEWS&fontColor=ffffff&fontSize=48&desc=Open%2C%20preregistered%20early%20warning%20for%20irregular%20migration%20routes&descSize=15&descAlignY=72" alt="MEWS" width="100%"/>
 </p>
 
 <p align="center">
